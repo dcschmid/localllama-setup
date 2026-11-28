@@ -22,6 +22,8 @@ const paths = {
   chevron: '<path d="m9 5 7 7-7 7"/>',
   archive: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9m-9 4h4"/>',
   trash: '<path d="M4 7h16m-2 0-1 13H7L6 7m3 0V4h6v3m-5 4v5m4-5v5"/>',
+  copy: '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V6a2 2 0 0 1 2-2h8"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
   paperclip: '<path d="m8 13 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l8-8m-4 11 8-8"/>',
 };
 

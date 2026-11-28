@@ -13,7 +13,8 @@
     "@mdx-js/mdx": "3.1.1",
     "astro": "^5.16.0",
     "diff": "8.0.4",
-    "micromark": "4.0.3"
+    "micromark": "4.0.3",
+    "micromark-extension-gfm-table": "2.1.2"
   },
   "devDependencies": {
     "esbuild": "0.27.7"

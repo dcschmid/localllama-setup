@@ -463,3 +463,55 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .dialog-content .story-word-range .field { inline-size: 100%; }
 /* A picture that did not load still leaves a target of a usable size. */
 .image-result .image-button { min-block-size: var(--hit); min-inline-size: var(--hit); }
+
+/* ---- chat: messages, actions, streaming state, markdown ---------------------------------------------------- */
+.transcript { gap: 2.9rem; padding-block-end: 2.2rem; }
+.message-content { position: relative; min-width: 0; }
+.message.assistant .prose { font-size: 1.04rem; line-height: 1.75; max-inline-size: none; }
+.message.user { position: relative; }
+.message.user .user-text { line-height: 1.6; }
+/* The actions sit in the space between two messages, so they take no room while they are hidden. */
+.msg-actions { position: absolute; inset-block-start: calc(100% + .2rem); inset-inline-start: -.5rem; display: flex; flex-wrap: wrap; gap: .1rem; z-index: 1; }
+.message.user .msg-actions { inset-inline: auto -.4rem; }
+.msg-action { display: inline-flex; align-items: center; gap: .4rem; min-block-size: 2rem; padding: 0 .6rem; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); font-size: var(--text-sm); }
+.msg-action:hover { background: var(--soft); color: var(--ink); }
+.msg-action .icon { inline-size: .95rem; block-size: .95rem; }
+/* With a mouse the actions appear on hover, on keyboard focus and at the newest message; for touch and screen readers they are always there. */
+@media (hover: hover) {
+  .message .msg-actions { opacity: 0; transition: opacity var(--motion-fast); }
+  .message:hover .msg-actions, .message:focus-within .msg-actions, .transcript > .message:last-of-type .msg-actions { opacity: 1; }
+}
+.stream-status { display: flex; align-items: center; gap: .5rem; margin: 0 0 .6rem; color: var(--muted); font-size: var(--text-sm); }
+.stream-dot { flex: none; inline-size: .6rem; block-size: .6rem; border-radius: 50%; background: var(--state-work); animation: task-pulse 1.4s ease-in-out infinite; }
+.stream-status[data-phase="receiving"] .stream-dot { background: var(--state-ok); animation: none; }
+.stream-clock { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.message.streaming .prose:empty { display: none; }
+.prose :is(p, ul, ol) + :is(p, ul, ol, blockquote) { margin-block-start: .8rem; }
+.prose li + li { margin-block-start: .25rem; }
+.prose :is(ul, ol) { padding-inline-start: 1.5rem; }
+.prose blockquote { margin: .9rem 0; padding: .1rem 0 .1rem 1rem; border-inline-start: 3px solid var(--accent); color: var(--muted); }
+.prose a { text-decoration-thickness: .08em; text-underline-offset: .2em; }
+.prose a.external::after { content: "↗" / ""; margin-inline-start: .15em; font-size: .8em; }
+.prose :not(pre) > code { padding: .08em .35em; border-radius: .3em; background: var(--soft); font: .88em ui-monospace, "JetBrains Mono", "Fira Code", monospace; }
+.table-scroll { overflow-x: auto; margin-block: .9rem; border: 1px solid var(--line); border-radius: var(--radius); max-inline-size: 100%; }
+.table-scroll:focus-visible { outline-offset: -2px; }
+.prose table { border-collapse: collapse; min-inline-size: 100%; inline-size: max-content; max-inline-size: none; font: .95rem/1.45 var(--ui); }
+.prose th, .prose td { padding: .55rem .8rem; text-align: start; vertical-align: top; border-block-end: 1px solid var(--line); }
+.prose thead th { background: var(--soft); font-size: .82rem; font-weight: 650; white-space: nowrap; }
+.prose tbody tr:last-child td { border-block-end: 0; }
+.prose tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--soft) 40%, transparent); }
+.prose :is(th, td)[align="right"] { text-align: end; font-variant-numeric: tabular-nums; }
+.prose :is(th, td)[align="center"] { text-align: center; }
+.code-block { margin-block: .9rem; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--soft); }
+.code-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .1rem .3rem .1rem .8rem; border-block-end: 1px solid var(--line); color: var(--muted); font-size: .75rem; }
+.code-lang { font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+.code-copy { min-block-size: 2rem; padding: 0 .6rem; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--accent); font-size: .8rem; font-weight: 600; }
+.code-copy:hover { background: var(--hover); }
+.prose .code-block pre { margin: 0; padding: .8rem 1rem; overflow-x: auto; white-space: pre; background: transparent; border-radius: 0; font: .88rem/1.55 ui-monospace, "JetBrains Mono", "Fira Code", monospace; }
+.prose .md-image { display: block; inline-size: fit-content; max-inline-size: 100%; margin-block: .9rem; padding: 0; border: 0; background: none; }
+.prose .md-image img { display: block; inline-size: auto; max-inline-size: 100%; max-block-size: 26rem; border-radius: var(--radius); }
+.chat-column .composer { margin-block-end: 0; }
+.composer-hint { align-self: center; inline-size: min(100%, var(--measure)); margin: .4rem 0 var(--space-4); padding-inline: .3rem; color: var(--muted); font-size: var(--text-xs); }
+.button.stop { gap: .4rem; border-color: color-mix(in srgb, var(--state-bad) 55%, var(--control-line)); color: var(--state-bad); }
+.button.stop:hover { background: var(--tone-wash-bad); }
+.button.stop .icon { inline-size: 1rem; block-size: 1rem; }

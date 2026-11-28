@@ -9,6 +9,7 @@ import { artReviewDialog, editPlanDialog, exportManuscript, imagesDialog, manusc
 import { liveMarkup, refreshTimes, stateInfo, type Link, type Monitor } from './production-monitor';
 import { icon, type IconName } from './icons';
 import { loadSystemStatus } from './settings-ui';
+import { bindComposerCount, composerHint, messageActions, streamEnd, streamingMarkup, streamSent, streamStart, streamToken } from './chat-ui';
 import { applyLibraryFilter, attachmentsView, bindLibrary, docsView, galleryView, imageDialogMarkup, imageCaption, resetLibraryFilter, sourcesMarkup, thumbGrid, type LibChat } from './library-ui';
 import { errorResolvers, mountTray, store as taskStore, taskHost, trayButton } from './tasks';
 import { projectTitle, routeIntent, suggestions, tools, type Intent, type Mode, type Tool } from './intent';
@@ -239,8 +240,9 @@ function composer() {
     ${iconButton('tools', 'Werkzeugoptionen', 'settings')}
     ${mode === 'story' && !storyProject(project) ? button('production-propose', 'Geschichte planen', 'book') : ''}
     ${project?.kind === 'game' ? button('game-role', roles[gameRole], 'game', 'button quiet tool-label') : ''}</div>
-    ${busy ? iconButton('stop', 'Antwort stoppen', 'x') : `<button class="button primary send" type="submit" aria-label="Nachricht senden">${icon('up')}</button>`}
-    </div></form>`;
+    ${busy ? `<button class="button stop" type="button" data-action="stop" aria-label="Antwort stoppen">${icon('stop')}<span>Stopp</span></button>`
+      : `<button class="button primary send" type="submit" aria-label="Nachricht senden">${icon('up')}</button>`}
+    </div></form>${composerHint(busy)}`;
 }
 
 function home() {
@@ -440,10 +442,10 @@ function transcript() {
                 ? button('write-unwritten', 'Kapitel schreiben', 'text', 'button', String(meta.number)) : ''));
     return `<article class="message ${isUser ? 'user' : 'assistant'}">${isUser ? '' : mark()}<div class="message-content">
       <h2>${isUser ? 'Du' : 'Studio'}</h2>
-      ${m.content && !['image', 'research', 'chat-task'].includes(String(kind)) ? `<div class="prose"${kind === 'production-job' && validId(meta.job_id) ? ` data-job-label="${meta.job_id}"` : ''}>${isUser ? '<p class="user-text">' + esc(m.content) + '</p>' : markdown(m.content, !meta.model)}</div>` : ''}
+      ${m.content && !['image', 'research', 'chat-task'].includes(String(kind)) ? `<div class="prose"${kind === 'production-job' && validId(meta.job_id) ? ` data-job-label="${meta.job_id}"` : ''}>${isUser ? '<p class="user-text">' + esc(m.content) + '</p>' : markdown(m.content, !meta.model, true)}</div>` : ''}
       ${meta.unverified_production ? `<p>In diesem Chat stehen Platzhalter aus Modellantworten. Für diese Antworten gibt es keinen belegten Produktionsabschluss.
         ${meta.saved_chapters === 0 ? 'Die Texte stehen im Chatverlauf. Es sind keine Kapitel als Dokumente gespeichert.' : ''}</p>` : ''}
-      ${attachment}</div></article>`;
+      ${attachment}${messageActions(m)}</div></article>`;
   }).join('');
 }
 
@@ -460,7 +462,7 @@ function chatView() {
           + button('visual-profile', 'Bildstil', undefined, 'button quiet', project?.id) : ''}
       </div></header>
       <div class="transcript" role="group" aria-label="Chatverlauf">${transcript()}
-        ${busy ? `<article class="message assistant">${mark()}<div class="message-content"><h2>Studio</h2><div class="prose" id="streaming">Antwort wird vorbereitet …</div></div></article>` : ''}
+        ${busy ? streamingMarkup(mark) : ''}
         ${clarify ? `<article class="message assistant">${mark()}<div class="message-content"><h2>Studio</h2><p>Womit sollen wir anfangen?</p>
           <div class="editor-actions">${tools.map(t => button('clarify-tool', t.label, t.icon, 'button', t.id)).join('')}${button('clarify-tool', 'Darüber sprechen', 'chat', 'button', 'chat')}</div></div></article>` : ''}
       </div>
@@ -914,6 +916,7 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
       }
     }
   } finally {
+    streamEnd();
     if (epoch === revision) {
       busy = false; controller = undefined;
       render(clarify ? undefined : 'prompt');
@@ -970,14 +973,13 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
   if (signal.aborted || epoch !== revision) return;
 
   messages.push({ id: crypto.randomUUID(), role: 'user', content: text });
+  streamStart();
   render();
   let partial = '';
-  let target = $('#streaming');
   const token = (value: string) => {
     if (epoch !== revision) return;
     partial += value;
-    target = $('#streaming');
-    if (target) target.textContent = partial;
+    streamToken(partial);
   };
 
   let answer: string;
@@ -986,6 +988,7 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
     if (writing) {
       const description = intent === 'story' ? 'eine kurze Eröffnung der Geschichte in etwa 200 bis 350 Wörtern' : 'einen klaren Artikelentwurf in etwa 250 bis 450 Wörtern';
       const previous = prior.slice(-6).map(m => m.role + ': ' + m.content.slice(0, 1000)).join('\n');
+      streamSent();
       answer = await stream('/api/write', { model: 'creative-writing', session_id: original.id, user_content: text,
         project_id: project?.id, doc_id: editor.doc?.id, lang: prefs.lang,
         instruction: `Schreibauftrag: ${text}\nSchreibe auf ${locale} ${description}, passend zum Auftrag. Gib nur den Entwurf als Markdown aus.\n` +
@@ -998,6 +1001,7 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
         critical: 'Prüfe Spielspaß und Umfang kritisch. Benenne einen umsetzbaren nächsten Schritt.',
         planner: 'Gliedere die Spielidee in realistische Prototyp- und Produktionsschritte.',
       }[gameRole] : 'Antworte hilfreich, direkt und knapp. Frage bei Bedarf nach.';
+      streamSent();
       answer = await chat({ model: 'research', sessionId: original.id, userContent: text, signal, onToken: token,
         messages: [{ role: 'system', content: role + ' Antworte auf ' + locale + '.' +
           (source ? '\nArbeitsstand als Kontext:\n' + source.slice(0, 16000) : '') }, ...prior, { role: 'user', content: text }],
@@ -1033,6 +1037,23 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
     }
     const next = await api.project(activeProject.id);
     if (epoch === revision) project = next;
+  }
+}
+
+// The button that was clicked last; copy actions give their answer there ("Kopiert").
+let clicked: HTMLButtonElement | undefined;
+async function copyText(text: string, message: string) {
+  try { await navigator.clipboard.writeText(text); } catch {
+    const field = document.createElement('textarea');
+    field.value = text; field.style.position = 'fixed'; field.style.opacity = '0';
+    document.body.append(field); field.select(); document.execCommand('copy'); field.remove();
+  }
+  announce(message);
+  const label = clicked?.querySelector('span') ?? clicked;
+  if (label) {
+    const before = label.textContent;
+    label.textContent = 'Kopiert';
+    setTimeout(() => { if (label.isConnected && label.textContent === 'Kopiert') label.textContent = before; }, 1800);
   }
 }
 
@@ -1835,6 +1856,31 @@ async function handle(action: string, value: string) {
       break;
     case 'clarify-tool': await submit(clarify, value as Intent); break;
     case 'stop': controller?.abort(); break;
+    case 'copy-message': {
+      const message = messages.find(m => m.id === value);
+      if (message) await copyText(message.content, 'Nachricht in die Zwischenablage kopiert.');
+      break;
+    }
+    case 'copy-code': {
+      const code = clicked?.closest('.code-block')?.querySelector('pre')?.textContent;
+      if (code) await copyText(code, 'Code in die Zwischenablage kopiert.');
+      break;
+    }
+    case 'reuse-message': {
+      const message = messages.find(m => m.id === value);
+      if (message && !busy) { draft = message.content; render('prompt'); announce('Nachricht in die Eingabe übernommen. Du kannst sie ändern und senden.'); }
+      break;
+    }
+    case 'save-message': {
+      const message = messages.find(m => m.id === value);
+      if (!message || !session) break;
+      const target = await ensureProject('custom', session.title);
+      const title = (message.content.match(/^#{1,3}\s+(.{1,160})$/mu)?.[1] ?? message.content.trim().split('\n')[0]!.replace(/[*_`#>]+/g, '').slice(0, 80)) || 'Notiz aus dem Chat';
+      const saved = await api.documents({ project_id: target.id, title, kind: 'doc', body: message.content, lang: prefs.lang });
+      announce('Antwort als Dokument gespeichert.');
+      await openDocument(saved.id);
+      break;
+    }
     case 'research-options': toolsOptions('research'); break;
     case 'image-options': toolsOptions('image'); break;
     case 'game-role':
@@ -1976,6 +2022,7 @@ document.addEventListener('click', event => {
   const { action, value } = button.dataset;
   if (!action || pendingButtons.has(button)) return;
   const epoch = revision;
+  clicked = button;
   pendingButtons.add(button);
   void handle(action, value ?? '').catch(error => {
     if (epoch !== revision) return;
@@ -2089,6 +2136,7 @@ window.addEventListener('offline', () => {
 });
 window.addEventListener('online', () => refreshJobs());
 errorResolvers.push(code => taskFailure(code));
+bindComposerCount();
 bindLibrary(() => { if (details.open) details.close(); });
 taskStore.start();
 let markKey = '';

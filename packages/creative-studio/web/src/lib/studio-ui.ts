@@ -1,4 +1,5 @@
 import { micromark } from 'micromark';
+import { gfmTable, gfmTableHtml } from 'micromark-extension-gfm-table';
 import { ApiError, esc } from './core';
 import { icon, type IconName } from './icons';
 
@@ -200,9 +201,10 @@ export function safeImageId(value: unknown): value is string {
 
 export function imageUrl(id: string) { return '/api/images/files/' + encodeURIComponent(id); }
 
-export function markdown(value: string, verifiedAttachments = true) {
+/** Markdown of an answer or a document as safe markup. Tables are GFM tables in a scrolling region; `chat` adds copy buttons to code. */
+export function markdown(value: string, verifiedAttachments = true, chat = false) {
   const template = document.createElement('template');
-  template.innerHTML = micromark(value);
+  template.innerHTML = micromark(value, { extensions: [gfmTable()], htmlExtensions: [gfmTableHtml()] });
   for (const heading of template.content.querySelectorAll('h1,h2,h3,h4,h5,h6')) {
     const level = Math.min(Number(heading.tagName[1]) + 2, 6);
     const adjusted = document.createElement('h' + level);
@@ -210,9 +212,45 @@ export function markdown(value: string, verifiedAttachments = true) {
     heading.replaceWith(adjusted);
   }
   for (const img of template.content.querySelectorAll('img')) {
-    if (!verifiedAttachments || !/^\/api\/images\/files\/[a-f0-9]{32}$/.test(img.getAttribute('src') ?? '')) {
+    const id = /^\/api\/images\/files\/([a-f0-9]{32})$/.exec(img.getAttribute('src') ?? '')?.[1];
+    if (!verifiedAttachments || !id) {
       img.replaceWith(document.createTextNode(img.alt));
-    } else img.loading = 'lazy';
+    } else {
+      img.loading = 'lazy';
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'image-button md-image';
+      open.dataset.action = 'preview-image';
+      open.dataset.value = id;
+      open.setAttribute('aria-label', 'Bild vergrößern' + (img.alt ? ': ' + img.alt.slice(0, 80) : ''));
+      img.replaceWith(open);
+      open.append(img);
+    }
+  }
+  for (const table of template.content.querySelectorAll('table')) {
+    const region = document.createElement('div');
+    region.className = 'table-scroll';
+    region.tabIndex = 0;
+    region.setAttribute('role', 'region');
+    region.setAttribute('aria-label', 'Tabelle mit ' + (table.querySelector('tr')?.children.length ?? 0) + ' Spalten');
+    table.replaceWith(region);
+    region.append(table);
+  }
+  for (const pre of template.content.querySelectorAll('pre')) {
+    const block = document.createElement('div');
+    block.className = 'code-block';
+    pre.tabIndex = 0;
+    pre.setAttribute('role', 'region');
+    pre.setAttribute('aria-label', 'Codeblock');
+    pre.replaceWith(block);
+    const language = /language-([\w+-]+)/.exec(pre.querySelector('code')?.className ?? '')?.[1];
+    if (chat || language) {
+      const head = document.createElement('div');
+      head.className = 'code-head';
+      head.innerHTML = `<span class="code-lang">${esc(language ?? 'Code')}</span>` + (chat ? '<button type="button" class="code-copy" data-action="copy-code">Code kopieren</button>' : '');
+      block.append(head);
+    }
+    block.append(pre);
   }
   for (const link of template.content.querySelectorAll('a')) {
     const url = link.getAttribute('href') ?? '';
@@ -222,6 +260,7 @@ export function markdown(value: string, verifiedAttachments = true) {
     } else if (/^https?:\/\//i.test(url)) {
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
+      link.classList.add('external');
     } else if (!url.startsWith('#') || url.startsWith('#/')) {
       link.removeAttribute('href');
     }
