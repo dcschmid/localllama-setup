@@ -71,6 +71,7 @@ await check('1 every status has its own text and glyph, and the line names the c
     [{ status: 'auto_fixing' }, 'Wird automatisch korrigiert', /Bestätigte Fehler/],
     [{ status: 'retrying' }, 'Wird erneut versucht', /./],
     [{ status: 'paused', raw_state: 'paused' }, 'Pausiert', /angehalten/],
+    [{ status: 'paused', raw_state: 'paused', requires_user_action: true, action: 'language_retry' }, 'Pausiert', /Sprachfehler lässt sich automatisch korrigieren/],
     [{ status: 'blocked_user', raw_state: 'paused', requires_user_action: true, action: 'decision' }, 'Deine Entscheidung ist nötig', /Konflikt/],
     [{ status: 'failed', raw_state: 'failed', finished_at: now() - 3, error: { code: 'gpu_wait_timeout', step: 'image', number: null } }, 'Fehlgeschlagen', /Der gespeicherte Stand bleibt erhalten/],
     [{ status: 'partial', raw_state: 'partial', finished_at: now() - 3 }, 'Teilweise abgeschlossen', /nur teilweise/],
@@ -227,8 +228,12 @@ await check('10 a new decision is announced once, an existing one is not announc
 });
 
 await check('11 the sidebar marks the chat that has running work', async () => {
-  const sessions = await (await fetch(base + '/api/sessions')).json();
-  assert(sessions.length, 'the fixture has a chat');
+  let sessions = await (await fetch(base + '/api/sessions')).json();
+  if (!sessions.length) {    // a fresh instance has no chat yet
+    await fetch(base + '/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Markierter Chat' }) });
+    sessions = await (await fetch(base + '/api/sessions')).json();
+  }
+  assert(sessions.length, 'there is a chat');
   const { page, context } = await open([task({ session_id: sessions[0].id })]);
   await expect(page.locator('.chat-activity-mark').first()).toBeAttached();
   assert.equal(await page.locator('.chat-activity-mark').first().getAttribute('role'), 'img');

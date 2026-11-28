@@ -98,7 +98,8 @@ export function stepText(task: TaskRecord): string {
     case 'cancelled': return 'Der Auftrag wurde abgebrochen.';
     case 'partial': return 'Der Auftrag ist nur teilweise abgeschlossen. Mindestens ein Ergebnis fehlt.';
     case 'failed': return failureText(task);
-    case 'paused': return 'Der Auftrag ist angehalten. Der gespeicherte Stand bleibt erhalten.';
+    case 'paused': return task.requires_user_action && attentionText[task.action ?? ''] ? attentionText[task.action!]
+      : 'Der Auftrag ist angehalten. Der gespeicherte Stand bleibt erhalten.';
     case 'blocked_user': return attentionText[task.action ?? 'decision'] ?? attentionText.decision;
     default:
   }
