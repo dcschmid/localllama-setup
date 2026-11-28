@@ -196,3 +196,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .kn-export { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
 .chat-context-button { min-block-size: 2rem; padding-block: .1rem; }
 .dialog-content .kn-list, .dialog-content .kn-versions ul { padding-inline-start: 0; }
+
+/* ---- settings: system status ------------------------------------------------------------------------------ */
+.svc-list { display: grid; max-inline-size: 46rem; }
+.svc { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem var(--space-3); align-items: center; padding: .75rem 0; border-block-start: 1px solid var(--line); }
+.svc strong { font-weight: 640; }
+.svc-purpose, .svc-down { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.svc-down { grid-column: 1 / -1; color: var(--ink); }
+.svc-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem 1rem; margin: var(--space-3) 0 0; font-size: var(--text-base); max-inline-size: 46rem; }
+.svc-facts dt { color: var(--muted); font-weight: 600; }
+.svc-facts dd { margin: 0; }
+@media (max-width: 38rem) { .svc-facts { grid-template-columns: 1fr; gap: 0; } .svc-facts dd { margin-block-end: .6rem; } .svc { grid-template-columns: 1fr; } }

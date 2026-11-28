@@ -8,6 +8,7 @@ import { artReviewDialog, editPlanDialog, exportManuscript, imagesDialog, manusc
   productionInfo, productionJob, proposeDialog, type ProductionJob } from './production';
 import { liveMarkup, refreshTimes, stateInfo, type Link, type Monitor } from './production-monitor';
 import { icon, type IconName } from './icons';
+import { loadSystemStatus } from './settings-ui';
 import { errorResolvers, mountTray, store as taskStore, taskHost, trayButton } from './tasks';
 import { projectTitle, routeIntent, suggestions, tools, type Intent, type Mode, type Tool } from './intent';
 import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, imageUrl, main, mark, markdown, plainTitle, safeImageId, showDialog, sourceLink, visualErrors } from './studio-ui';
@@ -547,7 +548,9 @@ function collection(content?: string) {
       ${button('theme', prefs.theme === 'dark' ? 'Helles Erscheinungsbild verwenden' : 'Dunkles Erscheinungsbild verwenden', prefs.theme === 'dark' ? 'sun' : 'moon', 'button')}</section>
       <section class="collection-section"><h2>Sprache für neue Texte</h2><label class="sr-only" for="response-lang">Sprache für neue Texte</label>
         <select id="response-lang" class="field">${option('de', 'Deutsch', prefs.lang === 'de')}${option('en', 'English', prefs.lang === 'en')}</select>
-      </section><section class="collection-section"><details><summary>Dienste und Schreibprofile</summary>${button('services', 'Dienststatus anzeigen', 'settings', 'button')}</details></section>`,
+      </section><section class="collection-section" aria-labelledby="system-title"><h2 id="system-title">Systemstatus</h2>
+        <div id="system-status" aria-live="polite"><p class="muted">Dienste werden geprüft …</p></div>
+        ${button('reload-view', 'Erneut prüfen', undefined, 'button quiet')}</section>`,
   };
   return `<section class="collection">${content ?? defaults[route.view] ?? '<h1>' + title + '</h1>'}
     <p id="view-status" class="feedback" role="status">${esc(status)}</p></section>`;
@@ -671,6 +674,7 @@ async function loadRoute(focus = false) {
         if (epoch === revision) $('#library-content')!.innerHTML = docsList(docs);
       }
     }
+    if (route.view === 'settings') void loadSystemStatus($('#system-status'));
     if (route.view === 'home' && ['#research', '#game'].includes(location.hash)) {
       selectTool(location.hash === '#game' ? 'game' : 'research', true);
     }
