@@ -38,6 +38,23 @@ for (const colorScheme of ['light', 'dark']) for (const [vname, viewport] of vie
     for (const issue of result.violations) findings.push(`${name} ${vname} ${colorScheme}: axe ${issue.id} ${issue.nodes.slice(0, 2).map(n => n.target.join(' ')).join(' | ')}`);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (overflow > 1) findings.push(`${name} ${vname} ${colorScheme}: horizontal overflow ${overflow}px`);
+    // A story chat also has the plan dialog: check it the same way (it is the longest dialog of the studio).
+    const planButton = page.getByRole('button', { name: 'Story-Planung', exact: true });
+    if (name.startsWith('chat-') && await planButton.count()) {
+      await planButton.click();
+      await page.waitForSelector('#details .plan', { timeout: 15000 }).catch(() => findings.push(`${name} ${vname} ${colorScheme}: the plan dialog did not open`));
+      if (await page.locator('#details .plan').count()) {
+        await page.evaluate(src => { if (!globalThis.axe) { const s = document.createElement('script'); s.textContent = src; document.head.append(s); } }, axeSource);
+        const plan = await page.evaluate(() => globalThis.axe.run(document.querySelector('#details'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
+        for (const issue of plan.violations) findings.push(`${name} ${vname} ${colorScheme}: plan dialog axe ${issue.id} ${issue.nodes.slice(0, 2).map(n => n.target.join(' ')).join(' | ')}`);
+        const wide = await page.evaluate(() => { const d = document.querySelector('#details'); return d.scrollWidth - d.clientWidth; });
+        if (wide > 1) findings.push(`${name} ${vname} ${colorScheme}: plan dialog overflows horizontally by ${wide}px`);
+        const bar = await page.evaluate(() => { const a = document.querySelector('#details .plan-actions'), d = document.querySelector('#details'); if (!a || !a.children.length) return true; const r = a.getBoundingClientRect(), b = d.getBoundingClientRect(); return r.bottom <= b.bottom + 1 && r.top >= b.top; });
+        if (!bar) findings.push(`${name} ${vname} ${colorScheme}: the plan actions are not inside the visible dialog`);
+        if (shots && colorScheme === 'light') await page.screenshot({ path: join(shots, `sweep-plan-${vname}.png`) });
+      }
+      await page.keyboard.press('Escape');
+    }
     const ring = await page.evaluate(() => { const main = document.querySelector('#main'); main.focus(); const s = getComputedStyle(main); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0; });
     if (ring) findings.push(`${name} ${vname} ${colorScheme}: the main region shows a focus ring after navigation`);
     if (shots && colorScheme === 'light') await page.screenshot({ path: join(shots, `sweep-${name}-${vname}.png`), fullPage: false });

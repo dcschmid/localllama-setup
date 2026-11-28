@@ -23,7 +23,8 @@ Priorität: **H** hoch, **M** mittel, **N** niedrig. Status: ✔ umgesetzt, ◐ 
 | Ordnerwissen | Dialog „Ordnerwissen verwalten“ | Formular mit vier Feldern und einem Textfeld belegt die erste Bildschirmhälfte, interne Kategorienamen (`character`, `general`), „Bestätigen“ auch bei bereits bestätigten Einträgen, keine Suche, kein Bearbeiten, Löschen ohne Rückfrage, Bildstil als freies Textfeld | H | Neu: Übersicht nach Wert, Suche, Filter, einfaches Hinzufügen (Text, Datei, Referenz), Bearbeiten mit Versionsprüfung, Löschen mit Bestätigung, Bildstil als Auswahl mit 16:9 | ✔ |
 | Ordnerwissen | Auffindbarkeit | Nur über das Ordnermenü („…“) | M | Knopf auf der Ordnerseite, Chip im Chatkopf öffnet das Wissen | ✔ |
 | Story | Produktionsansicht, Kapitel, Audits | Ausführlich und getestet (Monitor). Es fehlten Gesamtlaufzeit und nächster Schritt | M | Beides ergänzt | ◐ |
-| Story | Planung, Story-Bibel, Konfliktdialoge, Export | Nicht umgestaltet | M | – | ○ |
+| Story | Planungsansicht | Lange Liste eingeklappter `<dl>` im Browser-Standardlayout, Aktionen am Ende des langen Dialogs | M | Eckdaten-Kacheln, beschriftete Zeilen, Kapitelliste, sticky Aktionen | ✔ |
+| Story | Planbearbeitung, Konfliktdialoge, Export | Nicht umgestaltet | M | – | ○ |
 | Artikel / Recherche | Auftragskarte | Eigene Statustexte, keine Laufzeit | H | `TaskProgress` (Abschnitte, Runden, Quellen, Pause-Gründe) | ✔ |
 | Artikel / Recherche | Quellenansicht, Faktenprüfung, Nachrecherche | Nicht umgestaltet | M | – | ○ |
 | Bilder | Bildkarte | Statuswort ohne Laufzeit und Wartegrund | H | `TaskProgress` mit Modell, Format, Bildstil, GPU-Wartegrund, Prozent nur bei Meldung des Dienstes | ✔ |

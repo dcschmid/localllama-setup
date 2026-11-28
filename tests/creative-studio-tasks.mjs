@@ -291,6 +291,24 @@ await check('15 the poll interval is bounded: without a stream the tab asks at m
   await context.close();
 });
 
+await check('16 reduced motion: the status block, the chip and the overview contain no animation or transition', async () => {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  const list = [task({ progress: null }), task({ id: ID('m'), status: 'waiting_for_resources', waiting: { reason: 'gpu_occupied' } })];
+  await page.route('**/api/tasks/events', route => route.abort());
+  await page.route(/\/api\/tasks$/, route => route.fulfill({ json: { server_time: now(), tasks: list, summary: summaryOf(list) } }));
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  await host(page);
+  await host(page, ID('m'));
+  await page.locator('.task-chip').click();
+  const moving = await page.evaluate(() => [...document.querySelectorAll('.task-chip, .task-chip *, [data-job-test] *, #task-tray, #task-tray *, .chat-activity-mark')]
+    .filter(node => { const s = getComputedStyle(node); const before = getComputedStyle(node, '::before'), after = getComputedStyle(node, '::after');
+      return [s, before, after].some(x => (x.animationName !== 'none' && parseFloat(x.animationDuration) > 0) || parseFloat(x.transitionDuration) > 0); })
+    .map(node => node.className));
+  assert.deepEqual(moving, [], 'nothing moves under prefers-reduced-motion');
+  await context.close();
+});
+
 await browser.close();
 assert.deepEqual(errors, [], 'no page errors');
 console.log(`\n${passed} checks passed`);

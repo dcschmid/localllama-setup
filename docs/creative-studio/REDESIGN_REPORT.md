@@ -17,7 +17,7 @@ Die uncommitteten Arbeiten des Nutzers (Artikelrecherche u. a.) wurden nicht ang
 
 ## Geprüfte Bereiche
 
-Alle Hauptansichten wurden fotografiert und per axe, Überlauf- und Fokusprüfung getestet: Neuer Chat, Chat mit Story-Produktion, Chat mit Inhaltsauftrag, Bibliothek (Dokumente, Bilder, Anhänge), Suche, Einstellungen, Chats, Archiv, Papierkorb, Ordner, Navigation mobil, Ordnerwissen, Aufgabenübersicht. Nicht einzeln getestet wurden Editor-Panel, Story-Planungsdialoge, Redaktionsvergleich und Bildgalerie-Details (diese laufen in den vorhandenen Browsertests).
+Alle Hauptansichten wurden fotografiert und per axe, Überlauf- und Fokusprüfung getestet: Neuer Chat, Chat mit Story-Produktion, Chat mit Inhaltsauftrag, Bibliothek (Dokumente, Bilder, Anhänge), Suche, Einstellungen, Chats, Archiv, Papierkorb, Ordner, Navigation mobil, Ordnerwissen, Aufgabenübersicht. Nicht einzeln getestet wurden Editor-Panel, Redaktionsvergleich und Bildgalerie-Details (diese laufen in den vorhandenen Browsertests).
 
 ## Größte gefundene UX-Probleme
 
@@ -32,6 +32,7 @@ Alle Hauptansichten wurden fotografiert und per axe, Überlauf- und Fokusprüfun
 - **Globale Aufgabenanzeige**: Chip „2 Aufträge laufen, 1 wartend“ oder „1 Auftrag benötigt deine Entscheidung“, Popover mit Direktlinks, Punkt am Chat in der Seitenleiste.
 - **Ordnerwissen** ([UI_AUDIT.md](UI_AUDIT.md)): Übersicht nach Wert, Suche, Filter, Hinzufügen als Text, Datei oder Referenz mit Standardwerten, Bearbeiten, Bestätigen, Versionen, Löschen mit Bestätigung, Bildstil als Auswahl mit 16:9, erreichbar von Ordnerseite und Chatkopf.
 - **Einstellungen**: Systemstatus der drei lokalen Dienste mit verständlichen Folgen.
+- **Story-Planung**: Eckdaten als Kacheln, Figuren/Konflikte und Handlungsbogen als beschriftete Zeilen, Kapitel als Liste mit Nummer, Wortbereich und Kurztext (aufklappbar), Befunde als Warnfläche, alles Weitere eingeklappt. Titel und Start-/Freigabe-Aktionen bleiben beim Scrollen sichtbar, Bearbeiten und Prüfen stehen oben. Der Sweep prüft den Dialog mit axe, auf Überlauf und auf erreichbare Aktionen.
 - **Basis**: Design-Skalen und Komponenten in `system.css`, Fokusring, Titel, Composer.
 
 ## Geänderte Komponenten
@@ -84,7 +85,7 @@ Die Statusanzeige rendert nicht die Anwendung neu: Karten füllen sich über ein
 | `tests/creative-studio-tasks.mjs` | Firefox, 15 Prüfungen: alle Zustände, Laufzeit nach Reload, feste Laufzeit beendeter Jobs, kein Prozentwert und keine Restzeit, nächster Schritt, Heartbeat nur wo beobachtet, ruhiger Worker, Übersicht, Verbindungsverlust, Ansagen, Seitenleiste, axe, Überlauf, verborgener Tab, Polling-Grenze |
 | `tests/creative-studio-knowledge.mjs` | Firefox, 12 Prüfungen gegen das echte Backend, zweimal hintereinander grün |
 | `tests/creative-studio-sweep.mjs` | 96 Ansichten ohne Befund |
-| Bestehende Prüfungen | Python: knowledge 16, production 49, plan 7, story 2, content 16, quality 61, chat 9, organizer 7, visual 4, writing 12, research 120: OK. Firefox: monitor (alle), production, organizer: OK |
+| Bestehende Prüfungen | Python: knowledge 16, production 49, plan 7, story 2, content 16, quality 61, chat 9, organizer 7, visual 4, writing 12, research 120: OK. Firefox: monitor (17 Prüfungen), production, organizer: OK. **Korrektur:** Die erste Auslieferung hatte die Prüfung „reduced motion“ des Monitor-Tests gebrochen (meine Regel setzte Animationsdauern auf 0,001 ms statt sie abzuschalten). Ich hatte die Testausgabe damals abgeschnitten und es übersehen. Behoben im Commit zur Planungsansicht, mit eigener Prüfung 16 in `creative-studio-tasks.mjs` |
 
 Bekannte Abweichungen, nicht durch diese Arbeit verursacht:
 
@@ -100,7 +101,7 @@ Bekannte Abweichungen, nicht durch diese Arbeit verursacht:
 
 ## Offene Punkte
 
-- **Nicht neu gestaltet**: Bibliothek (Vorschau, Chatbezug, Versionen), Bildgalerie und Bilddetails, Story-Planung und -Bibel, Quellenansicht der Recherche (Aussagen, Konflikte), Exportstatus je Datei, Chat-Streaming und Nachrichtenaktionen.
+- **Nicht neu gestaltet**: Bibliothek (Vorschau, Chatbezug, Versionen), Bildgalerie und Bilddetails, Story-Bibel-Bearbeitung und Konfliktdialoge, Quellenansicht der Recherche (Aussagen, Konflikte), Exportstatus je Datei, Chat-Streaming und Nachrichtenaktionen.
 - Heartbeat und Fortschrittszeit nur für Story-Produktionen. Für Inhalts-, Artikel-, Bild- und Recherche-Jobs fehlt die Live-Beobachtung des Workers (siehe [TASK_STATUS.md](TASK_STATUS.md)).
 - Die globale Übersicht verlinkt, sie steuert keine Aufträge.
 - Keine automatischen visuellen Screenshot-Vergleiche, keine Virtualisierung langer Listen, kein Test mit echtem Screenreader.

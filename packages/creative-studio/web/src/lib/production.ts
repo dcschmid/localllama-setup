@@ -198,52 +198,83 @@ export function proposeDialog(lang: string, brief: string, submit: (values: obje
         minimum: Number(data.get('minimum')), maximum: Number(data.get('maximum')), language: data.get('language') }));
 }
 
+// Plan dialog: key facts first, the chapters as a list, everything else folded away, the actions always in reach.
+const factGroups: Array<[string, string[]]> = [
+  ['Eckdaten', ['title', 'subtitle', 'genre', 'audience', 'perspective', 'tone', 'setting', 'ending', 'afterword']],
+  ['Figuren und Konflikte', ['main_characters', 'supporting_characters', 'character_goals', 'character_conflicts', 'backstory']],
+  ['Handlungsbogen', ['central_conflict', 'dramatic_arc', 'turning_points', 'climax', 'resolution']],
+];
+const planRows = (labels: Section, data: object, skip: string[] = []) => {
+  const entries = Object.entries(labels).filter(([key]) => !skip.includes(key) && (data as Section)[key]);
+  return entries.length ? `<dl class="plan-rows">${entries.map(([key, label]) =>
+    `<div><dt>${esc(label)}</dt><dd>${esc((data as Section)[key])}</dd></div>`).join('')}</dl>` : '';
+};
+const planTiles = (labels: Section, data: object, keys: string[]) => {
+  const entries = keys.filter(key => (data as Section)[key] && key in labels);
+  return entries.length ? `<dl class="plan-tiles">${entries.map(key =>
+    `<div><dt>${esc((labels as Record<string, string>)[key])}</dt><dd>${esc((data as Section)[key])}</dd></div>`).join('')}</dl>` : '';
+};
+const fold = (title: string, body: string, count?: number, open = false) => body.trim()
+  ? `<details class="plan-fold"${open ? ' open' : ''}><summary>${esc(title)}${count !== undefined ? ` <span class="plan-count">${count}</span>` : ''}</summary>${body}</details>` : '';
+
 export function planDialog(info: ProductionInfo, pid: string) {
   const plan = info.plan;
   if (!plan) return;
-  const meta = `<p>${plan.chapter_count} Kapitel · ${number.format(plan.target_words)} Wörter angestrebt · Version ${info.version}
-    ${info.reviewing && !info.historical ? ' · In Prüfung' : info.approved ? ' · Freigegeben' : ' · Entwurf'}</p>`;
-  const section = (title: string, labels: Section, data: object) => `<details><summary>${esc(title)}</summary>
-    <dl>${Object.entries(labels).filter(([k]) => (data as Section)[k]).map(([k, label]) =>
-      '<dt>' + esc(label) + '</dt><dd>' + esc((data as Section)[k]) + '</dd>').join('')}</dl></details>`;
+  const stateLabel = info.reviewing && !info.historical ? 'In Prüfung' : info.approved ? 'Freigegeben' : 'Entwurf';
+  const stateTone = info.reviewing && !info.historical ? 'work' : info.approved ? 'ok' : 'pause';
+  const stateGlyph = info.approved && !(info.reviewing && !info.historical) ? '✓' : info.reviewing && !info.historical ? '◎' : '✎';
+  const meta = `<p class="plan-chips"><span class="chip">${plan.chapter_count} Kapitel</span><span class="chip">${number.format(plan.target_words)} Wörter angestrebt</span>
+    <span class="chip">Version ${info.version}</span><span class="status-pill" data-tone="${stateTone}"><span class="glyph" aria-hidden="true">${stateGlyph}</span><strong>${stateLabel}</strong></span></p>`;
   const active = ['queued', 'running', 'paused', 'failed'].includes(info.job?.status ?? '');
   const futureChanges = info.impact?.changed_chapters ?? [];
   const adoptable = info.approved && info.job?.status === 'paused' && info.job.plan_version !== info.version &&
     ['chapter', 'user'].includes(info.job.pause_reason ?? '') && !info.impact?.global_change &&
     futureChanges.length > 0 && futureChanges.every(chapter => chapter > (info.job?.number ?? 1));
   const status: Record<string, string> = { established: 'Belegt', proposal: 'Vorschlag', question: 'Offene Frage', interpretation: 'Deutung' };
-  showDialog(plan.title, meta + section('Handlung und Figuren', mainLabels, plan) + section('Story-Bibel', bibleLabels, plan.bible)
-    + Object.entries(plan.bible_records ?? {}).filter(([, values]) => values.length).map(([key, values]) => {
-      const group = bibleRecordLabels[key];
-      return `<details><summary>${esc(group.label)}</summary>${values.map(row =>
-        section(row.name ?? row.event ?? row.character, group.fields, row)).join('')}</details>`;
-    }).join('')
-    + section('Bildideen aus der Planung', visualLabels, plan.visual) + `<details><summary>Kapitelübersicht</summary>
-    ${plan.chapters.map(c => section(c.number + '. ' + c.title + ' · ' + c.minimum + '–' + c.maximum + ' Wörter', chapterFields, c)).join('')}
-    </details>` + (!info.historical && info.narrative.length ? `<details><summary>Story-Bibel aus geschriebenen Kapiteln</summary>
-    ${info.narrative.map(c => `<details><summary>${c.number}. ${esc(c.title)}</summary><p>${esc(c.summary)}</p>
-      ${issueMarkup(c.memory.map(m => ({ issue: (status[m.status] ?? m.status) + ' · ' + m.fact, quote: m.quote })))}</details>`).join('')}</details>` : '')
-    + (info.history.length > 1 ? '<details><summary>Planversionen</summary><div class="editor-actions">' + info.history.map(item =>
+  const grouped = new Set(factGroups.flatMap(([, keys]) => keys));
+  const facts = factGroups.map(([title, keys], index) => {
+    const extra = index === factGroups.length - 1 ? Object.keys(mainLabels).filter(key => !grouped.has(key)) : [];
+    const body = title === 'Eckdaten' ? planTiles(mainLabels, plan, keys)
+      : planRows(Object.fromEntries(Object.entries(mainLabels).filter(([key]) => keys.includes(key) || extra.includes(key))) as Section, plan);
+    return body ? `<section class="plan-section" aria-labelledby="plan-g${index}"><h3 id="plan-g${index}">${esc(title)}</h3>${body}</section>` : '';
+  }).join('');
+  const motifs = plan.motifs.length ? `<section class="plan-section" aria-labelledby="plan-motifs"><h3 id="plan-motifs">Leitmotive</h3>
+    <ul class="plan-motifs">${plan.motifs.map(motif => `<li>${esc(motif)}</li>`).join('')}</ul></section>` : '';
+  const chapters = `<section class="plan-section" aria-labelledby="plan-chapters"><h3 id="plan-chapters">Kapitel <span class="plan-count">${plan.chapters.length}</span></h3>
+    <ol class="plan-chapters">${plan.chapters.map(c => {
+      const teaser = (c as unknown as Section).conflict || (c as unknown as Section).opening || '';
+      return `<li><details><summary><span class="plan-no" aria-hidden="true">${c.number}</span><span class="plan-ctext">
+        <span class="plan-ctitle"><span class="sr-only">Kapitel ${c.number}: </span>${esc(c.title)}</span>
+        <span class="plan-range">${number.format(c.minimum)}–${number.format(c.maximum)} Wörter</span>
+        ${teaser ? `<span class="plan-teaser">${esc(teaser)}</span>` : ''}</span></summary>${planRows(chapterFields, c, ['title'])}</details></li>`;
+    }).join('')}</ol></section>`;
+  const records = Object.entries(plan.bible_records ?? {}).filter(([, values]) => values.length).map(([key, values]) => {
+    const group = bibleRecordLabels[key];
+    return fold(group.label, values.map(row => `<details class="plan-entry"><summary>${esc(row.name ?? row.event ?? row.character)}</summary>${planRows(group.fields, row)}</details>`).join(''), values.length);
+  }).join('');
+  const folds = fold('Story-Bibel', planRows(bibleLabels, plan.bible)) + records + fold('Bildideen aus der Planung', planRows(visualLabels, plan.visual))
+    + (!info.historical && info.narrative.length ? fold('Story-Bibel aus geschriebenen Kapiteln', info.narrative.map(c => `<details class="plan-entry"><summary>${c.number}. ${esc(c.title)}</summary><p>${esc(c.summary)}</p>
+      ${issueMarkup(c.memory.map(m => ({ issue: (status[m.status] ?? m.status) + ' · ' + m.fact, quote: m.quote })))}</details>`).join(''), info.narrative.length) : '')
+    + (info.history.length > 1 ? fold('Planversionen', '<div class="editor-actions">' + info.history.map(item =>
       button('production-plan-version', 'Version ' + item.version + (item.state === 'approved' ? ' · Freigegeben' : ' · Vorschlag'),
-        undefined, 'button quiet', pid + ':' + item.version)).join('') + '</div></details>' : '')
-    + (plan.motifs.length ? '<p>Leitmotive · ' + esc(plan.motifs.join(' · ')) + '</p>' : '')
-    + (info.impact?.outline_findings?.length ? '<details open><summary>Befunde zur Kapitelplanung</summary>'
-      + issueMarkup(info.impact.outline_findings) + '</details>' : '')
-    + (futureChanges.length ? '<p>Geänderte Kapitelpläne · ' + esc(futureChanges.join(', ')) + '</p>' : '')
-    + (info.impact?.global_change ? '<p>Diese Version ändert auch die übergreifende Planung.</p>' : '')
-    + (info.impact?.versions && Object.keys(info.impact.versions).length ? '<details open><summary>Auswirkungen auf bestehende Kapitel</summary>'
-      + (issueMarkup(info.impact.findings) || '<p>Die Prüfung hat keine Konflikte belegt.</p>') + '</details>' : '')
+        undefined, 'button quiet', pid + ':' + item.version)).join('') + '</div>', info.history.length) : '');
+  const findings = (info.impact?.outline_findings?.length ? `<section class="plan-section plan-findings"><h3>Befunde zur Kapitelplanung</h3>${issueMarkup(info.impact.outline_findings)}</section>` : '')
+    + (futureChanges.length ? '<p class="inline-message" data-tone="warn">Geänderte Kapitelpläne · ' + esc(futureChanges.join(', ')) + '</p>' : '')
+    + (info.impact?.global_change ? '<p class="inline-message" data-tone="warn">Diese Version ändert auch die übergreifende Planung.</p>' : '')
+    + (info.impact?.versions && Object.keys(info.impact.versions).length ? `<section class="plan-section plan-findings"><h3>Auswirkungen auf bestehende Kapitel</h3>${
+      issueMarkup(info.impact.findings) || '<p>Die Prüfung hat keine Konflikte belegt.</p>'}</section>` : '')
     + (active && info.job?.kind === 'story' && info.job.plan_version && info.job.plan_version !== info.version
-      ? '<p>Die laufende Produktion verwendet weiterhin Planversion ' + String(info.job.plan_version) + '.</p>' : '')
-    + '<div class="editor-actions">' + (info.historical ? '' : button('visual-profile', 'Bildstil', undefined, 'button', pid)
-      + button('production-edit', 'Plan bearbeiten', undefined, 'button', pid)
-      + button('production-audit-plan', 'Planung prüfen', undefined, 'button', pid)
-      + (info.approved ? (!active ? button('production-start-together', 'Gemeinsam schreiben', undefined, 'button', pid)
-        + button('production-start-automatic', 'Geschichte vollständig erstellen', undefined, 'button primary', pid) : '')
-        + (adoptable ? button('production-adopt-plan', 'Freigegebene Version übernehmen und fortsetzen', undefined, 'button primary',
-          info.job!.id + ':' + info.version) : '')
-        : button('production-approve', 'Planung freigeben', undefined, 'button', pid)
-          + button('production-approve-start', 'Freigeben und vollständig erstellen', undefined, 'button primary', pid))) + '</div>', true);
+      ? '<p class="inline-message" data-tone="work">Die laufende Produktion verwendet weiterhin Planversion ' + String(info.job.plan_version) + '.</p>' : '');
+  const tools = info.historical ? '' : '<div class="plan-tools editor-actions">' + button('visual-profile', 'Bildstil', undefined, 'button quiet', pid)
+    + button('production-edit', 'Plan bearbeiten', undefined, 'button quiet', pid)
+    + button('production-audit-plan', 'Planung prüfen', undefined, 'button quiet', pid) + '</div>';
+  const actions = '<div class="plan-actions editor-actions">' + (info.historical ? '' : info.approved ? (!active ? button('production-start-together', 'Gemeinsam schreiben', undefined, 'button', pid)
+      + button('production-start-automatic', 'Geschichte vollständig erstellen', undefined, 'button primary', pid) : '')
+      + (adoptable ? button('production-adopt-plan', 'Freigegebene Version übernehmen und fortsetzen', undefined, 'button primary',
+        info.job!.id + ':' + info.version) : '')
+      : button('production-approve', 'Planung freigeben', undefined, 'button', pid)
+        + button('production-approve-start', 'Freigeben und vollständig erstellen', undefined, 'button primary', pid)) + '</div>';
+  showDialog(plan.title, `<div class="plan">${meta}${tools}${findings}${facts}${chapters}${motifs}<div class="plan-folds">${folds}</div>${actions}</div>`, true);
 }
 
 export function editPlanDialog(info: ProductionInfo, submit: (values: object) => Promise<void>) {

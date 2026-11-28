@@ -22,8 +22,9 @@
   --tone-wash-pause: color-mix(in srgb, var(--state-pause) 9%, var(--surface));
   --tone-wash-neutral: var(--soft);
 }
+/* Reduced motion means none: no animation and no transition anywhere (a tiny duration would still count as motion). */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
 /* ---- focus ------------------------------------------------------------------------------------------------ */
@@ -235,3 +236,57 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .kn-foot { flex-direction: column; align-items: flex-start; gap: .1rem; }
 @container (min-width: 40rem) { .kn-foot { flex-direction: row; align-items: center; justify-content: space-between; } .kn-foot .kn-meta { flex: 1 1 10rem; } }
 .kn-expand { font-weight: 500; }
+
+/* ---- story plan dialog ------------------------------------------------------------------------------------ */
+.plan { display: grid; gap: var(--space-4); min-width: 0; }
+.plan-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0; }
+.chip { display: inline-flex; align-items: center; min-block-size: 1.8rem; padding: .1rem .75rem; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--soft); font-size: var(--text-sm); }
+.plan-section { display: grid; gap: var(--space-2); min-width: 0; }
+.plan-section > h3 { display: flex; align-items: baseline; gap: .5rem; margin: 0; font: 500 var(--text-lg)/var(--leading-snug) var(--reading); }
+.plan-count { color: var(--muted); font: 600 var(--text-sm)/1 var(--ui); }
+.plan-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-3) var(--space-4); margin: 0; padding: var(--space-3); border-radius: var(--radius-panel); background: var(--soft); }
+.plan-tiles dt, .plan-rows dt { color: var(--muted); font-size: var(--text-xs); font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+.plan-tiles dd { margin: .15rem 0 0; font-size: var(--text-md); overflow-wrap: anywhere; }
+.plan-rows { display: grid; margin: 0; }
+.plan-rows > div { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); gap: .15rem var(--space-4); padding: .6rem 0; border-block-start: 1px solid var(--line); }
+.plan-rows dt { padding-block-start: .2rem; }
+.plan-rows dd { margin: 0; max-width: 68ch; white-space: pre-wrap; font-size: var(--text-md); }
+.plan-chapters { list-style: none; margin: 0; padding: 0; display: grid; }
+.plan-chapters > li { border-block-start: 1px solid var(--line); }
+.plan-chapters summary, .plan-fold > summary, .plan-entry > summary { cursor: pointer; list-style: none; }
+.plan-chapters summary::-webkit-details-marker, .plan-fold > summary::-webkit-details-marker, .plan-entry > summary::-webkit-details-marker { display: none; }
+.plan-chapters summary { display: flex; align-items: flex-start; gap: var(--space-3); padding-block: .75rem; min-block-size: var(--hit); }
+.plan-chapters summary::after, .plan-fold > summary::after, .plan-entry > summary::after { content: "▸" / ""; margin-inline-start: auto; padding-inline-start: .75rem; color: var(--muted); }
+.plan-chapters details[open] > summary::after, .plan-fold[open] > summary::after, .plan-entry[open] > summary::after { content: "▾" / ""; }
+.plan-no { flex: none; display: inline-grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: 50%; background: var(--accent-wash); color: var(--accent); font-weight: 700; font-size: var(--text-sm); }
+.plan-ctext { display: grid; gap: .1rem; min-width: 0; }
+.plan-ctitle { font: 500 var(--text-md)/var(--leading-snug) var(--reading); }
+.plan-range { color: var(--muted); font-size: var(--text-sm); }
+.plan-teaser { color: var(--muted); font-size: var(--text-base); max-width: 72ch; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.plan-chapters details[open] .plan-teaser { display: none; }
+.plan-chapters details > .plan-rows { margin: 0 0 var(--space-3) calc(2rem + var(--space-3)); }
+.plan-motifs { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 0; }
+.plan-motifs li { padding: .15rem .75rem; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--soft); font-size: var(--text-sm); }
+.plan-folds { display: grid; }
+.plan-fold { border-block-start: 1px solid var(--line); }
+.plan-fold > summary { display: flex; align-items: center; min-block-size: var(--hit); font-weight: 620; font-size: var(--text-base); }
+.plan-fold > summary .plan-count { margin-inline-start: .4rem; }
+.plan-fold[open] { padding-block-end: var(--space-2); }
+.plan-entry { margin-inline-start: var(--space-3); border-block-start: 1px dashed var(--line); }
+.plan-entry > summary { display: flex; align-items: center; min-block-size: var(--hit); }
+.plan-entry > .plan-rows, .plan-entry > p, .plan-entry > ul { margin-inline-start: var(--space-3); }
+/* The title and the actions stay in reach while the long plan scrolls. The dialog padding is known here as --pad-x / --pad-y. */
+.dialog-content { --pad-x: var(--space-4); --pad-y: var(--space-4); }
+@media (max-width: 38rem) { .wide-dialog .dialog-content { --pad-x: .85rem; } }
+#details:has(.plan) .dialog-top { position: sticky; inset-block-start: 0; z-index: 3; margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x)) 0; padding: var(--pad-y) var(--pad-x) var(--space-2); background: var(--surface); }
+.plan-actions { position: sticky; inset-block-end: 0; z-index: 2; justify-content: flex-end; margin: var(--space-2) calc(-1 * var(--pad-x)) calc(-1 * var(--pad-y)); padding: var(--space-3) var(--pad-x); border-block-start: 1px solid var(--line); background: var(--surface); }
+.plan-actions:empty { display: none; }
+@media (max-width: 40rem) { .plan-rows > div { grid-template-columns: 1fr; } .plan-chapters details > .plan-rows { margin-inline-start: 0; } .plan-actions { justify-content: flex-start; } }
+.plan-findings { padding: var(--space-3); border-inline-start: 3px solid var(--state-warn); border-radius: 0 var(--radius-panel) var(--radius-panel) 0; background: var(--tone-wash-warn); }
+.plan-findings ul { margin: 0; }
+.plan-tools { margin-block: -.25rem; }
+.plan-tools .button { margin-inline-start: -.6rem; }
+.plan-tools .button + .button { margin-inline-start: 0; }
+.plan-chapters summary::after, .plan-fold > summary::after, .plan-entry > summary::after { font-size: 1rem; }
+#details:has(.plan) .dialog-top { border-block-end: 1px solid var(--line); }
+.plan-actions:not(:has(*)) { display: none; }
