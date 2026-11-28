@@ -27,12 +27,13 @@ Priorität: **H** hoch, **M** mittel, **N** niedrig. Status: ✔ umgesetzt, ◐ 
 | Story | Planbearbeitung inkl. Story-Bibel | Schmaler Dialog, Textfelder mit fester Höhe abgeschnitten, Speichern am Ende | M | Breiter Dialog, gleiche Struktur wie die Ansicht, wachsende Felder, feste Aktionsleiste | ✔ |
 | Story | „Geschichte planen“, Illustrationen prüfen, Bilder ansehen | Ein riesiges Bild je Eintrag hinter Aufklappern, Freigabe am Ende des Dialogs | M | Kachelraster, feste Aktionsleiste | ✔ |
 | Story | Manuskript und Export | Titelbild in voller Breite, Downloads am Ende, kein Status je Datei | H | Status und Exportdateien oben, Lesespalte mit Kapitelliste, Exportstrip in der Produktionskarte | ✔ |
-| Story | Dialoge der älteren Kapitelverwaltung (`story.ts`) | Nicht umgestaltet | N | – | ○ |
+| Story | Dialoge der älteren Kapitelverwaltung (`story.ts`) | Schmale Dialoge, Textfelder mit fester Höhe, Knopfreihe ohne Gewichtung | N | Wie die Planung: Zeilen, Fortschritt, feste Leiste | ✔ |
 | Artikel / Recherche | Auftragskarte | Eigene Statustexte, keine Laufzeit | H | `TaskProgress` (Abschnitte, Runden, Quellen, Pause-Gründe) | ✔ |
-| Artikel / Recherche | Quellenansicht, Faktenprüfung, Nachrecherche | Nicht umgestaltet | M | – | ○ |
+| Recherche | Quellenansicht | Rohe Linkliste in einem Aufklapper | M | Nummerierte Quellen mit Titel und Webseite, offene Fragen abgesetzt | ✔ |
+| Artikel | Aussagen, Konflikte, Nachrecherche | Hängt an der uncommitteten Artikelrecherche | M | – | ○ |
 | Bilder | Bildkarte | Statuswort ohne Laufzeit und Wartegrund | H | `TaskProgress` mit Modell, Format, Bildstil, GPU-Wartegrund, Prozent nur bei Meldung des Dienstes | ✔ |
-| Bilder | Galerie, Bilddetails, Varianten | Funktioniert, nicht überarbeitet | M | – | ○ |
-| Bibliothek | `#library` | Schlichte Liste ohne Vorschau, Chatbezug, Dateitypsymbol | M | Nur geprüft (axe, Überlauf), nicht neu gestaltet | ○ |
+| Bilder | Galerie, Bilddetails | Quadratische Kacheln mit abgeschnittenem Prompt-Anfang als Name, kleine Vorschau mit fünf gestapelten Knöpfen | M | 4:3-Kacheln, Bildunterschrift aus dem Motiv, Suche, zweispaltige Bildvorschau mit Daten und gruppierten Aktionen | ✔ |
+| Bibliothek | `#library` | Schlichte Liste ohne Chatbezug und Suche, alle Dokumente „Kapitel“ ohne Zusammenhang | M | Gruppierung nach Chat, Suche, Artenfilter, Status und Version je Zeile | ✔ |
 | Einstellungen | `#settings` | Dienste hinter eingeklapptem „Dienste und Schreibprofile“ und einem Dialog | M | Systemstatus inline: Dienste mit Folgen für den Nutzer, Aufträge, Verbindung, Schreibprofile | ✔ |
 | Technik | Verbindungsverlust | Nur in der Produktionsansicht | M | Global: letzter bekannter Stand, nie als Fehler | ✔ |
 | Accessibility | alle Ansichten | Keine axe-Verstöße gefunden (96 Ansichten) | – | Dauerhafter Sweep-Test | ✔ |

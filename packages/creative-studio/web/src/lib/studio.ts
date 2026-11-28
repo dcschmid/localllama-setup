@@ -9,6 +9,7 @@ import { artReviewDialog, editPlanDialog, exportManuscript, imagesDialog, manusc
 import { liveMarkup, refreshTimes, stateInfo, type Link, type Monitor } from './production-monitor';
 import { icon, type IconName } from './icons';
 import { loadSystemStatus } from './settings-ui';
+import { applyLibraryFilter, attachmentsView, bindLibrary, docsView, galleryView, imageDialogMarkup, imageCaption, resetLibraryFilter, sourcesMarkup, thumbGrid, type LibChat } from './library-ui';
 import { errorResolvers, mountTray, store as taskStore, taskHost, trayButton } from './tasks';
 import { projectTitle, routeIntent, suggestions, tools, type Intent, type Mode, type Tool } from './intent';
 import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, imageUrl, main, mark, markdown, plainTitle, safeImageId, showDialog, sourceLink, visualErrors } from './studio-ui';
@@ -419,8 +420,7 @@ function jobContent(kind: string, id: string) {
       ${button(cp.paused ? 'resume-research' : 'pause-research', cp.paused ? 'Fortsetzen' : 'Pausieren', undefined, 'button', id)}
       ${button('cancel-research', 'Recherche abbrechen', undefined, 'button quiet', id)}` : ''}
     ${job.status === 'failed' ? '<p>Die Recherche konnte nicht abgeschlossen werden. Du kannst deine Frage erneut senden.</p>' : ''}
-    ${sources.length ? `<details><summary>Quellen (${sources.length})</summary><ul>${sources.map(s => '<li>' + sourceLink(s.url, s.title) + '</li>').join('')}</ul></details>` : ''}
-    ${open.length ? `<details><summary>Offene Fragen (${open.length})</summary><ul>${open.map(q => '<li>' + esc(q) + '</li>').join('')}</ul></details>` : ''}
+    ${sources.length || open.length ? `<details class="plan-fold" data-job-detail="sources"><summary>Quellen <span class="plan-count">${sources.length}</span></summary>${sourcesMarkup(sources, open)}</details>` : ''}
     ${validId(docId) ? `<details open><summary>Dossier lesen</summary><div class="prose">${dossier ? markdown(dossier.body) : '<p>Dossier wird geladen …</p>'}</div></details>
       ${button('open-doc', 'Dossier öffnen', 'text', 'button', docId)}` : ''}`;
 }
@@ -468,25 +468,18 @@ function chatView() {
     </section><div class="editor-host">${editor.html()}</div></div>`;
 }
 
-function docsList(docs: DocSummary[]) {
-  return docs.length ? `<ul class="plain-list doc-list">${docs.map(d => `<li class="organizer-row">
-    <div><div draggable="true" data-organizer-drag="document/${d.id}">${button('open-doc', d.title || 'Ohne Titel', 'text', 'button quiet', d.id)}</div>
-    <small>${esc(kindLabel(d.kind))} · ${formatDate(d.updated)} · Version ${d.version}</small></div>
-    ${organizer.menuButton({ ...d, kind: 'document', name: d.title || 'Ohne Titel' })}</li>`).join('')}</ul>` : '<p class="muted">Hier erscheinen die Dokumente aus dem Chat.</p>';
+// Chat and name of the project of a document or attachment, filled when the library loads.
+const projectChats = new Map<string, LibChat>();
+const projectNames = new Map<string, string>();
+const chatOfProject = (projectId?: string) => projectId ? projectChats.get(projectId) : undefined;
+
+function docsList(docs: DocSummary[], compact = false) {
+  return docsView(docs, kindLabel, chatOfProject, d => organizer.menuButton({ ...d, kind: 'document', name: d.title || 'Ohne Titel' }),
+    projectId => projectId ? projectNames.get(projectId) : undefined, compact);
 }
 
-function attachmentList(attachments: Attachment[]) {
-  return attachments.length ? `<ul class="plain-list organizer-list">${attachments.map(a => `<li class="organizer-row">
-    <a class="organizer-link" href="/api/attachments/${path(a.id)}" draggable="true" data-organizer-drag="attachment/${a.id}">${icon('paperclip')}<span>${esc(a.name)}</span></a>
-    ${organizer.menuButton({ ...a, kind: 'attachment' })}</li>`).join('')}</ul>` :
-    '<p class="muted">Hier erscheinen die Anhänge aus deinen Chats.</p>';
-}
-
-function galleryTile(item: ImageItem) {
-  const name = (item.name ?? item.request?.prompt ?? 'Generiertes Bild').slice(0, 180);
-  const entry = { kind: 'image' as const, id: item.id, name, folder_id: item.folder_id };
-  return `<div class="gallery-tile"><div draggable="true" data-organizer-drag="image/${item.id}">${imageMedia(item.id, name, false)}</div>
-    <div class="organizer-row"><span>${esc(name)}</span>${organizer.menuButton(entry)}</div></div>`;
+function attachmentList(attachments: Array<Attachment & { project_id?: string }>, compact = false) {
+  return attachmentsView(attachments, chatOfProject, a => organizer.menuButton({ ...a, kind: 'attachment' }), compact);
 }
 
 function libraryTabs() {
@@ -496,9 +489,7 @@ function libraryTabs() {
 }
 
 function gallery() {
-  const grid = images.length ? `<div class="gallery-grid">${images.map(galleryTile).join('')}</div>` : '';
-  return grid + (moreImages ? button('more-images', 'Weitere Bilder laden', undefined, 'button') :
-    grid ? '' : '<p>Hier erscheinen deine erzeugten Bilder. Du kannst im Chat mit einem Bildwunsch beginnen.</p>');
+  return galleryView(images, moreImages, (item, caption) => organizer.menuButton({ kind: 'image', id: item.id, name: caption, folder_id: item.folder_id }));
 }
 
 async function openContents() {
@@ -519,17 +510,17 @@ async function openContents() {
   }
   const linkedImages = memories.filter(item => item.kind === 'image' && safeImageId(item.key));
   const contexts = current.contexts ?? [];
-  const contextChoices = contexts.length > 1 ? `<div class="editor-actions" role="group" aria-label="Inhalte im Chat">
-    ${contexts.map(item => button('switch-context', item.name, undefined, item.id === p?.id ? 'button primary' : 'button', item.id)).join('')}</div>` : '';
+  const contextChoices = contexts.length > 1 ? `<div class="seg" role="group" aria-label="Inhalte im Chat">
+    ${contexts.map(item => `<button class="seg-btn" type="button" data-action="switch-context" data-value="${esc(item.id)}" aria-pressed="${item.id === p?.id}">${esc(item.name)}</button>`).join('')}</div>` : '';
   showDialog('Inhalte', contextChoices + (info ? storyMarkup(info, true, editor.doc?.id) : '') +
-    `<section><h3>Dokumente</h3>${docsList(p?.documents.filter(d => d.story_number == null) ?? [])}
+    `<section><h3>Dokumente</h3>${docsList(p?.documents.filter(d => d.story_number == null) ?? [], true)}
       ${button('create-document', 'Neues Dokument', 'plus', 'button')}
       ${button('upload-attachment', 'Anhang hinzufügen', 'paperclip', 'button')}
       ${p?.kind === 'game' ? button('decisions', 'Decision Log', 'game', 'button') : ''}
       ${p ? button('project-notes', 'Notizen', undefined, 'button quiet') : ''}</section>` +
-    (p?.attachments?.length ? '<section><h3>Anhänge</h3>' + attachmentList(p.attachments) + '</section>' : '') +
-    (linkedImages.length ? '<section><h3>Bilder</h3><div class="gallery-grid dialog-gallery">' +
-      linkedImages.map(item => galleryTile({ id: item.key, request: { prompt: item.body } })).join('') + '</div></section>' : ''), true);
+    (p?.attachments?.length ? '<section><h3>Anhänge</h3>' + attachmentList(p.attachments, true) + '</section>' : '') +
+    (linkedImages.length ? '<section><h3>Bilder</h3>' +
+      thumbGrid(linkedImages.map(item => ({ id: item.key, caption: imageCaption({ id: item.key, request: { prompt: item.body } }) }))) + '</section>' : ''), true);
 }
 
 function collection(content?: string) {
@@ -661,17 +652,18 @@ async function loadRoute(focus = false) {
       return loadRoute(focus);
     }
     if (route.view === 'library') {
+      resetLibraryFilter();
       if (route.tab === 'images') {
         images = []; imageOffset = 0; moreImages = true; loadingImages = false;
         if ($('#library-content')) $('#library-content')!.innerHTML = gallery();
         await loadImages(epoch);
       } else if (route.tab === 'attachments') {
-        const list = await api.projects();
+        const list = await chatMap();
         const full = await Promise.all(list.map(p => api.project(p.id) as Promise<ProjectDetail>));
-        if (epoch === revision) $('#library-content')!.innerHTML = attachmentList(full.flatMap(p => p.attachments ?? []));
+        if (epoch === revision) { $('#library-content')!.innerHTML = attachmentList(full.flatMap(p => (p.attachments ?? []).map(a => ({ ...a, project_id: p.id })))); applyLibraryFilter($('#library-content')!); }
       } else {
         const docs = await allDocuments();
-        if (epoch === revision) $('#library-content')!.innerHTML = docsList(docs);
+        if (epoch === revision) { $('#library-content')!.innerHTML = docsList(docs); applyLibraryFilter($('#library-content')!); }
       }
     }
     if (route.view === 'settings') void loadSystemStatus($('#system-status'));
@@ -686,8 +678,20 @@ async function loadRoute(focus = false) {
   }
 }
 
+async function chatMap() {
+  const [list, chats] = await Promise.all([api.projects(), api.sessions().catch(() => [] as Session[])]);
+  projectNames.clear(); projectChats.clear();
+  for (const p of list) projectNames.set(p.id, p.name);
+  for (const chat of [...chats].sort((a, b) => (b.updated ?? 0) - (a.updated ?? 0))) {
+    for (const id of [chat.project_id, ...(chat.contexts ?? []).map(context => context.id)]) {
+      if (id && !projectChats.has(id)) projectChats.set(id, { id: chat.id, title: plainTitle(chat.title) || 'Unterhaltung' });
+    }
+  }
+  return list;
+}
+
 async function allDocuments() {
-  const list = await api.projects();
+  const list = await chatMap();
   const full = await Promise.all(list.map(p => api.project(p.id)));
   return full.flatMap(p => p.documents.map(d => ({ ...d, project_id: p.id }))).sort((a, b) => b.updated - a.updated);
 }
@@ -703,7 +707,7 @@ async function loadImages(epoch = revision) {
     moreImages = page.next_offset !== null;
     imageOffset = page.next_offset ?? imageOffset;
     const region = $('#library-content');
-    if (region) region.innerHTML = gallery();
+    if (region) { region.innerHTML = gallery(); applyLibraryFilter(region); }
   } catch (error) {
     if (epoch === revision) {
       $('#library-content')!.innerHTML = '<p>Bilder konnten nicht geladen werden.</p>' + button('more-images', 'Erneut versuchen', undefined, 'button');
@@ -1414,14 +1418,12 @@ async function imageInfo(id: string, linked = false) {
 async function previewImage(id: string) {
   if (!safeImageId(id)) return;
   const item = await imageInfo(id, true);
-  showDialog('Bildvorschau', `<img class="large-image" src="${imageUrl(id)}" alt="${esc(item.alt ?? item.request?.prompt ?? 'Generiertes Bild')}">
-    ${receiptMarkup(item.visual_profile)}
-    <p><a class="button" href="${imageUrl(id)}" download="illustration-${id}.png">Bild herunterladen</a></p>
-    ${item.trashed ? '<p>Das Bild liegt im Papierkorb und wird noch verwendet.</p>' : `<div class="dialog-actions">${button('save-image', 'Zum Chat hinzufügen', undefined, 'button', id)}
-      ${button('insert-image', 'In Dokument einfügen', undefined, 'button', id)}
-      ${project && ['story', 'novel'].includes(project.kind) ? button('cover-image', 'Als Titelbild verwenden', undefined, 'button', id) : ''}
-      ${button('regen', 'Erneut generieren', undefined, 'button', id)}${button('variant', 'Variante erstellen', undefined, 'button', id)}
-      ${organizer.menuButton({ kind: 'image', id, name: item.name ?? item.request?.prompt ?? 'Bild', folder_id: item.folder_id })}</div>`}`);
+  if (!projectChats.size) await chatMap().catch(() => {});
+  const profileId = item.visual_profile && (item.visual_profile as { id?: string }).id;
+  const chat = chatOfProject(profileId) ?? (project ? chatOfProject(project.id) : undefined);
+  showDialog('Bildvorschau', imageDialogMarkup(item, { storyProject: Boolean(project && ['story', 'novel'].includes(project.kind)),
+    receipt: receiptMarkup(item.visual_profile),
+    menu: organizer.menuButton({ kind: 'image', id, name: item.name ?? item.request?.prompt ?? 'Bild', folder_id: item.folder_id }), chat }), true);
 }
 
 async function storeImage(id: string) {
@@ -2087,6 +2089,7 @@ window.addEventListener('offline', () => {
 });
 window.addEventListener('online', () => refreshJobs());
 errorResolvers.push(code => taskFailure(code));
+bindLibrary(() => { if (details.open) details.close(); });
 taskStore.start();
 let markKey = '';
 mountTray(() => {
