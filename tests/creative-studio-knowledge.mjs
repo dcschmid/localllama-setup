@@ -38,6 +38,7 @@ await add({ category: 'rule', title: 'Drift-Boost', content: 'Ein Drift lädt de
 await add({ category: 'idea', title: 'Regenrennen', content: 'Vielleicht ein Rennen im Regen.', status: 'idea' });
 const shot = async name => { if (shots) await page.screenshot({ path: join(shots, name + '.png') }); };
 const dialog = page.locator('#details');
+const inGroup = (name, text) => dialog.locator('.knowledge-panel .kn-group').filter({ has: page.getByRole('heading', { name: new RegExp('^' + name) }) }).locator('[data-kn-entry]', { hasText: text });
 const panel = dialog.locator('.knowledge-panel');
 const open = async () => {
   if (await dialog.isVisible()) await page.keyboard.press('Escape');
@@ -54,7 +55,8 @@ await check('1 the folder page offers the knowledge directly and the overview gr
   await expect(panel.getByRole('heading', { name: /^Referenzen/ })).toBeVisible();
   await expect(panel.getByRole('heading', { name: /^Ideen und Ungeklärtes/ })).toBeVisible();
   await expect(panel.locator('[data-kn-entry]')).toHaveCount(4);
-  await expect(panel.locator('[data-kn-entry]', { hasText: 'Mika Blaze' }).locator('.status-pill')).toContainText('Bestätigt');
+  await expect(inGroup('Bestätigt', 'Mika Blaze')).toHaveCount(1);
+  assert.equal(await panel.locator('[data-kn-entry]', { hasText: 'Mika Blaze' }).locator('.status-pill').count(), 0, 'no repeated status pill inside a group of one status');
   await expect(panel.locator('[data-kn-entry]', { hasText: 'Mika Blaze' })).toContainText('Figur');
   assert.doesNotMatch(await panel.innerText(), /\bcharacter\b|\bplace\b|reference-document/, 'no internal category names');
   assert.equal(await panel.locator('.kn-add').isHidden(), true, 'the add form is not open until asked for');
@@ -62,11 +64,16 @@ await check('1 the folder page offers the knowledge directly and the overview gr
   await shot('knowledge-overview');
 });
 
-await check('2 long entries are clamped and open on demand', async () => {
+await check('2 long entries are clamped to three lines and open on demand', async () => {
   const row = panel.locator('[data-kn-entry]', { hasText: 'Thunderforge' });
-  await expect(row.locator('.kn-more')).toBeVisible();
-  await row.locator('.kn-more summary').click();
-  await expect(row.locator('.kn-more p')).toContainText('Stahlträger');
+  await expect(row.locator('.kn-content')).toHaveAttribute('data-clamped', 'true');
+  const more = row.getByRole('button', { name: /Mehr anzeigen/ });
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  const closed = (await row.locator('.kn-content').boundingBox()).height;
+  await more.click();
+  await expect(row.getByRole('button', { name: /Weniger anzeigen/ })).toHaveAttribute('aria-expanded', 'true');
+  assert.ok((await row.locator('.kn-content').boundingBox()).height > closed, 'the full text is shown');
+  await row.getByRole('button', { name: /Weniger anzeigen/ }).click();
 });
 
 await check('3 search and status filter narrow the list and announce the count', async () => {
@@ -85,12 +92,14 @@ await check('3 search and status filter narrow the list and announce the count',
 await check('4 adding a text needs only the text: title, category and status get sensible defaults', async () => {
   await panel.getByRole('button', { name: 'Wissen hinzufügen' }).click();
   await expect(panel.locator('#kn-content')).toBeFocused();
+  const field = await panel.locator('#kn-content').boundingBox(), form = await panel.locator('.kn-add').boundingBox();
+  assert.ok(field.width > form.width * 0.8, `the text field uses the width of the form (${Math.round(field.width)} of ${Math.round(form.width)})`);
   await panel.locator('#kn-content').fill('Rhythm Kaur tanzt beim Fahren und gleitet elegant durch die Kurven.');
   await panel.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
   const row = panel.locator('[data-kn-entry]', { hasText: 'Rhythm Kaur tanzt' });
   await expect(row).toHaveCount(1);
   await expect(row.locator('.kn-title')).toContainText('Rhythm Kaur tanzt beim Fahren');
-  await expect(row.locator('.status-pill')).toContainText('Bestätigt');
+  await expect(inGroup('Bestätigt', 'Rhythm Kaur tanzt')).toHaveCount(1);
   await expect(row).toContainText('Allgemein');
   await expect(panel.locator('.kn-summary')).toContainText('5 Einträge');
   await expect(panel.getByRole('button', { name: 'Wissen hinzufügen' })).toBeFocused();
@@ -102,7 +111,7 @@ await check('5 a file becomes a reference and a reference needs title or note', 
   await panel.locator('#kn-file').setInputFiles({ name: 'strecke.md', mimeType: 'text/markdown', buffer: Buffer.from('# Strecke\nDie Strecke hat sieben Kurven.') });
   await panel.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
   const row = panel.locator('[data-kn-entry]', { hasText: 'strecke.md' });
-  await expect(row.locator('.status-pill')).toContainText('Referenz');
+  await expect(inGroup('Referenzen', 'strecke.md')).toHaveCount(1);
   await panel.getByRole('button', { name: 'Wissen hinzufügen' }).click();
   await panel.getByRole('radio', { name: 'Referenz' }).check();
   await panel.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
@@ -111,7 +120,7 @@ await check('5 a file becomes a reference and a reference needs title or note', 
   await panel.getByLabel('Quelle (Adresse oder Beschreibung)').fill('https://example.org/handbuch');
   await panel.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
   const reference = panel.locator('[data-kn-entry]', { hasText: 'Handbuch' });
-  await expect(reference.locator('.status-pill')).toContainText('Referenz');
+  await expect(inGroup('Referenzen', 'Handbuch')).toHaveCount(1);
   await expect(reference).toContainText('example.org/handbuch');
 });
 
@@ -124,7 +133,7 @@ await check('6 an entry can be edited and a stale edit is explained', async () =
   await row.getByLabel('Status').selectOption('confirmed');
   await row.getByRole('button', { name: 'Änderung speichern' }).click();
   await expect(row).toContainText('schneller auf');
-  await expect(row.locator('.status-pill')).toContainText('Bestätigt');
+  await expect(inGroup('Bestätigt', 'schneller auf')).toHaveCount(1);
   await expect(row).toContainText('Version 2');
   // A second browser window changes the same entry: the form of the first one holds version 2 and must not overwrite.
   await row.getByRole('button', { name: 'Drift-Boost bearbeiten' }).click();

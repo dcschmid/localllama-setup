@@ -40,25 +40,28 @@ const pill = (status: string) => {
   return `<span class="status-pill" data-tone="${info.tone}" title="${esc(info.hint)}"><span class="glyph" aria-hidden="true">${info.glyph}</span><strong>${esc(info.label)}</strong></span>`;
 };
 
-function entryRow(item: KnowledgeEntry, own: boolean) {
-  const long = item.content.length > 220;
+function entryRow(item: KnowledgeEntry, own: boolean, showStatus: boolean) {
+  const long = item.content.length > 200;
+  const meta = [item.source ? 'Quelle: ' + esc(item.source) : '', item.version > 1 ? 'Version ' + item.version : '', item.folder_name ? 'aus „' + esc(item.folder_name) + '“' : '']
+    .filter(Boolean).join(' · ');
   return `<li class="kn-entry" data-kn-entry="${esc(item.id)}" data-status="${esc(item.status)}" data-kn-text="${esc((item.title + ' ' + item.content + ' ' + item.source + ' ' + (categoryLabels[item.category] ?? item.category)).toLowerCase())}">
     <div class="kn-entry-head"><strong class="kn-title">${esc(item.title)}</strong>
-      <span class="kn-category">${esc(categoryLabels[item.category] ?? item.category)}</span>${pill(item.status)}</div>
-    ${long ? `<details class="kn-more"><summary>${esc(item.content.slice(0, 200))} …</summary><p>${esc(item.content)}</p></details>` : `<p class="kn-content">${esc(item.content)}</p>`}
-    <p class="kn-meta">${item.source ? 'Quelle: ' + esc(item.source) + ' · ' : ''}Version ${item.version}${item.folder_name ? ' · aus „' + esc(item.folder_name) + '“' : ''}</p>
+      <span class="kn-category">${esc(categoryLabels[item.category] ?? item.category)}</span>${showStatus ? pill(item.status) : ''}</div>
+    <p class="kn-content" id="kn-c-${esc(item.id)}"${long ? ' data-clamped="true"' : ''}>${esc(item.content)}</p>
+    ${long ? `<button class="kn-expand" type="button" data-kn="expand" aria-expanded="false" aria-controls="kn-c-${esc(item.id)}">Mehr anzeigen<span class="sr-only"> zu ${esc(item.title)}</span></button>` : ''}
+    <div class="kn-foot">${meta ? `<p class="kn-meta">${meta}</p>` : '<span></span>'}
     ${own ? `<div class="kn-actions">
       <button class="button quiet" type="button" data-kn="edit" data-id="${esc(item.id)}" aria-label="${esc(item.title)} bearbeiten">Bearbeiten</button>
       ${item.status !== 'confirmed' ? `<button class="button quiet" type="button" data-kn="confirm" data-id="${esc(item.id)}" aria-label="${esc(item.title)} bestätigen">Bestätigen</button>` : ''}
       <button class="button quiet" type="button" data-kn="versions" data-id="${esc(item.id)}" aria-label="Versionen von ${esc(item.title)}">Versionen</button>
-      <button class="button quiet" type="button" data-kn="delete" data-id="${esc(item.id)}" aria-label="${esc(item.title)} löschen">Löschen</button></div>` : ''}</li>`;
+      <button class="button quiet" type="button" data-kn="delete" data-id="${esc(item.id)}" aria-label="${esc(item.title)} löschen">Löschen</button></div>` : ''}</div></li>`;
 }
 
-function group(title: string, hint: string, items: KnowledgeEntry[], own: boolean, empty = '') {
+function group(title: string, hint: string, items: KnowledgeEntry[], own: boolean, empty = '', showStatus = false) {
   if (!items.length && !empty) return '';
   return `<section class="kn-group" aria-labelledby="kn-g-${esc(title)}"><h3 id="kn-g-${esc(title)}">${esc(title)} <span class="kn-count">${items.length}</span></h3>
     <p class="kn-hint">${esc(hint)}</p>
-    <ul class="plain-list kn-list">${items.map(item => entryRow(item, own)).join('') || `<li class="kn-empty">${esc(empty)}</li>`}</ul></section>`;
+    <ul class="plain-list kn-list">${items.map(item => entryRow(item, own, showStatus)).join('') || `<li class="kn-empty">${esc(empty)}</li>`}</ul></section>`;
 }
 
 function suggestionBlock(view: KnowledgeView) {
@@ -89,7 +92,7 @@ function addForm() {
         <label for="kn-ref-source">Quelle (Adresse oder Beschreibung)</label><input class="field" id="kn-ref-source" name="ref_source" maxlength="300">
         <label for="kn-ref-note">Notiz</label><textarea class="field" id="kn-ref-note" name="ref_note" rows="3" maxlength="${MAX_TEXT}"></textarea></div>
       <details class="kn-options"><summary>Weitere Angaben</summary>
-        <div class="kn-grid"><label>Titel<input class="field" name="title" maxlength="200" placeholder="wird aus dem Text abgeleitet"></label>
+        <div class="kn-grid"><label class="kn-span">Titel<input class="field" name="title" maxlength="200" placeholder="Wird aus dem Text abgeleitet, wenn du nichts eingibst"></label>
           <label>Kategorie<select class="field" name="category">${Object.entries(categoryLabels).map(([id, label]) => option(id, label, id === 'general')).join('')}</select></label>
           <label>Status<select class="field" name="status">${option('confirmed', 'Bestätigt', true)}${option('reference', 'Referenz')}${option('idea', 'Idee')}${option('unresolved', 'Ungeklärt')}</select></label>
           <label>Quelle<input class="field" name="source" maxlength="300"></label></div></details>
@@ -118,11 +121,12 @@ export function knowledgeMarkup(view: KnowledgeView) {
   const confirmed = own.filter(item => item.status === 'confirmed');
   const reference = own.filter(item => item.status === 'reference');
   const rest = own.filter(item => item.status === 'idea' || item.status === 'unresolved');
-  const counts = [`${confirmed.length} bestätigt`, `${reference.length} Referenz${reference.length === 1 ? '' : 'en'}`, rest.length ? `${rest.length} Idee/Ungeklärt` : ''].filter(Boolean).join(' · ');
+  const counts = [confirmed.length ? `${confirmed.length} bestätigt` : '', reference.length ? `${reference.length} Referenz${reference.length === 1 ? '' : 'en'}` : '',
+    rest.length ? `${rest.length} Idee/Ungeklärt` : ''].filter(Boolean).join(' · ');
   const total = own.length + inherited.length;
   return `<div class="knowledge-panel kn" data-folder="${esc(view.folder_id)}">
     <header class="kn-summary"><p><strong>${total ? `${total} Einträge` : 'Noch kein Wissen hinterlegt'}</strong>${own.length ? ` · ${counts}` : ''}${inherited.length ? ` · ${inherited.length} geerbt` : ''}</p>
-      <p class="kn-hint">Chats in diesem Ordner nutzen dieses Wissen automatisch. Ein leerer Ordner funktioniert wie bisher.</p></header>
+      <p class="kn-hint">${total ? 'Chats in diesem Ordner nutzen bestätigtes Wissen und Referenzen automatisch.' : 'Ein Ordner ohne Wissen funktioniert wie bisher. Füge Wissen hinzu, sobald du es brauchst.'}</p></header>
     ${view.conflicts.length ? `<p class="inline-message" data-tone="warn">${view.conflicts.length} Widerspruch${view.conflicts.length === 1 ? '' : 'e'} zwischen diesem Ordner und einem Unterordner. Beide Fassungen bleiben erhalten und gelten als ungeklärt.</p>` : ''}
     ${suggestionBlock(view)}
     <div class="kn-toolbar" role="search"><div class="kn-search"><label for="kn-q" class="sr-only">Wissen durchsuchen</label>
@@ -135,8 +139,8 @@ export function knowledgeMarkup(view: KnowledgeView) {
     <div class="kn-lists" id="kn-lists">
       ${group('Bestätigt', 'Gesicherter Kanon. Das Studio darf sich darauf stützen.', confirmed, true, own.length ? '' : 'Noch nichts bestätigt.')}
       ${group('Referenzen', 'Nützliche Angaben, die noch nicht als gesichert gelten.', reference, true)}
-      ${group('Ideen und Ungeklärtes', 'Kreative Einfälle und offene Fragen.', rest, true)}
-      ${inherited.length ? `<details class="kn-inherited"><summary>Geerbt aus übergeordneten Ordnern (${inherited.length})</summary>${group('Geerbt', 'Wird in diesem Ordner nur gelesen. Bearbeite es im übergeordneten Ordner.', inherited, false)}</details>` : ''}
+      ${group('Ideen und Ungeklärtes', 'Kreative Einfälle und offene Fragen.', rest, true, '', true)}
+      ${inherited.length ? `<details class="kn-inherited"><summary>Geerbt aus übergeordneten Ordnern (${inherited.length})</summary>${group('Geerbt', 'Wird in diesem Ordner nur gelesen. Bearbeite es im übergeordneten Ordner.', inherited, false, '', true)}</details>` : ''}
       <p class="kn-none" hidden>Kein Eintrag passt zur Suche.</p></div>
     ${profileForm(view)}
     <div class="kn-actions kn-export"><button class="button quiet" type="button" data-kn="export-markdown">Als Markdown exportieren</button>
@@ -254,6 +258,12 @@ export async function openKnowledge(folder: { id: string; name: string }) {
           form.hidden = !form.hidden;
           target.setAttribute('aria-expanded', String(!form.hidden));
           if (!form.hidden) ($('#kn-content', root) as HTMLElement).focus();
+        } else if (action === 'expand') {
+          const text = $('#' + (target.getAttribute('aria-controls') ?? ''), root);
+          const open = target.getAttribute('aria-expanded') !== 'true';
+          if (text) text.dataset.clamped = String(!open);
+          target.setAttribute('aria-expanded', String(open));
+          target.firstChild!.textContent = open ? 'Weniger anzeigen' : 'Mehr anzeigen';
         } else if (action === 'cancel-add') {
           ($('#kn-add', root) as HTMLElement).hidden = true;
           const open = $('[data-kn="open-add"]', root) as HTMLElement;

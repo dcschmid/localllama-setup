@@ -176,16 +176,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .kn-lists { display: grid; gap: var(--space-4); }
 .kn-group h3 { display: flex; align-items: baseline; gap: .5rem; }
 .kn-count { color: var(--muted); font: 600 var(--text-sm)/1 var(--ui); }
-.kn-list { display: grid; }
 .kn-entry { display: grid; gap: .3rem; padding: .75rem 0; border-block-start: 1px solid var(--line); min-width: 0; }
 .kn-entry[hidden], .kn-group[hidden], .kn-none[hidden] { display: none; }
 .kn-entry-head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
 .kn-title { font-size: var(--text-md); }
 .kn-category { color: var(--muted); font-size: var(--text-sm); }
 .kn-entry-head .status-pill { margin-inline-start: auto; padding-block: .1rem; }
-.kn-content, .kn-more p { margin: 0; white-space: pre-wrap; max-width: 70ch; }
-.kn-more > summary { min-block-size: 0; padding: 0; cursor: pointer; font-size: inherit; color: var(--ink); }
-.kn-more[open] > summary { display: none; }
 .kn-meta { margin: 0; color: var(--muted); font-size: var(--text-sm); }
 .kn-empty, .kn-none { color: var(--muted); font-size: var(--text-base); padding: .5rem 0; }
 .kn-versions { padding: .5rem .75rem; background: var(--soft); border-radius: var(--radius); }
@@ -207,3 +203,35 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .svc-facts dt { color: var(--muted); font-weight: 600; }
 .svc-facts dd { margin: 0; }
 @media (max-width: 38rem) { .svc-facts { grid-template-columns: 1fr; gap: 0; } .svc-facts dd { margin-block-end: .6rem; } .svc { grid-template-columns: 1fr; } }
+
+/* ---- folder knowledge: layout refinements ---------------------------------------------------------------- */
+/* Forms in dialogs shrink-wrap their children by default (justify-items: start). Inside the knowledge dialog they stretch. */
+.kn form, .kn .kn-add form { justify-items: stretch; inline-size: 100%; }
+.kn-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); column-gap: var(--space-5); align-content: start; }
+.kn-entry { grid-template-rows: auto auto auto; align-content: start; gap: .3rem; }
+.kn-content { margin: 0; max-width: 62ch; white-space: pre-wrap; font-size: var(--text-base); }
+.kn-content[data-clamped="true"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.kn-expand { justify-self: start; padding: 0; min-block-size: 1.75rem; border: 0; background: none; color: var(--accent); font-size: var(--text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
+.kn-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .1rem var(--space-3); margin-block-start: .15rem; }
+.kn-foot .kn-meta { flex: none; min-inline-size: 0; }
+.kn-actions .button { min-block-size: 2.25rem; padding: .15rem .6rem; font-size: var(--text-sm); }
+.kn-entry .kn-actions { margin-inline-start: -.6rem; }
+.kn-add form, .kn-profile form { display: grid; gap: var(--space-3); }
+.kn-add textarea.field { min-block-size: 6.5rem; resize: vertical; }
+.kn-kind { display: inline-flex; flex-wrap: nowrap; gap: .2rem; padding: .2rem; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--paper); inline-size: fit-content; }
+.kn-kind label { position: relative; display: inline-flex; align-items: center; min-block-size: 2.25rem; padding: 0 1rem; border-radius: var(--radius-pill); color: var(--muted); font-size: var(--text-base); cursor: pointer; }
+.kn-kind input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kn-kind label:hover { color: var(--ink); }
+.kn-kind label:has(input:checked) { background: var(--accent-wash); color: var(--accent); }
+.kn-kind label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.kn-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.kn-grid .kn-span { grid-column: 1 / -1; }
+.kn-options > summary { min-block-size: 2.25rem; display: flex; align-items: center; }
+.kn-add .kn-actions .button.primary { min-block-size: var(--hit); }
+.kn-toolbar .button.primary { min-block-size: var(--hit); }
+@media (forced-colors: active) { .kn-kind label:has(input:checked) { outline: 2px solid Highlight; } }
+/* An entry puts its source line above its actions; in a wide single column they sit side by side. */
+.kn-entry { container-type: inline-size; }
+.kn-foot { flex-direction: column; align-items: flex-start; gap: .1rem; }
+@container (min-width: 40rem) { .kn-foot { flex-direction: row; align-items: center; justify-content: space-between; } .kn-foot .kn-meta { flex: 1 1 10rem; } }
+.kn-expand { font-weight: 500; }
