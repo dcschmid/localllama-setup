@@ -24,7 +24,8 @@ Priorität: **H** hoch, **M** mittel, **N** niedrig. Status: ✔ umgesetzt, ◐ 
 | Ordnerwissen | Auffindbarkeit | Nur über das Ordnermenü („…“) | M | Knopf auf der Ordnerseite, Chip im Chatkopf öffnet das Wissen | ✔ |
 | Story | Produktionsansicht, Kapitel, Audits | Ausführlich und getestet (Monitor). Es fehlten Gesamtlaufzeit und nächster Schritt | M | Beides ergänzt | ◐ |
 | Story | Planungsansicht | Lange Liste eingeklappter `<dl>` im Browser-Standardlayout, Aktionen am Ende des langen Dialogs | M | Eckdaten-Kacheln, beschriftete Zeilen, Kapitelliste, sticky Aktionen | ✔ |
-| Story | Planbearbeitung, Konfliktdialoge, Export | Nicht umgestaltet | M | – | ○ |
+| Story | Planbearbeitung inkl. Story-Bibel | Schmaler Dialog, Textfelder mit fester Höhe abgeschnitten, Speichern am Ende | M | Breiter Dialog, gleiche Struktur wie die Ansicht, wachsende Felder, feste Aktionsleiste | ✔ |
+| Story | Konfliktdialoge, Export | Nicht umgestaltet | M | – | ○ |
 | Artikel / Recherche | Auftragskarte | Eigene Statustexte, keine Laufzeit | H | `TaskProgress` (Abschnitte, Runden, Quellen, Pause-Gründe) | ✔ |
 | Artikel / Recherche | Quellenansicht, Faktenprüfung, Nachrecherche | Nicht umgestaltet | M | – | ○ |
 | Bilder | Bildkarte | Statuswort ohne Laufzeit und Wartegrund | H | `TaskProgress` mit Modell, Format, Bildstil, GPU-Wartegrund, Prozent nur bei Meldung des Dienstes | ✔ |

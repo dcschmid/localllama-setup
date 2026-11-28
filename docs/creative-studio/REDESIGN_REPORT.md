@@ -32,7 +32,7 @@ Alle Hauptansichten wurden fotografiert und per axe, Überlauf- und Fokusprüfun
 - **Globale Aufgabenanzeige**: Chip „2 Aufträge laufen, 1 wartend“ oder „1 Auftrag benötigt deine Entscheidung“, Popover mit Direktlinks, Punkt am Chat in der Seitenleiste.
 - **Ordnerwissen** ([UI_AUDIT.md](UI_AUDIT.md)): Übersicht nach Wert, Suche, Filter, Hinzufügen als Text, Datei oder Referenz mit Standardwerten, Bearbeiten, Bestätigen, Versionen, Löschen mit Bestätigung, Bildstil als Auswahl mit 16:9, erreichbar von Ordnerseite und Chatkopf.
 - **Einstellungen**: Systemstatus der drei lokalen Dienste mit verständlichen Folgen.
-- **Story-Planung**: Eckdaten als Kacheln, Figuren/Konflikte und Handlungsbogen als beschriftete Zeilen, Kapitel als Liste mit Nummer, Wortbereich und Kurztext (aufklappbar), Befunde als Warnfläche, alles Weitere eingeklappt. Titel und Start-/Freigabe-Aktionen bleiben beim Scrollen sichtbar, Bearbeiten und Prüfen stehen oben. Der Sweep prüft den Dialog mit axe, auf Überlauf und auf erreichbare Aktionen.
+- **Story-Planung**: Eckdaten als Kacheln, Figuren/Konflikte und Handlungsbogen als beschriftete Zeilen, Kapitel als Liste mit Nummer, Wortbereich und Kurztext (aufklappbar), Befunde als Warnfläche, alles Weitere eingeklappt. Titel und Start-/Freigabe-Aktionen bleiben beim Scrollen sichtbar, Bearbeiten und Prüfen stehen oben. Der Sweep prüft den Dialog mit axe, auf Überlauf und auf erreichbare Aktionen. Die Planbearbeitung (inklusive Story-Bibel, Bildideen, Leitmotive) hat denselben Aufbau: Eckdaten als Kacheln, beschriftete Zeilen mit wachsenden Feldern, Kapitel mit Wortgrenzen, Titel und eine Leiste mit Abbrechen und Speichern bleiben sichtbar. `tests/creative-studio-plan-ui.mjs` (9 Prüfungen) speichert eine echte neue Planversion und prüft, dass nur die geänderten Felder abweichen.
 - **Basis**: Design-Skalen und Komponenten in `system.css`, Fokusring, Titel, Composer.
 
 ## Geänderte Komponenten
@@ -101,7 +101,7 @@ Bekannte Abweichungen, nicht durch diese Arbeit verursacht:
 
 ## Offene Punkte
 
-- **Nicht neu gestaltet**: Bibliothek (Vorschau, Chatbezug, Versionen), Bildgalerie und Bilddetails, Story-Bibel-Bearbeitung und Konfliktdialoge, Quellenansicht der Recherche (Aussagen, Konflikte), Exportstatus je Datei, Chat-Streaming und Nachrichtenaktionen.
+- **Nicht neu gestaltet**: Bibliothek (Vorschau, Chatbezug, Versionen), Bildgalerie und Bilddetails, Konfliktdialoge, Quellenansicht der Recherche (Aussagen, Konflikte), Exportstatus je Datei, Chat-Streaming und Nachrichtenaktionen.
 - Heartbeat und Fortschrittszeit nur für Story-Produktionen. Für Inhalts-, Artikel-, Bild- und Recherche-Jobs fehlt die Live-Beobachtung des Workers (siehe [TASK_STATUS.md](TASK_STATUS.md)).
 - Die globale Übersicht verlinkt, sie steuert keine Aufträge.
 - Keine automatischen visuellen Screenshot-Vergleiche, keine Virtualisierung langer Listen, kein Test mit echtem Screenreader.

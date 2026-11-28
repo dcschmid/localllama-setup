@@ -32,10 +32,15 @@ export function showDialog(title: string, body: string, wide = false) {
   else $('button', details)?.focus();
 }
 
-export function dialogForm(title: string, fields: string, submit: string, onSubmit: (data: FormData) => Promise<void>) {
-  showDialog(title, `<form id="dialog-form">${fields}<p id="dialog-status" role="status"></p>
-    <button class="button primary" type="submit">${esc(submit)}</button></form>`);
+/** `bar` puts Abbrechen and the submit button, with the status line, in a bar that stays visible while a long form scrolls. */
+export function dialogForm(title: string, fields: string, submit: string, onSubmit: (data: FormData) => Promise<void>, options: { wide?: boolean; bar?: boolean } = {}) {
+  const status = '<p id="dialog-status" role="status"></p>';
+  showDialog(title, options.bar
+    ? `<form id="dialog-form" class="form-with-bar">${fields}<div class="form-bar">${status}<div class="form-bar-actions">
+        <button class="button quiet" type="button" data-dialog-close>Abbrechen</button><button class="button primary" type="submit">${esc(submit)}</button></div></div></form>`
+    : `<form id="dialog-form">${fields}${status}<button class="button primary" type="submit">${esc(submit)}</button></form>`, options.wide);
   const form = $<HTMLFormElement>('#dialog-form', details)!;
+  form.querySelector('[data-dialog-close]')?.addEventListener('click', () => details.close());
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const values = new FormData(form);

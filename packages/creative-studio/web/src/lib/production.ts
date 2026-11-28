@@ -277,24 +277,39 @@ export function planDialog(info: ProductionInfo, pid: string) {
   showDialog(plan.title, `<div class="plan">${meta}${tools}${findings}${facts}${chapters}${motifs}<div class="plan-folds">${folds}</div>${actions}</div>`, true);
 }
 
+// Plan editor: the same structure as the plan view (key facts, labelled rows, chapters), fields that grow with their text.
+const optionalKeys = ['audience', 'subtitle', 'afterword', 'model', 'preset'];
+const grow = (value = '') => Math.min(10, Math.max(2, Math.ceil((value.length || 1) / 75)));
+const editField = (name: string, label: string, value = '', optional = false) =>
+  `<div class="edit-row"><label for="${esc(name)}">${esc(label)}</label><textarea class="field plan-field" id="${esc(name)}" name="${esc(name)}"
+    ${optional ? '' : 'required'} rows="${grow(value)}">${esc(value)}</textarea></div>`;
+const editFields = (prefix: string, labels: Section, data: object, keys?: string[]) =>
+  Object.entries(labels).filter(([key]) => !keys || keys.includes(key)).map(([key, label]) =>
+    editField(prefix + key, label, (data as Section)[key], optionalKeys.includes(key) || (data as Section)[key] === '')).join('');
+
 export function editPlanDialog(info: ProductionInfo, submit: (values: object) => Promise<void>) {
   const plan = info.plan;
   if (!plan) return;
-  const controls = (prefix: string, labels: Section, data: object) => Object.entries(labels).map(([key, label]) =>
-    textarea(prefix + key, label, (data as Section)[key], ['audience', 'subtitle', 'afterword', 'model', 'preset'].includes(key) || (data as Section)[key] === '')).join('');
-  const group = (title: string, body: string) => `<details><summary>${esc(title)}</summary>${body}</details>`;
-  dialogForm('Story-Planung bearbeiten',
-    group('Handlung und Figuren', controls('plan-', mainLabels, plan)) +
-    group('Story-Bibel', controls('bible-', bibleLabels, plan.bible) +
-      Object.entries(plan.bible_records ?? {}).filter(([, values]) => values.length).map(([key, values]) =>
-        group(bibleRecordLabels[key].label, values.map((row, index) => group(row.name ?? row.event ?? row.character,
-          controls('bible-record-' + key + '-' + index + '-', bibleRecordLabels[key].fields, row))).join(''))).join('')) +
-    group('Bildideen aus der Planung', controls('visual-', visualLabels, plan.visual)) +
-    group('Kapitelübersicht', plan.chapters.map(c => group(c.number + '. ' + c.title,
-      controls('chapter-' + c.number + '-', chapterFields, c) +
-      integer('minimum-' + c.number, 'Mindestens Wörter', c.minimum, 20000) +
-      integer('maximum-' + c.number, 'Höchstens Wörter', c.maximum, 20000))).join('')) +
-    group('Leitmotive', textarea('motifs', 'Ein beabsichtigtes Leitmotiv pro Zeile', plan.motifs.join('\n'), true)),
+  const grouped = new Set(factGroups.flatMap(([, keys]) => keys));
+  const main = factGroups.map(([title, keys], index) => {
+    const all = index === factGroups.length - 1 ? [...keys, ...Object.keys(mainLabels).filter(key => !grouped.has(key))] : keys;
+    const body = editFields('plan-', mainLabels, plan, all);
+    return `<section class="plan-section" aria-labelledby="edit-g${index}"><h3 id="edit-g${index}">${esc(title)}</h3>${
+      title === 'Eckdaten' ? `<div class="edit-tiles">${body}</div>` : `<div class="edit-rows">${body}</div>`}</section>`;
+  }).join('');
+  const records = Object.entries(plan.bible_records ?? {}).filter(([, values]) => values.length).map(([key, values]) =>
+    fold(bibleRecordLabels[key].label, values.map((row, index) => `<details class="plan-entry"><summary>${esc(row.name ?? row.event ?? row.character)}</summary>
+      <div class="edit-rows">${editFields('bible-record-' + key + '-' + index + '-', bibleRecordLabels[key].fields, row)}</div></details>`).join(''), values.length)).join('');
+  const chapters = `<section class="plan-section" aria-labelledby="edit-chapters"><h3 id="edit-chapters">Kapitel <span class="plan-count">${plan.chapters.length}</span></h3>
+    <ol class="plan-chapters">${plan.chapters.map(c => `<li><details><summary><span class="plan-no" aria-hidden="true">${c.number}</span><span class="plan-ctext">
+      <span class="plan-ctitle"><span class="sr-only">Kapitel ${c.number}: </span>${esc(c.title)}</span><span class="plan-range">${number.format(c.minimum)}–${number.format(c.maximum)} Wörter</span></span></summary>
+      <div class="edit-words"><label for="minimum-${c.number}">Mindestens Wörter</label><input class="field" id="minimum-${c.number}" name="minimum-${c.number}" type="number" min="1" max="20000" required value="${c.minimum}">
+        <label for="maximum-${c.number}">Höchstens Wörter</label><input class="field" id="maximum-${c.number}" name="maximum-${c.number}" type="number" min="1" max="20000" required value="${c.maximum}"></div>
+      <div class="edit-rows">${editFields('chapter-' + c.number + '-', chapterFields, c)}</div></details></li>`).join('')}</ol></section>`;
+  const folds = fold('Story-Bibel', `<div class="edit-rows">${editFields('bible-', bibleLabels, plan.bible)}</div>`) + records
+    + fold('Bildideen aus der Planung', `<div class="edit-rows">${editFields('visual-', visualLabels, plan.visual)}</div>`)
+    + fold('Leitmotive', `<div class="edit-rows">${editField('motifs', 'Ein beabsichtigtes Leitmotiv pro Zeile', plan.motifs.join('\n'), true)}</div>`);
+  dialogForm('Story-Planung bearbeiten', `<div class="plan">${main}${chapters}<div class="plan-folds">${folds}</div></div>`,
     'Planversion speichern', data => {
       const collect = (prefix: string, labels: Section) => Object.fromEntries(Object.keys(labels).map(key => [key, data.get(prefix + key)]));
       const records = Object.fromEntries(Object.entries(plan.bible_records ?? {}).map(([key, values]) => [key,
@@ -304,7 +319,7 @@ export function editPlanDialog(info: ProductionInfo, submit: (values: object) =>
         motifs: String(data.get('motifs')).split('\n').map(s => s.trim()).filter(Boolean),
         chapters: plan.chapters.map(c => ({ ...c, ...collect('chapter-' + c.number + '-', chapterFields),
           minimum: Number(data.get('minimum-' + c.number)), maximum: Number(data.get('maximum-' + c.number)) })) } });
-    });
+    }, { wide: true, bar: true });
 }
 
 const liveLink: Link = { state: 'live', failures: 0, offset: 0 };
