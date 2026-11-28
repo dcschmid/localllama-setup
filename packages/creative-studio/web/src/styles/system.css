@@ -278,9 +278,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 /* The title and the actions stay in reach while the long plan scrolls. The dialog padding is known here as --pad-x / --pad-y. */
 .dialog-content { --pad-x: var(--space-4); --pad-y: var(--space-4); }
 @media (max-width: 38rem) { .wide-dialog .dialog-content { --pad-x: .85rem; } }
-#details:has(.plan, .form-with-bar) .dialog-top { position: sticky; inset-block-start: 0; z-index: 3; margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x)) 0; padding: var(--pad-y) var(--pad-x) var(--space-2); background: var(--surface); }
-.plan-actions { position: sticky; inset-block-end: 0; z-index: 2; justify-content: flex-end; margin: var(--space-2) calc(-1 * var(--pad-x)) calc(-1 * var(--pad-y)); padding: var(--space-3) var(--pad-x); border-block-start: 1px solid var(--line); background: var(--surface); }
+#details:has(.plan, .form-with-bar, .art-review, .ms) .dialog-top { position: sticky; inset-block-start: 0; z-index: 3; margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x)) 0; padding: var(--pad-y) var(--pad-x) var(--space-2); background: var(--surface); }
+.plan-actions, .sticky-actions { position: sticky; inset-block-end: 0; z-index: 2; justify-content: flex-end; margin: var(--space-2) calc(-1 * var(--pad-x)) calc(-1 * var(--pad-y)); padding: var(--space-3) var(--pad-x); border-block-start: 1px solid var(--line); background: var(--surface); }
 .plan-actions:empty { display: none; }
+.sticky-actions { align-items: center; }
+.bar-note { margin: 0; margin-inline-end: auto; color: var(--muted); font-size: var(--text-base); }
 @media (max-width: 40rem) { .plan-rows > div { grid-template-columns: 1fr; } .plan-chapters details > .plan-rows { margin-inline-start: 0; } .plan-actions { justify-content: flex-start; } }
 .plan-findings { padding: var(--space-3); border-inline-start: 3px solid var(--state-warn); border-radius: 0 var(--radius-panel) var(--radius-panel) 0; background: var(--tone-wash-warn); }
 .plan-findings ul { margin: 0; }
@@ -288,7 +290,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .plan-tools .button { margin-inline-start: -.6rem; }
 .plan-tools .button + .button { margin-inline-start: 0; }
 .plan-chapters summary::after, .plan-fold > summary::after, .plan-entry > summary::after { font-size: 1rem; }
-#details:has(.plan, .form-with-bar) .dialog-top { border-block-end: 1px solid var(--line); }
+#details:has(.plan, .form-with-bar, .art-review, .ms) .dialog-top { border-block-end: 1px solid var(--line); }
 .plan-actions:not(:has(*)) { display: none; }
 
 /* ---- long forms in dialogs: plan editor ------------------------------------------------------------------ */
@@ -310,3 +312,62 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .plan-chapters details > .edit-words, .plan-chapters details > .edit-rows { margin-inline-start: calc(2rem + var(--space-3)); }
 .plan-entry > .edit-rows { margin-inline-start: var(--space-3); }
 @media (max-width: 40rem) { .edit-row { grid-template-columns: 1fr; } .edit-row label { padding-block-start: 0; } .plan-chapters details > .edit-words, .plan-chapters details > .edit-rows { margin-inline-start: 0; } }
+
+/* ---- story dialogs: propose, art review, images, manuscript ---------------------------------------------- */
+.propose { display: grid; gap: var(--space-3); inline-size: 100%; }
+.dialog-content .propose-brief textarea.field { inline-size: 100%; max-inline-size: none; min-block-size: 7rem; }
+.propose-brief label, .propose-grid label { display: block; margin-block-end: .3rem; }
+.propose-hint { margin: .35rem 0 0; font-size: var(--text-sm); }
+.propose-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); }
+.dialog-content .propose .field, .dialog-content .propose-grid .field { inline-size: 100%; max-inline-size: none; }
+.dialog-content form:has(.propose) { justify-items: stretch; inline-size: 100%; }
+.art-review { display: grid; gap: var(--space-3); min-width: 0; }
+.art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4) var(--space-3); margin: 0; }
+.art-tile { display: grid; gap: .35rem; align-content: start; min-width: 0; }
+.art-frame { border-radius: var(--radius-panel); overflow: hidden; border: 1px solid var(--line); background: var(--soft); }
+.art-frame .image-result { margin: 0; }
+.art-frame .image-button { border: 0; border-radius: 0; }
+.art-frame img { inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; object-fit: contain; background: var(--soft); }
+.art-title { margin: 0; font: 500 var(--text-md)/var(--leading-snug) var(--reading); }
+.art-tile .button { justify-self: start; margin-inline-start: -.6rem; min-block-size: 2.25rem; font-size: var(--text-sm); }
+.ms { display: grid; gap: var(--space-4); min-width: 0; }
+.ms-subtitle { margin: 0 0 .4rem; color: var(--muted); font: italic 400 var(--text-lg)/var(--leading-snug) var(--reading); }
+.export-panel { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-panel); background: var(--soft); }
+.export-panel h3 { margin: 0; font: 500 var(--text-lg)/var(--leading-snug) var(--reading); display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.export-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-3); }
+.export-list li { display: grid; gap: .5rem; align-content: space-between; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.export-list li > div { display: grid; gap: .1rem; }
+.export-list .muted { font-size: var(--text-sm); }
+.export-list .button, .export-list .status-pill { justify-self: start; }
+.ms-layout { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.ms-nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+.ms-nav .button { justify-content: flex-start; gap: .6rem; text-align: start; min-block-size: 2.5rem; }
+.ms-nav .button[aria-current="page"] { background: var(--accent-wash); color: var(--accent); border-color: transparent; }
+.ms-nav .plan-no { inline-size: 1.6rem; block-size: 1.6rem; font-size: var(--text-xs); }
+.ms-read { min-width: 0; max-inline-size: 46rem; }
+.ms-read .prose { font-size: 1.08rem; line-height: 1.75; }
+.ms-figure { margin: 0 0 var(--space-3); }
+.ms-figure img, .ms-read .prose img { display: block; margin-inline: auto; max-block-size: 24rem; inline-size: auto; max-inline-size: 100%; object-fit: contain; border-radius: var(--radius); }
+@media (min-width: 52rem) {
+  .ms-layout { grid-template-columns: 13.5rem minmax(0, 1fr); gap: var(--space-5); }
+  .ms-nav { display: grid; position: sticky; inset-block-start: 5rem; align-content: start; }
+}
+.dialog-content .art-grid, .dialog-content .export-list { padding-inline-start: 0; }
+.ms-figure .image-button, .art-frame .image-button { display: block; inline-size: fit-content; max-inline-size: 100%; margin-inline: auto; padding: 0; border: 0; background: none; }
+.art-frame .image-button { inline-size: 100%; }
+.ms-figure img { max-block-size: 18rem; }
+.ms-read .prose .ms-figure img { max-block-size: 22rem; }
+
+/* Export files in the finished production card */
+.export-strip { display: grid; gap: .35rem; padding-block: var(--space-2); border-block-start: 1px solid var(--line); }
+.export-strip h4 { margin: 0; font-size: var(--text-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.export-strip ul { display: grid; padding: 0; margin: 0; }
+.export-strip li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem var(--space-3); padding-block: .2rem; border-block-start: 1px dashed var(--line); }
+.export-strip li:first-child { border-block-start: 0; }
+.export-name { flex: 0 0 5.5rem; font-weight: 620; }
+.export-strip .status-pill { padding-block: .05rem; }
+.export-strip .button { margin-inline-start: auto; min-block-size: 2.25rem; font-size: var(--text-sm); }
+/* Live panel: the label column may wrap, so the values keep their words whole. */
+.prod-facts { grid-template-columns: minmax(5.5rem, 9.5rem) minmax(0, 1fr); }
+.prod-facts dd { overflow-wrap: break-word; }
+@media (max-width: 38rem) { .prod-facts { grid-template-columns: 1fr; } }

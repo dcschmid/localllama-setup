@@ -46,7 +46,7 @@ try {
   await expect(page.getByText('Produktion abgeschlossen', { exact: true })).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Illustrationen prüfen' }).click();
   await dialog.getByText('Titelbild', { exact: true }).click();
-  await expect(dialog.getByRole('img', { name: 'Mara and Nera at the open drawer' })).toBeVisible();
+  await expect(dialog.getByRole('img', { name: 'Mara and Nera at the open drawer' }).first()).toBeVisible();   // the art review shows all pictures at once
   await dialog.getByRole('button', { name: 'Bildserie freigeben' }).click();
   await expect(page.getByText('Produktion abgeschlossen', { exact: true })).toBeVisible({ timeout: 20_000 });
   const chapter = page.locator('[data-production-chapter="1"]');

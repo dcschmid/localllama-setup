@@ -308,7 +308,7 @@ export function actionMarkup(monitor: Monitor, c: Controls) {
       return (c.hasChapters ? button('production-manuscript', 'Manuskript öffnen', 'book', 'button primary', c.project_id) : '')
         + (c.images ? button('production-view-images', 'Bilder ansehen', undefined, 'button', c.id) : '')
         + (c.art_review_pending ? button('production-approve-art', 'Illustrationen prüfen', undefined, 'button quiet', c.id) : '')
-        + (c.downloads ?? '') + details;
+        + details;
     case 'incomplete': return button('production-recover', 'Produktion vervollständigen', undefined, 'button primary', c.project_id) + details;
     case 'cancelled': return details;
     default: // Running states never offer a retry for the step that is still running.

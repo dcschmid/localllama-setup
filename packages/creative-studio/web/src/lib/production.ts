@@ -188,13 +188,16 @@ function integer(name: string, label: string, value: number, max: number) {
 }
 
 export function proposeDialog(lang: string, brief: string, submit: (values: object) => Promise<void>) {
-  dialogForm('Geschichte planen', textarea('production-brief', 'Was soll die Geschichte erzählen?', brief)
-    + `<label for="production-language">Sprache</label><select class="field" name="language" id="production-language">
-        <option value="de"${lang === 'de' ? ' selected' : ''}>Deutsch</option><option value="en"${lang === 'en' ? ' selected' : ''}>Englisch</option></select>
-      ${integer('count', 'Kapitel', 8, 150)}
-      <details><summary>Wortzahl pro Kapitel</summary><div class="story-word-range">
-        <div>${integer('minimum', 'Mindestens', 1000, 20000)}</div><div>${integer('maximum', 'Höchstens', 1500, 20000)}</div>
-      </div></details>`, 'Planung erstellen', data => submit({ brief: data.get('production-brief'), count: Number(data.get('count')),
+  dialogForm('Geschichte planen', `<div class="propose">
+    <div class="propose-brief">${textarea('production-brief', 'Was soll die Geschichte erzählen?', brief)}
+      <p class="muted propose-hint">Beschreibe Figuren, Ort und Konflikt in ein paar Sätzen. Daraus entsteht eine Planung, die du prüfen, ändern und freigeben kannst.</p></div>
+    <div class="propose-grid">
+      <div><label for="production-language">Sprache</label><select class="field" name="language" id="production-language">
+        <option value="de"${lang === 'de' ? ' selected' : ''}>Deutsch</option><option value="en"${lang === 'en' ? ' selected' : ''}>Englisch</option></select></div>
+      <div>${integer('count', 'Kapitel', 8, 150)}</div></div>
+    <details class="plan-fold"><summary>Wortzahl pro Kapitel</summary><div class="propose-grid">
+      <div>${integer('minimum', 'Mindestens', 1000, 20000)}</div><div>${integer('maximum', 'Höchstens', 1500, 20000)}</div>
+    </div></details></div>`, 'Planung erstellen', data => submit({ brief: data.get('production-brief'), count: Number(data.get('count')),
         minimum: Number(data.get('minimum')), maximum: Number(data.get('maximum')), language: data.get('language') }));
 }
 
@@ -324,11 +327,18 @@ export function editPlanDialog(info: ProductionInfo, submit: (values: object) =>
 
 const liveLink: Link = { state: 'live', failures: 0, offset: 0 };
 
-function downloadAnchors(links: ProductionJob['downloads']) {
-  const names = { md: 'Markdown', mdx: 'MDX', zip: 'ZIP' };
-  return Object.entries(links ?? {}).map(([fmt, url]) =>
-    /^\/api\/production\/jobs\/[a-f0-9]{32}\/files\/manuscript\.(md|mdx|zip)$/.test(url)
-      ? `<a class="button" href="${esc(url)}" download>${names[fmt as 'md'] ?? esc(fmt.toUpperCase())} herunterladen</a>` : '').join('');
+/** The export files of a finished production, one line per file: what it is, that it was checked, and the download. */
+function exportStrip(job: ProductionJob, monitor: Monitor) {
+  const links = job.downloads ?? {};
+  const present = exportFormats.filter(([format]) => /^\/api\/production\/jobs\/[a-f0-9]{32}\/files\/manuscript\.(md|mdx|zip)$/.test(links[format] ?? ''));
+  const counts = monitor.counts?.exports;
+  if (!present.length && !(monitor.state === 'incomplete' && counts)) return '';
+  const names: Record<string, string> = { md: 'Markdown', mdx: 'MDX', zip: 'ZIP' };
+  return `<section class="export-strip" aria-labelledby="exp-${esc(job.id)}"><h4 id="exp-${esc(job.id)}">Exportdateien</h4>
+    ${monitor.state === 'incomplete' && counts ? `<p class="inline-message" data-tone="warn">${counts.done} von ${counts.total} Exportdateien sind vorhanden und geprüft. Es gibt nur Downloads für Dateien, die wirklich vorhanden sind.</p>` : ''}
+    <ul class="plain-list">${present.map(([format]) => `<li><span class="export-name">${esc(names[format] ?? format.toUpperCase())}</span>
+      <span class="status-pill" data-tone="ok"><span class="glyph" aria-hidden="true">✓</span><strong>Geprüft</strong></span>
+      <a class="button quiet" href="${esc(links[format]!)}" download>${esc(names[format] ?? format.toUpperCase())} herunterladen</a></li>`).join('')}</ul></section>`;
 }
 
 function storyCard(job: ProductionJob, monitor: Monitor, chapters: Map<string, { body: string; version: number }>,
@@ -342,7 +352,7 @@ function storyCard(job: ProductionJob, monitor: Monitor, chapters: Map<string, {
   const lengthLine = facts && facts.state !== 'ok' && working
     ? `<p class="prod-length" data-prod-length>${esc(lengthSentence(facts))}${monitor.state === 'correcting' && facts.state === 'short' ? ' Das Studio versucht, die Szene sinnvoll zu erweitern.' : ''}</p>` : '';
   const controls = actionMarkup(monitor, { draft: job.draft_document_id, project_id: job.project_id, id: job.id, hasChapters: items.length > 0,
-    art_review_pending: job.art_review_pending, downloads: downloadAnchors(job.downloads), images: items.some(c => c.image) || !!job.cover,
+    art_review_pending: job.art_review_pending, images: items.some(c => c.image) || !!job.cover,
     language_retry_available: job.language_retry_available, recheck_available: job.recheck_available, pause_reason: job.pause_reason });
   const chapterList = monitor.chapters ?? [];
   const rows = chapterList.map(view => {
@@ -378,6 +388,7 @@ function storyCard(job: ProductionJob, monitor: Monitor, chapters: Map<string, {
       ${(skillMarkup(job.skills) || job.findings?.length) ? '<details data-job-detail="current-quality"><summary>Prüfdetails</summary>'
         + skillMarkup(job.skills) + (job.findings?.length ? issueMarkup(job.findings) : '') + '</details>' : ''}
       <div class="editor-actions prod-actions" role="group" aria-label="Aktionen">${controls}</div>
+      ${exportStrip(job, monitor)}
       <section class="prod-chapters" aria-labelledby="prod-chapters-${esc(job.id)}"><h4 id="prod-chapters-${esc(job.id)}">Kapitel</h4><ol>${rows}</ol></section>
       ${job.cover ? `<details data-job-detail="cover"><summary>Titelbild</summary>${media(job.cover.id, job.cover.alt, false)}${receiptMarkup(job.cover.visual_profile)}</details>` : ''}
     </div>
@@ -385,11 +396,17 @@ function storyCard(job: ProductionJob, monitor: Monitor, chapters: Map<string, {
   </div>`;
 }
 
+type Asset = { title: string; image: Image; number: number };
+const imageTiles = (assets: Asset[], media: (id: string, alt: string, actions?: boolean) => string, action?: (asset: Asset) => string) =>
+  `<ul class="plain-list art-grid">${assets.map(asset => `<li class="art-tile"><div class="art-frame">${media(asset.image.id, asset.image.alt, false)}</div>
+    <p class="art-title">${esc(asset.title)}</p>${action?.(asset) ?? ''}</li>`).join('')}</ul>`;
+const productionAssets = (job: ProductionJob): Asset[] => [...(job.cover ? [{ title: 'Titelbild', image: job.cover, number: 0 }] : []),
+  ...(job.chapter_results ?? []).filter(c => c.image).map(c => ({ title: `${c.number}. ${c.title}`, image: c.image!, number: c.number }))];
+
 export function imagesDialog(job: ProductionJob, media: (id: string, alt: string, actions?: boolean) => string) {
-  const assets = [...(job.cover ? [{ title: 'Titelbild', image: job.cover }] : []),
-    ...(job.chapter_results ?? []).filter(c => c.image).map(c => ({ title: `Kapitel ${c.number}: ${c.title}`, image: c.image! }))];
-  showDialog('Bilder der Produktion', assets.length ? assets.map(({ title, image }) => `<figure><figcaption>${esc(title)}</figcaption>`
-    + media(image.id, image.alt, false) + '</figure>').join('') : '<p>Für diese Produktion sind keine geprüften Bilder gespeichert.</p>', true);
+  const assets = productionAssets(job);
+  showDialog('Bilder der Produktion', assets.length ? `<p class="muted">${assets.length} geprüfte Bilder. Ein Klick vergrößert das Bild.</p>` + imageTiles(assets, media)
+    : '<p>Für diese Produktion sind keine geprüften Bilder gespeichert.</p>', true);
 }
 
 export function productionCard(job: ProductionJob | undefined, chapters: Map<string, { body: string; version: number }>,
@@ -475,32 +492,49 @@ export function productionCard(job: ProductionJob | undefined, chapters: Map<str
 }
 
 export function artReviewDialog(job: ProductionJob, media: (id: string, alt: string, actions?: boolean) => string) {
-  const assets = [
-    ...(job.cover ? [{ title: 'Titelbild', image: job.cover, number: 0 }] : []),
-    ...(job.chapter_results ?? []).filter(c => c.image).map(c => ({ title: c.number + '. ' + c.title, image: c.image!, number: c.number })),
-  ];
-  showDialog('Illustrationen prüfen', '<p>Gleiche Motive und Figuren mit den Kapiteln ab. Bestätige die Bildserie, wenn alle Zuordnungen stimmen.</p>'
-    + assets.map(({ title, image, number }) => '<details><summary>' + esc(title) + '</summary>'
-      + media(image.id, image.alt, false) + button('production-art-variant', 'Neue Fassung für das Manuskript',
-        undefined, 'button quiet', job.id + ':' + number) + '</details>').join('')
-    + '<div class="editor-actions">' + button('production-confirm-art', 'Bildserie freigeben', undefined, 'button primary', job.id) + '</div>', true);
+  const assets = productionAssets(job);
+  showDialog('Illustrationen prüfen', `<div class="art-review"><p>Gleiche Motive und Figuren mit den Kapiteln ab. Ein Klick vergrößert ein Bild. Bestätige die Bildserie, wenn alle Zuordnungen stimmen.</p>
+    ${imageTiles(assets, media, asset => button('production-art-variant', 'Neue Fassung für das Manuskript', undefined, 'button quiet', job.id + ':' + asset.number))}
+    <div class="sticky-actions editor-actions"><p class="bar-note">${assets.length} ${assets.length === 1 ? 'Bild' : 'Bilder'} zu prüfen</p>
+      ${button('production-confirm-art', 'Bildserie freigeben', undefined, 'button primary', job.id)}</div></div>`, true);
+}
+
+const exportFormats: Array<['md' | 'mdx' | 'zip', string, string]> = [
+  ['md', 'Markdown', 'Der Text mit Bildverweisen, für jeden Editor.'],
+  ['mdx', 'MDX für Astro', 'Dieselbe Fassung für eine Astro-Seite.'],
+  ['zip', 'ZIP mit Bildern', 'Beide Fassungen und alle Bilder in einer Datei.'],
+];
+function exportPanel(doc: Manuscript) {
+  const links = doc.downloads ?? {};
+  const safe = (url?: string) => url && /^\/api\/production\/jobs\/[a-f0-9]{32}\/files\/manuscript\.(md|mdx|zip)$/.test(url) ? url : '';
+  const available = exportFormats.filter(([format]) => safe(links[format])).length;
+  return `<section class="export-panel" aria-labelledby="ms-export"><h3 id="ms-export">Exportieren <span class="plan-count">${available} von ${exportFormats.length} verfügbar</span></h3>
+    <ul class="plain-list export-list">${exportFormats.map(([format, name, hint]) => {
+      const url = safe(links[format]);
+      return `<li><div><strong>${esc(name)}</strong><span class="muted">${esc(hint)}</span></div>${url
+        ? `<a class="button" href="${esc(url)}" download>${format.toUpperCase()} herunterladen</a>`
+        : `<p class="status-pill" data-tone="pause"><span class="glyph" aria-hidden="true">◌</span><strong>Noch nicht verfügbar</strong></p>`}</li>`;
+    }).join('')}</ul>
+    ${doc.complete ? '' : '<p class="muted">Die Dateien entstehen, sobald alle Kapitel und Bilder geprüft sind. Es gibt nur Downloads für Dateien, die wirklich vorhanden sind.</p>'}</section>`;
 }
 
 export function manuscriptDialog(doc: Manuscript, pid: string, chapterNumber = 1) {
   const chapter = doc.chapters.find(c => c.number === chapterNumber);
-  const thumbnail = (image?: Image) => image ? `<figure class="image-result"><button class="image-button" type="button"
+  const thumbnail = (image?: Image) => image ? `<figure class="image-result ms-figure"><button class="image-button" type="button"
     data-action="preview-image" data-value="${esc(image.id)}" aria-label="Bild vergrößern">
     <img src="/api/images/files/${esc(image.id)}" alt="${esc(image.alt)}"></button></figure>` : '';
-  showDialog(doc.title, `${doc.subtitle ? '<p>' + esc(doc.subtitle) + '</p>' : ''}
-    <p>${doc.complete ? 'Fertig' : 'Teilabschluss'} · ${number.format(doc.words)} Wörter</p>${chapterNumber === 1 ? thumbnail(doc.cover) : ''}
-    <nav class="editor-actions" aria-label="Kapitelnavigation">${doc.chapters.map(c =>
+  showDialog(doc.title, `<div class="ms"><header class="ms-head">${doc.subtitle ? `<p class="ms-subtitle">${esc(doc.subtitle)}</p>` : ''}
+      <p class="plan-chips"><span class="status-pill" data-tone="${doc.complete ? 'ok' : 'warn'}"><span class="glyph" aria-hidden="true">${doc.complete ? '✓' : '!'}</span><strong>${doc.complete ? 'Fertig' : 'Teilabschluss'}</strong></span>
+        <span class="chip">${number.format(doc.words)} Wörter</span><span class="chip">${doc.chapters.length} Kapitel</span></p></header>
+    ${exportPanel(doc)}
+    <div class="ms-layout"><nav class="ms-nav" aria-label="Kapitelnavigation">${doc.chapters.map(c =>
       `<button type="button" class="button quiet" data-action="production-read-chapter" data-value="${esc(pid)}:${c.number}"
-        ${c.number === chapterNumber ? 'aria-current="page"' : ''}>${c.number}. ${esc(c.title)}</button>`).join('')}</nav>
-    ${chapter ? `<article class="prose"><h3>${esc(chapter.title)}</h3>${thumbnail(chapter.image)}${markdown(chapter.body ?? '', false)}</article>` : ''}
-    ${chapterNumber === doc.chapters.length && doc.afterword ? '<div class="prose"><h3>Nachwort</h3>' + markdown(doc.afterword) + '</div>' : ''}
-    ${doc.whole_review ? `<details><summary>Manuskriptprüfung</summary>${(doc.whole_review.reviews ?? []).map(r =>
-      '<p>' + esc(r.assessment) + '</p>' + issueMarkup(r.findings)).join('')}${issueMarkup(doc.whole_review.repetitions)}</details>` : ''}
-    ${doc.complete ? downloadLinks(doc.downloads) : ''}`, true);
+        ${c.number === chapterNumber ? 'aria-current="page"' : ''}><span class="plan-no" aria-hidden="true">${c.number}</span><span>${esc(c.title)}</span></button>`).join('')}</nav>
+    <div class="ms-read">${chapterNumber === 1 ? thumbnail(doc.cover) : ''}
+      ${chapter ? `<article class="prose"><h3>${esc(chapter.title)}</h3>${thumbnail(chapter.image)}${markdown(chapter.body ?? '', false)}</article>` : ''}
+      ${chapterNumber === doc.chapters.length && doc.afterword ? '<div class="prose"><h3>Nachwort</h3>' + markdown(doc.afterword) + '</div>' : ''}
+      ${doc.whole_review ? `<details class="plan-fold"><summary>Manuskriptprüfung</summary>${(doc.whole_review.reviews ?? []).map(r =>
+        '<p>' + esc(r.assessment) + '</p>' + issueMarkup(r.findings)).join('')}${issueMarkup(doc.whole_review.repetitions)}</details>` : ''}</div></div></div>`, true);
 }
 
 function downloadLinks(links: ProductionJob['downloads']) {

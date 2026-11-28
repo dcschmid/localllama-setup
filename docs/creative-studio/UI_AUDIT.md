@@ -25,7 +25,9 @@ Priorität: **H** hoch, **M** mittel, **N** niedrig. Status: ✔ umgesetzt, ◐ 
 | Story | Produktionsansicht, Kapitel, Audits | Ausführlich und getestet (Monitor). Es fehlten Gesamtlaufzeit und nächster Schritt | M | Beides ergänzt | ◐ |
 | Story | Planungsansicht | Lange Liste eingeklappter `<dl>` im Browser-Standardlayout, Aktionen am Ende des langen Dialogs | M | Eckdaten-Kacheln, beschriftete Zeilen, Kapitelliste, sticky Aktionen | ✔ |
 | Story | Planbearbeitung inkl. Story-Bibel | Schmaler Dialog, Textfelder mit fester Höhe abgeschnitten, Speichern am Ende | M | Breiter Dialog, gleiche Struktur wie die Ansicht, wachsende Felder, feste Aktionsleiste | ✔ |
-| Story | Konfliktdialoge, Export | Nicht umgestaltet | M | – | ○ |
+| Story | „Geschichte planen“, Illustrationen prüfen, Bilder ansehen | Ein riesiges Bild je Eintrag hinter Aufklappern, Freigabe am Ende des Dialogs | M | Kachelraster, feste Aktionsleiste | ✔ |
+| Story | Manuskript und Export | Titelbild in voller Breite, Downloads am Ende, kein Status je Datei | H | Status und Exportdateien oben, Lesespalte mit Kapitelliste, Exportstrip in der Produktionskarte | ✔ |
+| Story | Dialoge der älteren Kapitelverwaltung (`story.ts`) | Nicht umgestaltet | N | – | ○ |
 | Artikel / Recherche | Auftragskarte | Eigene Statustexte, keine Laufzeit | H | `TaskProgress` (Abschnitte, Runden, Quellen, Pause-Gründe) | ✔ |
 | Artikel / Recherche | Quellenansicht, Faktenprüfung, Nachrecherche | Nicht umgestaltet | M | – | ○ |
 | Bilder | Bildkarte | Statuswort ohne Laufzeit und Wartegrund | H | `TaskProgress` mit Modell, Format, Bildstil, GPU-Wartegrund, Prozent nur bei Meldung des Dienstes | ✔ |
