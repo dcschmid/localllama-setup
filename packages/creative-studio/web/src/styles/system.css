@@ -473,13 +473,43 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 /* The actions sit in the space between two messages, so they take no room while they are hidden. */
 .msg-actions { position: absolute; inset-block-start: calc(100% + .2rem); inset-inline-start: -.5rem; display: flex; flex-wrap: wrap; gap: .1rem; z-index: 1; }
 .message.user .msg-actions { inset-inline: auto -.4rem; }
-.msg-action { display: inline-flex; align-items: center; gap: .4rem; min-block-size: 2rem; padding: 0 .6rem; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); font-size: var(--text-sm); }
+.msg-actions { align-items: center; }
+.msg-action { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-block-size: 2rem; min-inline-size: 2rem; padding: 0 .45rem; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); font-size: var(--text-sm); }
 .msg-action:hover { background: var(--soft); color: var(--ink); }
-.msg-action .icon { inline-size: .95rem; block-size: .95rem; }
+.msg-action:disabled { opacity: .4; background: transparent; color: var(--muted); }
+.msg-action[data-state="copied"] { color: var(--state-ok); }
+.msg-action .icon { inline-size: 1rem; block-size: 1rem; }
+/* Fingers need more room than a pointer. */
+@media (pointer: coarse) { .msg-action { min-block-size: var(--hit); min-inline-size: var(--hit); } .msg-actions { gap: .15rem; } }
+.version-banner { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin: 0 0 .7rem; color: var(--muted); font-size: var(--text-sm); line-height: 1.45; }
+.version-banner .button { min-block-size: 2rem; padding-inline: .6rem; }
+.version-switch { display: inline-flex; align-items: center; margin-inline-start: .3rem; }
+.version-count { padding-inline: .2rem; color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.version-note, .msg-feedback { margin-inline-start: .4rem; font-size: var(--text-sm); color: var(--state-warn); }
+.msg-feedback[data-tone="bad"] { color: var(--state-bad); }
+.msg-menu { position: absolute; inset-block-end: calc(100% + .3rem); inset-inline-start: 0; z-index: 5; display: grid; min-inline-size: 13rem; padding: .25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--elevate-1); }
+.msg-menu-item { display: block; min-block-size: 2.25rem; padding: 0 .75rem; border: 0; border-radius: calc(var(--radius) - .2rem); background: none; color: var(--ink); font-size: var(--text-base); text-align: start; white-space: nowrap; }
+.msg-menu-item:hover, .msg-menu-item:focus-visible { background: var(--soft); }
+@media (pointer: coarse) { .msg-menu-item { min-block-size: var(--hit); } }
+/* Editing a message in place. */
+.message.user.editing { inline-size: min(100%, var(--measure)); max-inline-size: 100%; border-color: var(--control-line); }
+.message-editor { display: grid; gap: .55rem; }
+.edit-field { inline-size: 100%; max-inline-size: none; min-block-size: 5rem; box-sizing: border-box; padding: .6rem .75rem; border: 1px solid var(--control-line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; line-height: 1.6; resize: vertical; overflow-y: auto; }
+.edit-field[readonly] { opacity: .75; }
+.edit-hint, .edit-status { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.45; }
+.edit-status:empty { display: none; }
+.edit-status.is-error { color: var(--state-bad); font-weight: 600; }
+.edit-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.edit-confirm { display: grid; gap: .5rem; padding: .7rem .8rem; border: 1px solid color-mix(in srgb, var(--state-warn) 50%, var(--line)); border-radius: var(--radius); background: var(--tone-wash-warn); }
+.edit-confirm p { margin: 0; }
+.decision-list { display: grid; gap: var(--space-3); padding: 0; margin: var(--space-3) 0 0; list-style: none; }
+.decision-list .button { inline-size: 100%; justify-content: flex-start; text-align: start; white-space: normal; }
+.decision-list p { margin: .3rem 0 0; font-size: var(--text-sm); }
 /* With a mouse the actions appear on hover, on keyboard focus and at the newest message; for touch and screen readers they are always there. */
 @media (hover: hover) {
-  .message .msg-actions { opacity: 0; transition: opacity var(--motion-fast); }
-  .message:hover .msg-actions, .message:focus-within .msg-actions, .transcript > .message:last-of-type .msg-actions { opacity: 1; }
+  /* The version switch stays visible: a message that has other versions says so without being hovered. */
+  .message .msg-actions > :not(.version-switch, .version-note, .msg-feedback) { opacity: 0; transition: opacity var(--motion-fast); }
+  .message:hover .msg-actions > *, .message:focus-within .msg-actions > *, .transcript > .message:last-of-type .msg-actions > * { opacity: 1; }
 }
 .stream-status { display: flex; align-items: center; gap: .5rem; margin: 0 0 .6rem; color: var(--muted); font-size: var(--text-sm); }
 .stream-dot { flex: none; inline-size: .6rem; block-size: .6rem; border-radius: 50%; background: var(--state-work); animation: task-pulse 1.4s ease-in-out infinite; }

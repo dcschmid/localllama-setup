@@ -35,10 +35,14 @@ export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string) { super(code); }
 }
 
+/** While an edited message is sent, every request names the message it revises: the backend stores the new text as a version of it. */
+export const scope = { revises: '' };
+const scoped = (): Record<string, string> => scope.revises ? { 'X-Studio-Revises': scope.revises } : {};
+
 export async function json<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+    headers: { 'Content-Type': 'application/json', ...scoped(), ...(init?.headers || {}) },
   });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
@@ -97,7 +101,7 @@ export async function stream(path: string, body: object, onToken: (text: string)
   signal?: AbortSignal): Promise<string> {
   const res = await fetch(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...scoped() },
     body: JSON.stringify(body), signal,
   });
   if (!res.ok || !res.body) {

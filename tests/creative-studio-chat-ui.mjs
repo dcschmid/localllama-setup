@@ -107,9 +107,12 @@ await check('5 every message with text can be copied, and the actions are reacha
   await user.getByRole('button', { name: 'Kopieren: Deine Nachricht' }).click();
   assert.equal(await page.evaluate(() => window.__copied.at(-1)), 'Mach einen Vorschlag mit Tabelle.');
   await answer.getByRole('button', { name: 'Kopieren: Antwort' }).focus();
-  await expect(answer.locator('.msg-actions')).toHaveCSS('opacity', '1');
+  await expect(answer.getByRole('button', { name: 'Kopieren: Antwort' })).toHaveCSS('opacity', '1');
   await answer.getByRole('button', { name: 'Kopieren: Antwort' }).press('Enter');
-  assert.ok((await page.evaluate(() => window.__copied.at(-1))).startsWith('## Vorschlag'), 'the answer is copied as Markdown, not as markup');
+  assert.ok((await page.evaluate(() => window.__copied.at(-1))).startsWith('Vorschlag\n\nThunderforge hat drei Abschnitte'), 'the answer is copied as readable text, not as markup');
+  await answer.getByRole('button', { name: 'Weitere Kopieroptionen: Antwort' }).click();
+  await page.getByRole('menuitem', { name: 'Als Markdown kopieren' }).click();
+  assert.ok((await page.evaluate(() => window.__copied.at(-1))).startsWith('## Vorschlag'), 'the Markdown source through the menu');
   assert.equal(await page.locator('.message.assistant').nth(1).getByRole('button', { name: /Kopieren/ }).count(), 1);
 });
 

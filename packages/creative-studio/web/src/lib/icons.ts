@@ -24,6 +24,10 @@ const paths = {
   trash: '<path d="M4 7h16m-2 0-1 13H7L6 7m3 0V4h6v3m-5 4v5m4-5v5"/>',
   copy: '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V6a2 2 0 0 1 2-2h8"/>',
   stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
+  pencil: '<path d="m4 20 1-4.2L16.3 4.5a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19zM14.5 6.3l3.2 3.2"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  left: '<path d="m15 5-7 7 7 7"/>',
   paperclip: '<path d="m8 13 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l8-8m-4 11 8-8"/>',
 };
 

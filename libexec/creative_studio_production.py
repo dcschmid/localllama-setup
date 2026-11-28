@@ -14,6 +14,7 @@ from urllib.error import HTTPError, URLError
 import creative_studio_monitor as monitor
 import creative_studio_organizer as organizer
 import creative_studio_knowledge as knowledge
+import creative_studio_revisions as revisions
 from creative_studio_chat import SIMULATED_OUTPUT, story_language
 from creative_studio_correction import digest, improvements, patch_text, patch_text_partial
 import creative_studio_visual as visuals
@@ -530,7 +531,8 @@ def planning_source(conn, pid, sid):
           AND json_extract(j.payload,'$.kind')='planning' AND json_extract(j.payload,'$.project_id')=?
         WHERE m.session_id=? AND m.role IN ('user','assistant')
           AND (json_extract(m.meta,'$.kind') IS NULL OR json_extract(j.result,'$.answer') IS NOT NULL)
-        ORDER BY m.created DESC,m.rowid DESC LIMIT 12""", (pid, sid)):
+          AND m.id NOT IN (SELECT value FROM json_each(?))
+        ORDER BY m.created DESC,m.rowid DESC LIMIT 12""", (pid, sid, json.dumps(sorted(revisions.earlier_ids(conn, sid))))):
         content = story.snippet(row["content"], min(remaining, 18000))
         history.append({"message": row["id"], "role": row["role"], "text": content})
         remaining -= len(content)

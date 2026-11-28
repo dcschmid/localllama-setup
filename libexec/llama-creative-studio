@@ -41,6 +41,7 @@ import creative_studio_skills as skills
 import creative_studio_article as article
 import creative_studio_correction as correction
 import creative_studio_chat as chats
+import creative_studio_revisions as revisions
 import creative_studio_content as content
 import creative_studio_quality as quality
 from creative_studio_plan import FORMATS, ID, PlanError, build_plan, check_text, word_bounds
@@ -510,6 +511,8 @@ def row_json(row, json_cols=()):
 def store_message(conn, session_id, role, content, meta=None):
     organizer.require(conn, "chat", session_id)
     organizer.check_image_links(conn, content, meta)
+    if role == "user":
+        meta = revisions.claim(conn, session_id, meta)      # an edited message is stored as a new version
     message = {"id": uuid.uuid4().hex, "role": role, "content": content, "meta": meta or {}}
     at = now()
     conn.execute("INSERT INTO messages(id,session_id,role,content,meta,created) VALUES(?,?,?,?,?,?)",
@@ -2228,7 +2231,8 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             return self._json({"error": "invalid_origin"}, 403)
         try:
-            return self._post(self._path()[1:])
+            with revisions.request(self.headers.get("X-Studio-Revises")):
+                return self._post(self._path()[1:])
         except organizer.OrganizerError as exc:
             db().rollback()
             return self._json({"error": str(exc)}, exc.status)
@@ -3399,8 +3403,10 @@ class Handler(BaseHTTPRequestHandler):
                 if not story.chapters(conn, pid):
                     conn.execute("UPDATE projects SET meta=json_set(meta,'$.story.lang',?) WHERE id=?",
                                  (language, pid))
-                prior_notes = [row["content"] for row in conn.execute("""SELECT content FROM messages
-                    WHERE session_id=? AND role='user' ORDER BY created DESC LIMIT 5""", (sid,))]
+                superseded = revisions.earlier_ids(conn, sid)
+                prior_notes = [row["content"] for row in conn.execute("""SELECT id,content FROM messages
+                    WHERE session_id=? AND role='user' ORDER BY created DESC LIMIT 40""", (sid,))
+                    if row["id"] not in superseded][:5]
                 brief = (text + ("\n\nEarlier author messages:\n" + "\n".join(reversed(prior_notes)) if prior_notes and not fresh else ""))[:8000]
                 if (chats.story_request(text) or chats.production_brief(text) or chats.PLAN_TARGET.search(text) or chats.outline_count(text) > 1) and (fresh or not has_plan):
                     visual_options = {key: value for key, value in body.get("image_options", {}).items()
@@ -4132,7 +4138,7 @@ def cmd_install() -> None:
                        "creative_studio_chat.py", "creative_studio_production.py", "creative_studio_skills.py",
                        "creative_studio_correction.py", "creative_studio_article.py", "creative_studio_visual.py",
                        "creative_studio_knowledge.py", "creative_studio_exports.py", "creative_studio_activity.py", "creative_studio_monitor.py",
-                       "creative_studio_content.py", "creative_studio_quality.py", "creative_studio_tasks.py"):
+                       "creative_studio_content.py", "creative_studio_quality.py", "creative_studio_tasks.py", "creative_studio_revisions.py"):
             shutil.copyfile(src / "libexec" / module, backend / module)
         print(f"installed (repeatable): data {DATA}, state {STATE}")
 
@@ -4195,6 +4201,7 @@ def cmd_uninstall(purge=False):
                  Path.home() / ".local/libexec/creative_studio_activity.py",
                  Path.home() / ".local/libexec/creative_studio_monitor.py",
                  Path.home() / ".local/libexec/creative_studio_tasks.py",
+                 Path.home() / ".local/libexec/creative_studio_revisions.py",
                  Path.home() / ".local/libexec/creative_studio_exports.py",
                  Path.home() / ".local/libexec/creative_studio_skills.py",
                  Path.home() / ".local/libexec/creative_studio_correction.py",

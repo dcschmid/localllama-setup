@@ -1,5 +1,5 @@
 import { receiptMarkup, visualProfileDialog, type VisualReceipt } from './visual';
-import { ApiError, api, chat, esc, json, post, prefs, stream, type Document, type Msg, type Project, type Session } from './core';
+import { ApiError, api, chat, esc, json, post, prefs, scope, stream, type Document, type Msg, type Project, type Session } from './core';
 import { Organizer, chatEntry, type Entry, type ManagedView } from './organizer';
 import { chapterMenu, chapterPlanDialog, chapterTools, requestDialog, settingsDialog,
   storyInfo, storyJob, storyJobMarkup, storyMarkup, storyPost, type StoryInfo, type StoryJob, type StoryRequest } from './story';
@@ -10,9 +10,12 @@ import { liveMarkup, refreshTimes, stateInfo, type Link, type Monitor } from './
 import { icon, type IconName } from './icons';
 import { loadSystemStatus } from './settings-ui';
 import { SEARCH_HINT, noHits, searchResults, searchSummary, type ChatHit, type DocHit } from './organizer-ui';
-import { bindComposerCount, composerHint, messageActions, streamEnd, streamingMarkup, streamSent, streamStart, streamToken } from './chat-ui';
+import { bindComposerCount, bindCopyMenu, closeCopyMenu, composerHint, copyFailed, editChanged, editSendable, editorMarkup, flashCopied, growField, jobDecisionMarkup, messageActions,
+  streamEnd, streamingMarkup, streamSent, streamStart, streamToken, toggleCopyMenu, type EditState, type JobChoice, type LiveJob } from './chat-ui';
+import { hasMarkdown, plainText, richHtml, writeClipboard } from './copy';
+import { currentVersion, earlierJobs, groupOf, jobsFrom, nextRevision, revisionOf, transcriptOf, versionsOf, type JobRef } from './revisions';
 import { applyLibraryFilter, attachmentsView, bindLibrary, docsView, galleryView, imageDialogMarkup, imageCaption, resetLibraryFilter, sourcesMarkup, thumbGrid, type LibChat } from './library-ui';
-import { errorResolvers, mountTray, store as taskStore, taskHost, trayButton } from './tasks';
+import { TERMINAL, errorResolvers, mountTray, statusInfo, store as taskStore, taskHost, trayButton, typeLabel, type TaskRecord } from './tasks';
 import { projectTitle, routeIntent, suggestions, tools, type Intent, type Mode, type Tool } from './intent';
 import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, imageUrl, main, mark, markdown, plainTitle, safeImageId, showDialog, sourceLink, visualErrors } from './studio-ui';
 
@@ -110,6 +113,11 @@ const linkFor = (id: string): Link => {
 const taskDocuments = new Map<string, Document>();
 let pendingDispatch: { session: string; text: string; id: string } | undefined;
 let pendingChoice: { text: string; kind: 'context' | 'document'; mode: Mode } | undefined;
+// Editing a sent message: the open editor, the earlier version the reader looks at (group -> version number), and the edit being sent.
+let editing: EditState | undefined;
+const viewing = new Map<string, number>();
+let revising: { replaces: string; text: string } | undefined;
+let jobAnswer: ((choice: JobChoice) => void) | undefined;
 let worldHint: { name: string; count: number; folder_id: string } | null = null;
 const activities: Record<Mode, string> = {
   auto: 'Automatisch erkennen', story: 'Geschichte / Roman', research: 'Deep Research',
@@ -428,8 +436,18 @@ function jobContent(kind: string, id: string) {
       ${button('open-doc', 'Dossier öffnen', 'text', 'button', docId)}` : ''}`;
 }
 
+const earlierActive = (group: string) => earlierJobs(messages, group).some(job => {
+  const task = taskStore.get(job.id);
+  return Boolean(task && !TERMINAL.has(task.status));
+});
+
 function transcript() {
-  return messages.map(m => {
+  const { list, versions } = transcriptOf(messages, viewing);
+  const reading = [...versions.values()].some(info => info.position < info.total);
+  return list.map(m => {
+    if (editing?.id === m.id) return editorMarkup(editing);
+    const version = versions.get(m.id);
+    const earlier = Boolean(version && version.position < version.total);
     const isUser = m.role === 'user';
     const meta = m.meta ?? {};
     const kind = meta.kind;
@@ -441,13 +459,22 @@ function transcript() {
             ? button('open-editorial-run', meta.mode === 'rewrite' ? 'Vergleich öffnen' : 'Prüfbericht öffnen', 'text', 'button', m.id) :
               kind === 'chapter-unwritten' && Number.isInteger(meta.number) && Number(meta.number) > 0
                 ? button('write-unwritten', 'Kapitel schreiben', 'text', 'button', String(meta.number)) : ''));
-    return `<article class="message ${isUser ? 'user' : 'assistant'}">${isUser ? '' : mark()}<div class="message-content">
-      <h2>${isUser ? 'Du' : 'Studio'}</h2>
+    return `<article class="message ${isUser ? 'user' : 'assistant'}"${m.id ? ` data-message="${esc(m.id)}"` : ''}>${isUser ? '' : mark()}<div class="message-content">
+      <h2>${isUser ? 'Du' : 'Studio'}${earlier ? ' · frühere Fassung' : ''}</h2>
+      ${earlier ? `<div class="version-banner"><span>Antworten und Aufträge unter dieser Nachricht gehören zu dieser Fassung. Neue Nachrichten gehören zur aktuellen Fassung.</span>
+        ${editing ? '' : button('version-latest', 'Zur aktuellen Fassung', undefined, 'button quiet', version!.group)}</div>` : ''}
       ${m.content && !['image', 'research', 'chat-task'].includes(String(kind)) ? `<div class="prose"${kind === 'production-job' && validId(meta.job_id) ? ` data-job-label="${meta.job_id}"` : ''}>${isUser ? '<p class="user-text">' + esc(m.content) + '</p>' : markdown(m.content, !meta.model, true)}</div>` : ''}
       ${meta.unverified_production ? `<p>In diesem Chat stehen Platzhalter aus Modellantworten. Für diese Antworten gibt es keinen belegten Produktionsabschluss.
         ${meta.saved_chapters === 0 ? 'Die Texte stehen im Chatverlauf. Es sind keine Kapitel als Dokumente gespeichert.' : ''}</p>` : ''}
-      ${attachment}${messageActions(m)}</div></article>`;
+      ${attachment}${messageActions(m, { version, canEdit: !busy && !editing && (!reading || earlier), locked: Boolean(editing), earlierActive: version ? earlierActive(version.group) : false })}</div></article>`;
   }).join('');
+}
+
+function transcriptHtml() {
+  return `${transcript()}
+        ${busy ? streamingMarkup(mark) : ''}
+        ${clarify ? `<article class="message assistant">${mark()}<div class="message-content"><h2>Studio</h2><p>Womit sollen wir anfangen?</p>
+          <div class="editor-actions">${tools.map(t => button('clarify-tool', t.label, t.icon, 'button', t.id)).join('')}${button('clarify-tool', 'Darüber sprechen', 'chat', 'button', 'chat')}</div></div></article>` : ''}`;
 }
 
 function chatView() {
@@ -462,11 +489,7 @@ function chatView() {
         ${storyProject(project) ? button('production-plan', 'Story-Planung', 'book', 'button quiet', project?.id)
           + button('visual-profile', 'Bildstil', undefined, 'button quiet', project?.id) : ''}
       </div></header>
-      <div class="transcript" role="group" aria-label="Chatverlauf">${transcript()}
-        ${busy ? streamingMarkup(mark) : ''}
-        ${clarify ? `<article class="message assistant">${mark()}<div class="message-content"><h2>Studio</h2><p>Womit sollen wir anfangen?</p>
-          <div class="editor-actions">${tools.map(t => button('clarify-tool', t.label, t.icon, 'button', t.id)).join('')}${button('clarify-tool', 'Darüber sprechen', 'chat', 'button', 'chat')}</div></div></article>` : ''}
-      </div>
+      <div class="transcript" role="group" aria-label="Chatverlauf">${transcriptHtml()}</div>
       <p id="view-status" class="feedback" role="status">${esc(status)}</p>${composer()}
     </section><div class="editor-host">${editor.html()}</div></div>`;
 }
@@ -553,11 +576,225 @@ function collection(content?: string) {
 }
 
 function render(focus?: 'main' | 'prompt' | 'editor') {
+  captureEdit();
   main.innerHTML = route.view === 'home' ? home() : route.view === 'chat' ? chatView() : collection();
   header();
   if (focus === 'main') main.focus();
-  if (focus === 'prompt') $('#prompt')?.focus();
+  if (focus === 'prompt' && !editing?.focused) $('#prompt')?.focus();
   if (focus === 'editor') focusEditor();
+  restoreEdit();
+}
+
+// ---- editing a sent message ---------------------------------------------------------------------------------------------
+const editField = () => $<HTMLTextAreaElement>('.edit-field', main);
+
+/** Takes what the reader typed out of the field before the page is drawn again, so a redraw never costs text, caret or focus. */
+function captureEdit() {
+  const field = editField();
+  if (!editing || !field) return;
+  editing.text = field.value;
+  editing.selection = [field.selectionStart, field.selectionEnd];
+  editing.focused = document.activeElement === field;
+}
+
+function restoreEdit() {
+  if (!editing) return;
+  const field = editField();
+  if (!field) return;
+  growField(field);
+  const confirm = $<HTMLElement>('[data-autofocus]', main);
+  if (confirm) { confirm.focus(); return; }
+  if ((editing.focused || editing.want) && !editing.sending) {
+    field.focus({ preventScroll: true });
+    field.setSelectionRange(...editing.selection);
+  }
+  editing.want = false;
+}
+
+/** Only the conversation is drawn again: the composer keeps its text and focus. */
+function renderTranscript() {
+  const host = $('.transcript', main);
+  if (!host) { render(); return; }
+  captureEdit();
+  closeCopyMenu();
+  host.innerHTML = transcriptHtml();
+  restoreEdit();
+}
+
+function syncEditButton() {
+  const send = $<HTMLButtonElement>('[data-edit-send]', main);
+  if (send && editing) send.disabled = !editSendable(editing);
+}
+
+/** The message an editor can be opened on, and the message of the current version it would replace. A message of an earlier version qualifies while that version is open. */
+function editTarget(id: string, restoring = false) {
+  const message = messages.find(item => item.id === id && item.role === 'user');
+  if (!message) return undefined;
+  const group = groupOf(message);
+  const current = currentVersion(messages);
+  const head = current.find(item => groupOf(item) === group && item.role === 'user');
+  if (!head) return undefined;
+  const earlier = head.id !== message.id;
+  if (!restoring && (earlier ? viewing.get(group) !== versionsOf(messages, group).indexOf(message) + 1 : viewing.size > 0)) return undefined;
+  return { message, head, earlier, current };
+}
+
+// An unsent edit is kept in this browser while it is typed, so a change of chat, a reload or a closed tab loses nothing.
+const DRAFT_KEY = 'studio.edit-draft.';
+const DRAFT_DAYS = 14;
+function saveDraft(edit: EditState) {
+  try {
+    if (!session) return false;
+    if (editChanged(edit)) localStorage.setItem(DRAFT_KEY + session.id, JSON.stringify({ id: edit.id, text: edit.text, at: Date.now() }));
+    else localStorage.removeItem(DRAFT_KEY + session.id);
+    return true;
+  } catch { return false; }
+}
+function clearDraft(sid = session?.id) {
+  try { if (sid) localStorage.removeItem(DRAFT_KEY + sid); } catch { /* storage is not available */ }
+}
+function readDraft(sid: string): { id: string; text: string } | undefined {
+  try {
+    const value = JSON.parse(localStorage.getItem(DRAFT_KEY + sid) ?? 'null');
+    if (value && typeof value.id === 'string' && typeof value.text === 'string' && Date.now() - Number(value.at) < DRAFT_DAYS * 86400000) return value;
+  } catch { /* an unreadable draft is no draft */ }
+  return undefined;
+}
+
+function startEdit(id: string, text: string, restoring: boolean) {
+  const target = editTarget(id, restoring);
+  if (!target || busy || editing) return false;
+  const { message, head, earlier, current } = target;
+  editing = { id, head: head.id, original: message.content, current: head.content, earlier, text, sending: false, error: '', confirm: false,
+    jobs: jobsFrom(current, head.id).length, focused: false, want: !restoring, restored: restoring, saved: true, selection: [text.length, text.length] };
+  return true;
+}
+
+function openEdit(id: string) {
+  if (!startEdit(id, messages.find(item => item.id === id)?.content ?? '', false)) return;
+  renderTranscript();
+  $('.edit-field', main)?.scrollIntoView({ block: 'nearest' });
+  announce('Nachricht wird bearbeitet. Strg+Enter sendet die neue Fassung, Escape bricht ab.');
+}
+
+/** After a chat is opened: an unsent edit of an earlier visit is back in its field. */
+function restoreDraft() {
+  const sid = session?.id;
+  if (!sid || editing || busy) return;
+  const saved = readDraft(sid);
+  if (!saved) return;
+  const target = editTarget(saved.id, true);
+  if (!target || saved.text.trim() === target.message.content.trim()) { clearDraft(sid); return; }
+  if (target.earlier) viewing.set(groupOf(target.message), versionsOf(messages, groupOf(target.message)).indexOf(target.message) + 1);
+  if (!startEdit(saved.id, saved.text, true)) return;
+  renderTranscript();
+  announce('Ein ungesendeter Entwurf dieser Nachricht wurde wiederhergestellt.');
+}
+
+function closeEdit(returnFocus: boolean, message = 'Bearbeitung beendet. Die Nachricht ist unverändert.') {
+  const id = editing?.id;
+  editing = undefined;
+  clearDraft();
+  renderTranscript();
+  if (message) announce(message);
+  if (returnFocus && id) main.querySelector<HTMLElement>(`[data-action="edit-message"][data-value="${id}"]`)?.focus();
+}
+
+function askToLeaveEdit() {
+  if (!editing || editing.sending) return;
+  if (!editChanged(editing)) { closeEdit(true); return; }
+  captureEdit();
+  editing.confirm = true;
+  renderTranscript();
+}
+
+function showEditError(text: string) {
+  if (!editing) return;
+  editing.sending = false;
+  editing.error = text;
+  editing.want = true;
+  renderTranscript();
+  announce(text);
+}
+
+/** The jobs of the replaced messages that are not finished, as the backend sees them right now. */
+async function liveJobs(jobs: JobRef[]): Promise<LiveJob[]> {
+  const found = await Promise.all(jobs.map(async job => {
+    try {
+      const task = await json<TaskRecord>('/api/tasks/' + job.id);
+      if (TERMINAL.has(task.status)) return undefined;
+      return { id: task.id, type: task.type, title: task.title || typeLabel[task.type] || 'Auftrag', label: statusInfo[task.status]?.label ?? task.status,
+        pausable: task.type === 'research' || task.type === 'article', singleton: task.type === 'story_production' || task.type === 'story_plan' } satisfies LiveJob;
+    } catch { return undefined; }       // an unknown job or an unreachable backend: sending reports what is wrong
+  }));
+  return found.filter((job): job is LiveJob => Boolean(job));
+}
+
+function askJobChoice(jobs: LiveJob[]) {
+  return new Promise<JobChoice>(resolve => {
+    const done = (choice: JobChoice) => {
+      if (!jobAnswer) return;
+      jobAnswer = undefined;
+      details.removeEventListener('close', leave);
+      resolve(choice);
+    };
+    const leave = () => done('keep');
+    jobAnswer = done;
+    details.addEventListener('close', leave);
+    showDialog('Was passiert mit dem laufenden Auftrag?', jobDecisionMarkup(jobs));
+  });
+}
+
+async function pauseJob(job: LiveJob) {
+  if (job.label === statusInfo.paused.label) return;
+  await post(job.type === 'research' ? `/api/research/${job.id}/pause` : `/api/articles/jobs/${job.id}/pause`);
+}
+
+/** Saves the edited text as a new version of the message and sends it through the normal routing. */
+async function sendEdit() {
+  const edit = editing;
+  if (!edit || !editSendable(edit)) return;
+  captureEdit();
+  if (!editSendable(edit)) return;
+  const text = edit.text.trim();
+  edit.sending = true; edit.error = ''; edit.confirm = false;
+  renderTranscript();
+  let paused = false;
+  try {
+    const live = await liveJobs(jobsFrom(currentVersion(messages), edit.head));
+    if (live.length) {
+      const choice = await askJobChoice(live);
+      if (choice === 'keep') {
+        edit.sending = false; edit.want = true;
+        renderTranscript();
+        return;
+      }
+      if (choice === 'pause') {
+        for (const job of live) await pauseJob(job);
+        paused = true;
+      }
+    }
+    revising = { replaces: edit.id, text };
+    const outcome = await submit(text);
+    if (editing !== edit) return;
+    const stored = messages.some(item => revisionOf(item)?.replaces === edit.id);
+    if (stored || outcome === 'pending') {
+      editing = undefined;
+      clearDraft();
+      renderTranscript();
+      if (outcome === 'pending') $('[data-action="clarify-tool"]', main)?.focus(); else $('#prompt')?.focus();
+      return;
+    }
+    revising = undefined;
+    showEditError(outcome === 'failed' ? (status || 'Die neue Fassung konnte nicht gesendet werden.') + ' Dein Text steht noch hier. Du kannst erneut senden.'
+      : outcome === 'stopped' ? 'Das Senden wurde gestoppt. Dein Text steht noch hier.'
+        : outcome === 'busy' ? 'Es läuft gerade eine andere Anfrage. Warte, bis sie fertig ist, und sende dann erneut. Dein Text steht noch hier.'
+          : 'Die neue Fassung wurde nicht gestartet, weil derselbe Auftrag bereits läuft. Dein Text steht noch hier.');
+    if (status) setStatus('');
+  } catch (error) {
+    revising = undefined;
+    showEditError(describe(error, 'Die neue Fassung konnte nicht gespeichert werden.') + (paused ? ' Der Auftrag wurde pausiert und lässt sich in seiner Karte fortsetzen.' : '') + ' Dein Text steht noch hier.');
+  }
 }
 
 function focusEditor() { ($('#draft') ?? $('#doc-title'))?.focus(); }
@@ -606,6 +843,7 @@ async function loadRoute(focus = false) {
   route = currentRoute();
   organizer.reset(isManaged(route.view) ? route.view : undefined);
   status = ''; clarify = ''; draft = ''; busy = false; controller = undefined;
+  editing = undefined; viewing.clear(); revising = undefined;
   mode = 'auto'; gameRole = 'partner'; chatDraftContext = undefined;
   project = undefined; session = undefined; messages = []; story = undefined; storyFor = undefined; worldHint = null; editor.close();
   render(focus ? (route.view === 'home' ? 'prompt' : 'main') : undefined);
@@ -638,6 +876,7 @@ async function loadRoute(focus = false) {
       await loadStory(nextProject).catch(() => {});
       if (epoch !== revision) return;
       render(focus ? nextDocument ? 'editor' : 'main' : undefined);
+      restoreDraft();
       navigation();
       refreshJobs();
     }
@@ -839,16 +1078,25 @@ async function editorialFromChat(input: EditorialChat, text: string, epoch: numb
   }
 }
 
-async function submit(text: string, selection?: Intent, chosen?: { context_id?: string; chapter_id?: string }) {
-  if (busy || !text.trim()) return;
+type Outcome = 'sent' | 'failed' | 'pending' | 'stopped' | 'busy';
+
+async function submit(text: string, selection?: Intent, chosen?: { context_id?: string; chapter_id?: string }): Promise<Outcome> {
+  if (busy || !text.trim()) return 'busy';
   let intent = selection ?? routeIntent(text, 'auto', chatDraftContext ?? typeOf(project?.kind));
   const epoch = revision;
+  // An edited message is sent with the name of the message it revises; any other text sent meanwhile is an ordinary message.
+  const edit = revising && revising.text === text ? revising : undefined;
+  if (!edit) revising = undefined;
+  const held = edit && draft !== text ? draft : undefined;                     // the text waiting in the composer is not part of an edit
+  viewing.clear();                                           // a new message always belongs to the current version
+  let outcome: Outcome = 'sent';
   busy = true; draft = ''; status = ''; clarify = '';
+  scope.revises = edit?.replaces ?? '';
   controller = new AbortController();
   const signal = controller.signal;
   try {
     await ensureSession(text);
-    if (epoch !== revision) return;
+    if (epoch !== revision) return outcome;
     chatModes.set(session!.id, mode);
     if (intent !== 'decision' && intent !== 'export') {
       const sid = session!.id;
@@ -860,21 +1108,22 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
         mode: selection ?? mode, document_id: editor.doc?.id, image_options: options.image, research_options: options.research,
         ...chosen,
       });
-      if (epoch !== revision) return;
+      if (epoch !== revision) return outcome;
       if (dispatched.choice && dispatched.choices?.length) {
         draft = text;
+        outcome = 'pending';
         pendingChoice = { text, kind: dispatched.choice, mode };
         showDialog(dispatched.choice === 'context' ? 'Welche Geschichte meinst du?' : 'Welches Dokument meinst du?',
           '<div class="organizer-menu">' + dispatched.choices.map(item =>
             button('choose-chat-target', item.label, 'text', 'button quiet', item.id)).join('') + '</div>');
-        return;
+        return outcome;
       }
       await refreshChatContext(sid, epoch);
-      if (epoch !== revision) return;
+      if (epoch !== revision) return outcome;
       if (dispatched.editorial) {
         pendingDispatch = undefined;
         await editorialFromChat(dispatched.editorial, text, epoch);
-        return;
+        return outcome;
       }
       if (dispatched.manuscript_project_id) {
         const format = /\bzip\b/iu.test(text) ? 'zip' : /\bmdx\b/iu.test(text) ? 'mdx' : 'md';
@@ -887,7 +1136,7 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
       if (dispatched.handled) {
         messages = await api.messages(sid);
         pendingDispatch = undefined;
-        return;
+        return outcome;
       }
       if (dispatched.activity && dispatched.activity !== 'auto') intent = dispatched.activity;
       pendingDispatch = undefined;
@@ -895,6 +1144,7 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
     if (intent === 'clarify') {
       clarify = text;
       draft = text;
+      outcome = 'pending';
     } else if (intent === 'research' || intent === 'image') {
       await enqueue(intent, text);
     } else if (intent === 'export') {
@@ -909,8 +1159,9 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
     }
   } catch (error) {
     if (epoch === revision) {
-      if (signal.aborted) setStatus('Antwort gestoppt.');
+      if (signal.aborted) { outcome = 'stopped'; setStatus('Antwort gestoppt.'); }
       else {
+        outcome = 'failed';
         draft = text;
         const message = error instanceof Error && error.message === 'question_required' ? 'Welche Frage möchtest du recherchieren?' :
           error instanceof Error && error.message === 'image_prompt_required' ? 'Was soll auf dem Bild zu sehen sein?' :
@@ -920,8 +1171,11 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
     }
   } finally {
     streamEnd();
+    scope.revises = '';
+    if (outcome !== 'pending') revising = undefined;
     if (epoch === revision) {
       busy = false; controller = undefined;
+      if (held !== undefined && outcome !== 'pending') draft = held;
       render(clarify ? undefined : 'prompt');
       if (clarify) $('[data-action="clarify-tool"]')?.focus();
       refreshJobs();
@@ -929,6 +1183,7 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
       void loadNavigation().catch(() => {});
     }
   }
+  return outcome;
 }
 
 async function enqueue(kind: 'research' | 'image', text: string, retry?: { id: string; variant: boolean }) {
@@ -956,7 +1211,11 @@ function draftContext() {
 
 async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: string, signal: AbortSignal, epoch: number) {
   const original = session!;
-  const prior = messages.slice(-22).flatMap(m => {
+  const revises = scope.revises ? nextRevision(messages, scope.revises) : undefined;
+  const sent: Msg = { id: crypto.randomUUID(), role: 'user', content: text, ...(revises ? { meta: { revision: revises } } : {}) };
+  // What the model sees is the conversation as it reads now: an edited message takes the place of the old one and what followed it.
+  const known = currentVersion([...messages, sent]).slice(0, -1);
+  const prior = known.slice(-22).flatMap(m => {
     if (!m.meta?.kind) return [{ role: m.role, content: m.content }];
     if (m.meta.kind !== 'chat-task' || !validId(m.meta.job_id)) return [];
     const id = chatTasks.get(m.meta.job_id)?.document_id;
@@ -965,7 +1224,7 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
   }).slice(-18);
   let source = draftContext();
   if (!source && intent === 'article') {
-    const lastDossier = [...messages].reverse().find(m => m.meta?.kind === 'research');
+    const lastDossier = [...known].reverse().find(m => m.meta?.kind === 'research');
     const jobId = lastDossier?.meta?.job_id;
     const docId = validId(jobId) ? researchJobs.get(jobId)?.result?.document_id : undefined;
     if (validId(docId)) source = (await api.document(docId)).body;
@@ -975,7 +1234,7 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
   if (intent === 'game' || writing) await ensureProject(intent, text);
   if (signal.aborted || epoch !== revision) return;
 
-  messages.push({ id: crypto.randomUUID(), role: 'user', content: text });
+  messages.push(sent);
   streamStart();
   render();
   let partial = '';
@@ -1043,20 +1302,37 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
   }
 }
 
-// The button that was clicked last; copy actions give their answer there ("Kopiert").
+// The button that was clicked last; copy actions give their answer there (a check mark, or the reason it failed).
 let clicked: HTMLButtonElement | undefined;
-async function copyText(text: string, message: string) {
-  try { await navigator.clipboard.writeText(text); } catch {
-    const field = document.createElement('textarea');
-    field.value = text; field.style.position = 'fixed'; field.style.opacity = '0';
-    document.body.append(field); field.select(); document.execCommand('copy'); field.remove();
+const copyFailure = 'Kopieren nicht möglich. Der Browser hat den Zugriff auf die Zwischenablage nicht erlaubt.';
+
+async function copyText(text: string, message: string, target: HTMLElement | undefined = clicked, selectable?: Element | null) {
+  try {
+    await writeClipboard(text);
+    flashCopied(target);
+    announce(message);
+  } catch {
+    copyFailed(target, selectable ?? target?.closest('.code-block')?.querySelector('pre'));
+    announce(copyFailure);
   }
-  announce(message);
-  const label = clicked?.querySelector('span') ?? clicked;
-  if (label) {
-    const before = label.textContent;
-    label.textContent = 'Kopiert';
-    setTimeout(() => { if (label.isConnected && label.textContent === 'Kopiert') label.textContent = before; }, 1800);
+}
+
+/** Copies a whole message. An answer is copied as readable text (and as formatted text for rich editors) or as its Markdown source. */
+async function copyMessage(id: string, format: 'text' | 'markdown') {
+  const message = messages.find(item => item.id === id);
+  const primary = main.querySelector<HTMLElement>(`[data-action="copy-message"][data-value="${id}"]`);
+  if (!message) return;
+  const mine = message.role === 'user';
+  const markdownCopy = format === 'markdown' && hasMarkdown(message.content);
+  const selectable = primary?.closest('.message')?.querySelector('.prose');
+  try {
+    if (mine || markdownCopy || !hasMarkdown(message.content)) await writeClipboard(message.content);
+    else await writeClipboard(plainText(message.content), richHtml(message.content));
+    flashCopied(primary);
+    announce(mine ? 'Nachricht in die Zwischenablage kopiert.' : markdownCopy ? 'Antwort als Markdown in die Zwischenablage kopiert.' : 'Antwort in die Zwischenablage kopiert.');
+  } catch {
+    copyFailed(primary, selectable);
+    announce(copyFailure);
   }
 }
 
@@ -1103,7 +1379,17 @@ function updateJobCard(id: string, kind: string) {
   }
 }
 
+/** The note under the current version of an edited message: a job of an earlier version is still open (it keeps running there). */
+function refreshVersionNotes() {
+  for (const note of main.querySelectorAll<HTMLElement>('[data-version-note]')) {
+    const group = note.dataset.versionNote!;
+    for (const job of earlierJobs(messages, group)) if (!taskStore.get(job.id)) void taskStore.ensure(job.id);
+    note.hidden = !earlierActive(group);
+  }
+}
+
 function refreshJobs() {
+  refreshVersionNotes();
   const visible = new Set<string>();
   for (const card of main.querySelectorAll<HTMLElement>('[data-job]')) {
     const id = card.dataset.job!;
@@ -1865,14 +2151,45 @@ async function handle(action: string, value: string) {
       break;
     case 'clarify-tool': await submit(clarify, value as Intent); break;
     case 'stop': controller?.abort(); break;
-    case 'copy-message': {
-      const message = messages.find(m => m.id === value);
-      if (message) await copyText(message.content, 'Nachricht in die Zwischenablage kopiert.');
+    case 'copy-message': await copyMessage(value, 'text'); break;
+    case 'copy-menu': if (clicked) toggleCopyMenu(clicked); break;
+    case 'copy-text': case 'copy-markdown': {
+      closeCopyMenu(true);
+      await copyMessage(value, action === 'copy-text' ? 'text' : 'markdown');
       break;
     }
     case 'copy-code': {
       const code = clicked?.closest('.code-block')?.querySelector('pre')?.textContent;
       if (code) await copyText(code, 'Code in die Zwischenablage kopiert.');
+      break;
+    }
+    case 'edit-message': openEdit(value); break;
+    case 'edit-cancel': askToLeaveEdit(); break;
+    case 'edit-discard': closeEdit(true); break;
+    case 'edit-resume':
+      if (editing) { editing.confirm = false; editing.want = true; renderTranscript(); }
+      break;
+    case 'edit-job-choice': jobAnswer?.(value as JobChoice); if (details.open) details.close(); break;
+    case 'version-step': {
+      if (editing) break;
+      const [group, delta] = value.split(':');
+      const total = versionsOf(messages, group!).length;
+      const next = Math.min(total, Math.max(1, (viewing.get(group!) ?? total) + Number(delta)));
+      if (next === total) viewing.delete(group!); else viewing.set(group!, next);
+      renderTranscript();
+      const same = main.querySelector<HTMLButtonElement>(`[data-action="version-step"][data-value="${value}"]`);
+      (same && !same.disabled ? same : main.querySelector<HTMLElement>(`[data-action="version-step"][data-value^="${group}:"]:not(:disabled)`))?.focus();
+      refreshJobs();
+      announce(`Fassung ${next} von ${total}${next < total ? ': frühere Fassung' : ': aktuelle Fassung'}.`);
+      break;
+    }
+    case 'version-latest': {
+      if (editing) break;
+      viewing.delete(value);
+      renderTranscript();
+      main.querySelector<HTMLElement>(`[data-action="version-step"][data-value="${value}:-1"]`)?.focus();
+      refreshJobs();
+      announce('Aktuelle Fassung angezeigt.');
       break;
     }
     case 'reuse-message': {
@@ -2053,6 +2370,15 @@ document.addEventListener('click', event => {
 main.addEventListener('input', event => {
   const target = event.target as HTMLTextAreaElement;
   if (target.id === 'prompt') draft = target.value;
+  if (editing && target.classList?.contains('edit-field')) {
+    editing.text = target.value;
+    editing.error = '';
+    editing.restored = false;
+    editing.saved = saveDraft(editing);
+    $('.edit-status', main)!.textContent = '';
+    growField(target);
+    syncEditButton();
+  }
   if (organizer.filterChanged(target)) return;
   if (target.id === 'doc-title' || target.id === 'draft') editor.input(target);
 });
@@ -2076,6 +2402,15 @@ main.addEventListener('keydown', event => {
     event.preventDefault();
     if (field.value.trim() && !busy) field.form?.requestSubmit();
   }
+  if (editing && field.classList?.contains('edit-field') && !event.isComposing) {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); askToLeaveEdit(); }
+    else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); field.form?.requestSubmit(); }
+  }
+  if (editing?.confirm && event.key === 'Escape' && (event.target as Element).closest('.edit-confirm')) {
+    event.preventDefault();
+    editing.confirm = false; editing.want = true;
+    renderTranscript();
+  }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && editor.doc) {
     event.preventDefault();
     void editor.action('editor-save', '');
@@ -2087,6 +2422,7 @@ main.addEventListener('submit', event => {
   const values = new FormData(form);
   if (form.hasAttribute('data-organizer-search')) void organizer.search(form).catch(error => setStatus(describe(error)));
   if (form.id === 'composer') void submit(String(values.get('prompt') ?? '').trim()).catch(error => setStatus(describe(error)));
+  if (form.hasAttribute('data-message-editor')) void sendEdit();
   if (form.id === 'search-form') void search(String(values.get('q') ?? '')).catch(error => {
     if (form.isConnected) { $('#search-results')!.innerHTML = ''; setStatus(describe(error, 'Die Suche ist gerade nicht erreichbar.')); }
   });
@@ -2136,7 +2472,7 @@ $('.skip')?.addEventListener('click', event => {
   main.focus();
 });
 window.addEventListener('beforeunload', event => {
-  if (editor.dirty) event.preventDefault();
+  if (editor.dirty || (editing && editChanged(editing) && !editing.saved)) event.preventDefault();
 });
 setInterval(refreshJobs, 1800);
 setInterval(() => {
@@ -2148,6 +2484,7 @@ window.addEventListener('offline', () => {
 window.addEventListener('online', () => refreshJobs());
 errorResolvers.push(code => taskFailure(code));
 bindComposerCount();
+bindCopyMenu();
 bindLibrary(() => { if (details.open) details.close(); });
 taskStore.start();
 let markKey = '';
