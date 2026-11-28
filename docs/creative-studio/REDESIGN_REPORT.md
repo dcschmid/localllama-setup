@@ -102,7 +102,7 @@ Bekannte Abweichungen, nicht durch diese Arbeit verursacht:
 
 ## Offene Punkte
 
-- **Nicht neu gestaltet**: Bibliothek (Vorschau, Chatbezug, Versionen), Bildgalerie und Bilddetails, Konfliktdialoge, Quellenansicht der Recherche (Aussagen, Konflikte), Exportstatus je Datei, Chat-Streaming und Nachrichtenaktionen.
+- **Nicht neu gestaltet**: Bibliothek (Vorschau, Chatbezug, Versionen), Bildgalerie und Bilddetails, Quellenansicht der Recherche (Aussagen, Konflikte), Chat-Streaming und Nachrichtenaktionen, die Dialoge der älteren Kapitelverwaltung (`story.ts`). Einen eigenen „Konfliktdialog“ gibt es nicht: Befunde erscheinen in der Planungsansicht, in der Produktionskarte und im Kapiteleditor.
 - Heartbeat und Fortschrittszeit nur für Story-Produktionen. Für Inhalts-, Artikel-, Bild- und Recherche-Jobs fehlt die Live-Beobachtung des Workers (siehe [TASK_STATUS.md](TASK_STATUS.md)).
 - Die globale Übersicht verlinkt, sie steuert keine Aufträge.
 - Keine automatischen visuellen Screenshot-Vergleiche, keine Virtualisierung langer Listen, kein Test mit echtem Screenreader.
