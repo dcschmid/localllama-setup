@@ -397,6 +397,8 @@ function hydrate() {
     const focus = host.contains(document.activeElement) ? (document.activeElement as HTMLElement).closest('summary') : null;
     host.innerHTML = html;
     host.dataset.key = key;
+    // The card was drawn before the status was known and carries its own old heading. The shared block replaces it.
+    if (host.dataset.variant !== 'next') host.parentElement?.querySelectorAll(':scope > .job-title').forEach(node => node.remove());
     if (focus) host.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
   });
 }

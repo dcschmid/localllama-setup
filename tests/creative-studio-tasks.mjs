@@ -309,6 +309,14 @@ await check('16 reduced motion: the status block, the chip and the overview cont
   await context.close();
 });
 
+await check('17 a card drawn before the status was known loses its old heading once the shared block arrives', async () => {
+  const { page, context } = await open([task({ status: 'completed', raw_state: 'completed', finished_at: now() - 3 })]);
+  await page.evaluate(id => document.querySelector('#main').insertAdjacentHTML('beforeend', `<section class="job-card" data-job-test><p class="job-title">Auftrag abgeschlossen</p><div class="task-host" data-task-host="${id}" data-variant="card"></div></section>`), ID('a'));
+  await expect(page.locator('[data-job-test] .task .status-pill')).toContainText('Abgeschlossen');
+  assert.equal(await page.locator('[data-job-test] > .job-title').count(), 0, 'the old heading is gone');
+  await context.close();
+});
+
 await browser.close();
 assert.deepEqual(errors, [], 'no page errors');
 console.log(`\n${passed} checks passed`);
