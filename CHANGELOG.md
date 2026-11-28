@@ -1,4 +1,21 @@
 # Changelog
+## 2026.11-ui - Einheitlicher Auftragsstatus und überarbeitete Oberfläche
+
+- Neu: `libexec/creative_studio_tasks.py` bildet Story-Produktionen, Inhalts-
+  und Artikelaufträge, Bilder und Recherchen auf einen gemeinsamen Statusvertrag
+  ab (14 Zustände, verifizierte Zählung, persistierte Zeitpunkte, nächster
+  Schritt, Wartegrund, Benutzeraktion). `GET /api/tasks`, `/api/tasks/<id>` und
+  `/api/tasks/events` (Server-Sent Events mit Heartbeat).
+- Oberfläche: dieselbe Statusdarstellung in jeder Auftragskarte, Aufgabenchip
+  mit Übersicht in der Kopfzeile, Marker am Chat in der Seitenleiste.
+  Verbindungsverlust wird nie als fehlgeschlagener Auftrag gezeigt.
+- Ordnerwissen neu gestaltet (Übersicht, Suche, Hinzufügen, Bearbeiten,
+  Bildstil-Auswahl). Systemstatus in den Einstellungen. Roter Fokusrahmen um den
+  Inhaltsbereich, Markdown im Chat-Titel und der umbrechende Composer behoben.
+- Tests: `creative-studio-tasks.{py,mjs}`, `creative-studio-tasks-live.py`,
+  `creative-studio-knowledge.mjs`, `creative-studio-sweep.mjs`. Dokumentation:
+  `docs/creative-studio/{TASK_STATUS,DESIGN_SYSTEM,UI_AUDIT,REDESIGN_REPORT}.md`.
+
 ## 2026.11-monitor - Produktionsansicht mit Live-Aktivität
 
 - Die Produktionskarte im Story-Chat zeigt den Zustand nur noch aus dem

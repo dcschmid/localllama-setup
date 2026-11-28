@@ -1,0 +1,106 @@
+# Creative Studio 2.0: Design- und QA-Bericht (28. November 2026)
+
+Dieser Bericht beschreibt, was umgesetzt, was geprüft und was ausdrücklich **nicht** erledigt wurde. Der Auftrag war groß. Umgesetzt ist die funktional wichtigste Anforderung vollständig (universelle Statusanzeige für alle länger laufenden Aufträge) sowie das Ordnerwissen, die Systemstatus-Seite, die gemeinsamen Design-Bausteine und die Basisfehler der Oberfläche. Mehrere Bereiche sind nicht neu gestaltet (siehe „Offene Punkte“).
+
+Verwandte Dokumente: [UI_AUDIT.md](UI_AUDIT.md) (Bestandsaufnahme), [TASK_STATUS.md](TASK_STATUS.md) (Status- und Eventarchitektur), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) (Tokens, Bausteine, Regeln).
+
+## Commits
+
+| Commit | Inhalt |
+| --- | --- |
+| `6e45e3c` | Task-Vertrag `creative_studio_tasks.py`, `GET /api/tasks`, `/api/tasks/events`, 28 Unit-Tests |
+| `8cdd025` | `TaskProgress`, globale Aufgabenanzeige, Seitenleistenmarker, `system.css`, Firefox- und Live-Backend-Tests |
+| `4792839` | Ordnerwissen-Dialog neu |
+| `246e756` | Systemstatus in den Einstellungen, Sweep-Test über alle Ansichten |
+
+Die uncommitteten Arbeiten des Nutzers (Artikelrecherche u. a.) wurden nicht angefasst und nicht committet. Gesichert vor Beginn: `~/.local/state/creative-studio/backups/pre-redesign-20261128T134910/` (Patch aller Änderungen, Archiv der neuen Dateien, HEAD).
+
+## Geprüfte Bereiche
+
+Alle Hauptansichten wurden fotografiert und per axe, Überlauf- und Fokusprüfung getestet: Neuer Chat, Chat mit Story-Produktion, Chat mit Inhaltsauftrag, Bibliothek (Dokumente, Bilder, Anhänge), Suche, Einstellungen, Chats, Archiv, Papierkorb, Ordner, Navigation mobil, Ordnerwissen, Aufgabenübersicht. Nicht einzeln getestet wurden Editor-Panel, Story-Planungsdialoge, Redaktionsvergleich und Bildgalerie-Details (diese laufen in den vorhandenen Browsertests).
+
+## Größte gefundene UX-Probleme
+
+1. Kein Überblick über laufende Aufträge, jede Karte sprach anders, nur die Story-Produktion zeigte Zeiten.
+2. Roter Fokusrahmen um den gesamten Inhalt auf jeder Unterseite.
+3. Ordnerwissen: Formular mit internen Begriffen, kein Bearbeiten, Löschen ohne Rückfrage.
+4. Markdown-Reste und dreizeilige Riesentitel im Chat, umbrechender Composer.
+
+## Umgesetzt
+
+- **Status- und Eventarchitektur** ([TASK_STATUS.md](TASK_STATUS.md)): 14 Zustände, verifizierte Zählung, Laufzeit aus persistierten Zeitpunkten und Serverzeit, „Als Nächstes“ aus dem echten Plan, Wartegründe, Benutzeraktion, Strom mit Heartbeat und Polling-Fallback, Pause im verborgenen Tab, Verbindungsverlust nie als Fehler.
+- **Globale Aufgabenanzeige**: Chip „2 Aufträge laufen, 1 wartend“ oder „1 Auftrag benötigt deine Entscheidung“, Popover mit Direktlinks, Punkt am Chat in der Seitenleiste.
+- **Ordnerwissen** ([UI_AUDIT.md](UI_AUDIT.md)): Übersicht nach Wert, Suche, Filter, Hinzufügen als Text, Datei oder Referenz mit Standardwerten, Bearbeiten, Bestätigen, Versionen, Löschen mit Bestätigung, Bildstil als Auswahl mit 16:9, erreichbar von Ordnerseite und Chatkopf.
+- **Einstellungen**: Systemstatus der drei lokalen Dienste mit verständlichen Folgen.
+- **Basis**: Design-Skalen und Komponenten in `system.css`, Fokusring, Titel, Composer.
+
+## Geänderte Komponenten
+
+`tasks.ts` (neu), `knowledge-ui.ts` (neu), `settings-ui.ts` (neu), `system.css` (neu), `creative_studio_tasks.py` (neu); angepasst: `studio.ts` (Einbindung), `production.ts` und `production-monitor.ts` (Gesamtlaufzeit, nächster Schritt), `organizer.ts` (Wissen ausgelagert, Marker), `studio-ui.ts` (Titel, Fehlertexte), `llama-creative-studio` (Routen).
+
+## Vorher und nachher
+
+Aufnahmen in `output/playwright/creative-studio/`:
+
+| Bereich | Vorher | Nachher |
+| --- | --- | --- |
+| Alle Hauptansichten (3 Breiten, hell und dunkel) | `redesign-before/` | `redesign-after/views/` |
+| Auftragskarte je Zustand, Aufgabenübersicht | – (gab es nicht) | `redesign-after/card-*.png`, `tray-*.png` |
+| Ordnerwissen | `redesign-before/14-ordnerwissen-desktop-light.png` (aus dem Stand vor dem Umbau des Dialogs gebaut) | `redesign-after/knowledge-*.png` |
+| Einstellungen | `redesign-before/08-settings-*` | `redesign-after/settings-desktop-light.png` |
+
+Visuell geprüft (Screenshots angesehen, nicht nur Tests): Der Statusblock ist in Hell, Dunkel und auf dem Phone lesbar und ruhig. Die Pille nennt den Zustand mit Symbol und Text, die linke Linie trägt die Tonfarbe. Der Composer sitzt in einer Zeile, Chat-Titel sind zwei Zeilen ohne Markdown-Zeichen, der Fokusring um den Inhalt ist weg. Das Ordnerwissen zeigt auf dem Phone ein einspaltiges Bearbeitungsformular ohne Überlauf.
+
+Bewertung (eigene Einschätzung, keine Nutzerstudie): Verständlichkeit und Einheitlichkeit der Auftragsstatus deutlich besser, Platznutzung und Benutzerfreundlichkeit des Ordnerwissens deutlich besser, visuelle Qualität der Basis leicht besser. Bibliothek, Story-Planung, Quellenansicht und Galerie sind unverändert und gehören zu den offenen Punkten.
+
+## Accessibility
+
+- axe-core (WCAG 2.0 bis 2.2 A und AA): **0 Verstöße** in 96 Ansichten (12 Routen × Desktop, Tablet, Phone, Zoom 200 %, 320 px; hell und dunkel) auf der Kopie der echten Daten, ebenso 84 Ansichten auf der Fixture-Instanz. Zusätzlich 0 Verstöße in Aufgabenübersicht und Auftragskarten (4 Konfigurationen) und im Ordnerwissen-Dialog mit offenem Hinzufügen und Bearbeiten (4 Konfigurationen).
+- Kein horizontaler Überlauf bis 320 px, kein Fokusring um `#main`.
+- Statuswechsel werden nur bei neuer Entscheidung, Abschluss, Fehler und Verbindungsverlust angesagt, nie Sekunden oder Token. Test 10 prüft, dass vorhandene Aufträge beim Laden nicht angesagt werden.
+- `prefers-reduced-motion`: Animationen praktisch aus, die Aktivitätsleiste wird zur ruhigen Fläche.
+- **Nicht geprüft**: echter Screenreader (Orca, NVDA), AAA-Kontrast.
+
+## Performance
+
+Gemessen auf der privaten Kopie, 3 Jobs:
+
+| Wert | Vorher (HEAD-Build) | Nachher |
+| --- | --- | --- |
+| JavaScript | 261.503 Byte | 298.233 Byte (+14 %, enthält Aufgabenanzeige, Ordnerwissen, Systemstatus) |
+| CSS | 31.060 Byte | 44.482 Byte |
+| `GET /api/tasks` | – | 3,5 kB, ca. 30 ms |
+| Strom | – | ein Strom je Fenster, Liste nur bei sichtbarer Änderung, sonst ein kleiner Heartbeat alle 2 s |
+| Polling ohne Strom | – | höchstens alle 6 s, null im verborgenen Tab (Tests 14 und 15) |
+
+Die Statusanzeige rendert nicht die Anwendung neu: Karten füllen sich über einen Beobachter, Uhren ticken einmal pro Sekunde über `<time>`-Knoten. Nicht gemessen: Verhalten bei tausenden Chats oder sehr langen Manuskripten.
+
+## Tests
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `tests/creative-studio-tasks.py` | 28 Tests, OK, darunter alle Jobs der Live-Datenbank (nur lesend) |
+| `tests/creative-studio-tasks-live.py` | 3 Tests, OK. Echter Studio-Server mit Fake-Bilddienst: Warten auf GPU, Fortschritt vom Dienst, Abschluss, Neustart mit erhaltener Laufzeit, doppelter Abbruch, Ereignisstrom |
+| `tests/creative-studio-tasks.mjs` | Firefox, 15 Prüfungen: alle Zustände, Laufzeit nach Reload, feste Laufzeit beendeter Jobs, kein Prozentwert und keine Restzeit, nächster Schritt, Heartbeat nur wo beobachtet, ruhiger Worker, Übersicht, Verbindungsverlust, Ansagen, Seitenleiste, axe, Überlauf, verborgener Tab, Polling-Grenze |
+| `tests/creative-studio-knowledge.mjs` | Firefox, 12 Prüfungen gegen das echte Backend, zweimal hintereinander grün |
+| `tests/creative-studio-sweep.mjs` | 96 Ansichten ohne Befund |
+| Bestehende Prüfungen | Python: knowledge 16, production 49, plan 7, story 2, content 16, quality 61, chat 9, organizer 7, visual 4, writing 12, research 120: OK. Firefox: monitor (alle), production, organizer: OK |
+
+Bekannte Abweichungen, nicht durch diese Arbeit verursacht:
+
+- `tests/creative-studio-monitor.py` `RealJob` liest die Live-Datenbank und erwartet für den echten Job „Donner über Thunderforge“ die Phase `reviewed`. Der Job ist inzwischen in `auditing` und das Ergebnis weicht ab.
+- `creative-studio-workflow.mjs`, `-visual.mjs`, `-planning.mjs` schlagen auch auf dem unveränderten Stand fehl (bereits dokumentiert).
+- `creative-studio-research.mjs` (uncommittet) braucht den echten Artikellauf unter `output/article-research-acceptance/` und prüft bei `ARTICLE_REQUIRE_COMPLETED=1` die Überschrift „Auftrag abgeschlossen“. Die Auftragskarte zeigt jetzt „Abgeschlossen“ in der Statuspille. Dieser eine Satz im Test muss angepasst werden, bevor der Lauf wieder grün wird.
+- `tsc` meldet in `studio.ts` fehlende Typdefinition `QualityReceipt` auf dem committeten Stand (der Typ steht nur in den uncommitteten Änderungen). Der Build ist davon nicht betroffen.
+
+## Echte Integrationstests
+
+`tests/creative-studio-tasks-live.py` führt echte Jobs im echten Studio-Server aus (temporäre Datenbank, Fake-Bilddienst, GPU-Prüfung per Datei geschaltet). Mit der echten GPU und den echten Modellen wurde **nicht** getestet: Das Studio war im Einsatz, und laufende Aufträge dürfen nicht gestört werden. Die Zustände von Inhalts-, Artikel- und Recherche-Jobs sind gegen gespeicherte Jobformen und gegen die echte Datenbank geprüft, nicht gegen einen laufenden Modelllauf.
+
+## Offene Punkte
+
+- **Nicht neu gestaltet**: Bibliothek (Vorschau, Chatbezug, Versionen), Bildgalerie und Bilddetails, Story-Planung und -Bibel, Quellenansicht der Recherche (Aussagen, Konflikte), Exportstatus je Datei, Chat-Streaming und Nachrichtenaktionen.
+- Heartbeat und Fortschrittszeit nur für Story-Produktionen. Für Inhalts-, Artikel-, Bild- und Recherche-Jobs fehlt die Live-Beobachtung des Workers (siehe [TASK_STATUS.md](TASK_STATUS.md)).
+- Die globale Übersicht verlinkt, sie steuert keine Aufträge.
+- Keine automatischen visuellen Screenshot-Vergleiche, keine Virtualisierung langer Listen, kein Test mit echtem Screenreader.
+- **Nicht ausgeliefert**: Die Änderungen liegen im Repository (lokale Commits, nichts gepusht), nicht im laufenden Studio auf Port 8700. Auslieferung wie bisher aus einem sauberen Export des Commits mit vorherigem Backup (siehe `CONTENT_WORKFLOW.md` und die Notizen zum Deploy), da das Arbeitsverzeichnis uncommittete Arbeiten enthält.

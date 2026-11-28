@@ -260,6 +260,32 @@ await check('13 no horizontal overflow of the cards and the overview on a phone'
   await context.close();
 });
 
+await check('14 a hidden tab stops polling and the stream, and catches up when it is shown again', async () => {
+  const { page, context } = await open([task()]);
+  let requests = 0;
+  await page.unroute(/\/api\/tasks$/);
+  await page.route(/\/api\/tasks$/, route => { requests += 1; return route.fulfill({ json: { server_time: now(), tasks: [task()], summary: summaryOf([task()]) } }); });
+  const visibility = hidden => page.evaluate(value => { Object.defineProperty(document, 'hidden', { value, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
+  await visibility(true);
+  requests = 0;
+  await page.clock.runFor(30000);
+  assert.equal(requests, 0, 'no request while the tab is hidden');
+  await visibility(false);
+  await expect.poll(() => requests).toBeGreaterThan(0);
+  await context.close();
+});
+
+await check('15 the poll interval is bounded: without a stream the tab asks at most once every 6 seconds', async () => {
+  const { page, context } = await open([task()]);
+  let requests = 0;
+  await page.unroute(/\/api\/tasks$/);
+  await page.route(/\/api\/tasks$/, route => { requests += 1; return route.fulfill({ json: { server_time: now(), tasks: [task()], summary: summaryOf([task()]) } }); });
+  requests = 0;
+  await page.clock.runFor(60000);
+  assert.ok(requests <= 11, `${requests} requests in 60 s`);
+  await context.close();
+});
+
 await browser.close();
 assert.deepEqual(errors, [], 'no page errors');
 console.log(`\n${passed} checks passed`);

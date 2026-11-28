@@ -13,6 +13,8 @@ Der [Bericht zur Schreibpipeline](WRITING_PIPELINE.md) dokumentiert die aktiven 
 
 **Inhaltsaufträge** („Erstelle einen Steckbrief … prüfe und korrigiere ihn … dazu ein Bild … als Markdown-Datei“) laufen als ein Auftrag aus Text, Prüfung, Bild und Datei. [Ablauf und Absichtserkennung](CONTENT_WORKFLOW.md)
 
+Jeder länger laufende Auftrag (Story-Produktion, Inhalts- und Artikelauftrag, Bild, Recherche) zeigt denselben Status mit Laufzeit, aktuellem und nächstem Schritt. Eine Übersicht in der Kopfzeile listet laufende Aufträge aller Chats. [Status- und Eventarchitektur](TASK_STATUS.md) · [Design-System](DESIGN_SYSTEM.md) · [UI-Audit](UI_AUDIT.md) · [Design- und QA-Bericht](REDESIGN_REPORT.md)
+
 Die [Human-Writing-Qualitätspipeline](QUALITY_PIPELINE.md) prüft und korrigiert deutsche und englische Texte aller Art mit einem gemeinsamen Standard und liefert einen Ausführungsnachweis.
 
 ## Im Studio arbeiten
