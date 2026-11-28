@@ -1,6 +1,7 @@
 import { receiptMarkup, type VisualReceipt } from './visual';
 import { esc, json, post } from './core';
 import { button, dialogForm, markdown, productionErrors, showDialog } from './studio-ui';
+import { store as taskStore, taskHost } from './tasks';
 import { actionMarkup, activityText, chapterSummary, failureText, headMarkup, lengthSentence, liveMarkup, progressMarkup, stepsMarkup,
   timelineMarkup, type Link, type Monitor } from './production-monitor';
 
@@ -321,6 +322,7 @@ function storyCard(job: ProductionJob, monitor: Monitor, chapters: Map<string, {
   return `<div class="production-view" data-production-state="${esc(monitor.state)}" data-production-link="${link.state}">
     <div class="prod-main">
       ${headMarkup(monitor, link, activityText(job, monitor, failure), failure)}
+      ${taskHost(job.id, 'next')}
       ${lengthLine}${progressMarkup(monitor)}
       ${job.image_waiting === 'writer_gpu_release' ? '<p>Das Schreibmodell gibt den GPU-Slot frei.</p>' : ''}
       ${job.waiting === 'gpu' ? '<p>Wartet auf einen freien GPU-Slot.</p>' : ''}
@@ -380,7 +382,7 @@ export function productionCard(job: ProductionJob | undefined, chapters: Map<str
     '<p>' + esc(Object.entries(loaded).map(([name, version]) => name + ' ' + version).join(' · ')) + '</p>' : '';
   const detail = typeof job.detail === 'string' ? job.detail : '';
   const error = job.error && (planningFailure(job) ?? productionErrors[detail] ?? productionErrors[job.error] ?? productionErrors.production_step_failed);
-  return `<p class="job-title">${esc(label)}</p>${job.waiting === 'gpu' ? '<p>Wartet auf einen freien GPU-Slot.</p>' : ''}${error ? `<p>${esc(error)}</p>
+  return `${taskHost(job.id)}${taskStore.get(job.id) ? '' : `<p class="job-title">${esc(label)}</p>`}${job.waiting === 'gpu' ? '<p>Wartet auf einen freien GPU-Slot.</p>' : ''}${error ? `<p>${esc(error)}</p>
     <details data-job-detail="technical-error"><summary>Technische Details</summary>${technicalDetails(job)}</details>` : ''}
     ${job.status !== 'failed' && job.image_waiting === 'writer_gpu_release' ? '<p>Das Schreibmodell gibt den GPU-Slot frei.</p>' : ''}
     ${job.audit_lane === 'continuity' ? '<p>Story Writing prüft die Kontinuität.</p>' : ''}

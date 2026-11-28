@@ -178,6 +178,10 @@ export function describe(error: unknown, fallback = 'Die Aktion ist fehlgeschlag
   return error instanceof ApiError ? errors[error.code] ?? visualErrors[error.code.split(':')[0]] ?? fallback : fallback;
 }
 
+/** Chat titles are derived from the first message and can still contain Markdown markers. Titles are shown as plain text. */
+export const plainTitle = (value: string) => value.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/(\*\*|__|`|\*)/g, '').replace(/^\s*(#{1,6}|>|[-+])\s+/, '')
+  .replace(/\s+/g, ' ').trim();
+
 export function safeImageId(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
 }

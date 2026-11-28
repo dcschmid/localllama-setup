@@ -148,7 +148,8 @@ if (base) {
     await expect(view.locator('.prod-facts')).toContainText('neue Token empfangen');
     await expect(view.locator('.prod-facts')).toContainText('Modellanfrage');
     await expect(view.locator('.prod-facts')).toContainText('creative-writing');
-    await expect(view.locator('.prod-facts')).toContainText('Bisherige Laufzeit');
+    await expect(view.locator('.prod-facts')).toContainText('Gesamtlaufzeit');
+    await expect(view.locator('.prod-facts')).toContainText('Laufzeit des Schritts');
     await expect(view.getByRole('button', { name: 'Pausieren' })).toBeVisible();
     assert.equal(await view.getByRole('button', { name: /erneut ausführen/ }).count(), 0, 'no retry while the step runs');
     await expect(view.getByText('Fehlgeschlagen')).toHaveCount(0);

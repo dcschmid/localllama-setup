@@ -233,9 +233,10 @@ class Listing(unittest.TestCase):
 
     def test_summary_counts_only_active_tasks(self):
         listed = [{"status": "running", "requires_user_action": False}, {"status": "queued", "requires_user_action": False},
+                  {"status": "waiting_for_resources", "requires_user_action": False}, {"status": "paused", "requires_user_action": False},
                   {"status": "blocked_user", "requires_user_action": True}, {"status": "completed", "requires_user_action": False},
                   {"status": "failed", "requires_user_action": False}]
-        self.assertEqual(tasks.summary(listed), {"active": 3, "running": 1, "waiting": 1, "attention": 1, "failed": 1})
+        self.assertEqual(tasks.summary(listed), {"active": 5, "running": 1, "waiting": 2, "paused": 1, "attention": 1, "failed": 1})
 
     def test_every_status_is_in_the_vocabulary(self):
         for state in ("queued", "running", "paused", "completed", "partial", "failed", "cancelled", "waiting_gpu", "loading"):

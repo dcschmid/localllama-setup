@@ -53,7 +53,7 @@ const stepLabels: Record<Step, string> = { generate: 'Textgenerierung', human_au
 const stepStatus: Record<StepStatus, string> = { done: 'abgeschlossen', running: 'läuft', pending: 'wartet', failed: 'fehlgeschlagen', paused: 'pausiert',
   blocked: 'wartet auf Entscheidung', stopped: 'abgebrochen' };
 const stepGlyph: Record<StepStatus, string> = { done: '✓', running: '●', pending: '○', failed: '✕', paused: 'II', blocked: '!', stopped: '–' };
-const phaseText: Record<string, string> = {
+export const phaseText: Record<string, string> = {
   writing: 'Kapitel {n} wird geschrieben', auditing: 'Kapitel {n}: Der Text wird geprüft', reviewed: 'Kapitel {n}: Befunde werden automatisch korrigiert',
   rewrite_audit: 'Kapitel {n}: Die Überarbeitung wird geprüft', text_finalize: 'Kapitel {n}: Finale Textprüfung', illustrating: 'Kapitel {n}: Bildszene wird vorbereitet',
   image_prompt: 'Kapitel {n}: Bildszene wird ausgewählt', image_queue: 'Kapitel {n}: Bildauftrag wird angelegt', image_wait: 'Kapitel {n}: Bild wird erzeugt',
@@ -236,11 +236,12 @@ export function liveMarkup(monitor: Monitor, link: Link) {
         : 'keine aktive Anfrage']);
     if (model?.decoded) facts.push(['Empfangen', `${number.format(model.decoded)} Token`]);
     else if (!model && last?.completion_tokens) facts.push(['Empfangen', `${number.format(last.completion_tokens)} Token${last.chars ? ` · ${number.format(last.chars)} Zeichen gespeichert` : ''}`]);
+    facts.push(['Gesamtlaufzeit', stamp(monitor.created_at, 'elapsed')]);
     if (monitor.step_started_at) {
-      facts.push(['Schritt gestartet', clock(monitor.step_started_at)], ['Bisherige Laufzeit', stamp(monitor.step_started_at, 'elapsed')]);
+      facts.push(['Schritt gestartet', clock(monitor.step_started_at)], ['Laufzeit des Schritts', stamp(monitor.step_started_at, 'elapsed')]);
     }
   } else {
-    facts.push(['Letzte gespeicherte Änderung', stamp(monitor.last_saved_at)]);
+    facts.push(['Gesamtlaufzeit', esc(span(monitor.last_saved_at - monitor.created_at))], ['Letzte gespeicherte Änderung', stamp(monitor.last_saved_at)]);
   }
   return `<div data-live-panel>${status ? `<p class="prod-health" data-tone="${status.tone}"><strong>${esc(status.label)}</strong><span>${esc(status.text)}</span></p>` : ''}
     <dl class="prod-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div>`;

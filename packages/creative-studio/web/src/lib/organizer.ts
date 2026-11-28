@@ -1,6 +1,7 @@
 import { ApiError, api, esc, json, post, type Project, type Session } from './core';
+import { sessionMark } from './tasks';
 import { icon, type IconName } from './icons';
-import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, showDialog } from './studio-ui';
+import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, plainTitle, showDialog } from './studio-ui';
 
 export type EntryKind = 'folder' | 'chat' | 'project' | 'document' | 'image' | 'attachment';
 export type Entry = {
@@ -46,7 +47,7 @@ const knowledgeRow = (item: KnowledgeEntry, actions: string[]) =>
   <div class="knowledge-actions">${actions.join('')}</div></li>`;
 
 export const chatEntry = (chat: Session): Entry => ({
-  ...chat, kind: 'chat', name: chat.title || 'Unterhaltung',
+  ...chat, kind: 'chat', name: plainTitle(chat.title) || 'Unterhaltung',
 });
 export const projectEntry = (project: Project): Entry => ({ ...project, kind: 'project' });
 
@@ -129,7 +130,7 @@ export class Organizer {
 
   private link(entry: Entry, active = false) {
     const glyph = icon(glyphs[entry.kind]);
-    const content = `${glyph}<span>${esc(entry.name)}</span>`;
+    const content = `${glyph}<span>${esc(entry.name)}</span>${entry.kind === 'chat' ? sessionMark(entry.id) : ''}`;
     const meta = entry.archived_at || entry.deleted_at ? '' : ` draggable="true" data-organizer-drag="${key(entry)}"`;
     if (entry.deleted_at) return `<span class="organizer-link">${content}</span>`;
     if (entry.kind === 'image') {

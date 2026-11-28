@@ -319,8 +319,9 @@ def build(rows, *, production_job, image_child, session_title=None):
 
 def summary(tasks):
     active = [t for t in tasks if t["status"] not in TERMINAL]
-    return {"active": len(active), "running": sum(t["status"] not in ("queued", "paused", "blocked_user") for t in active),
+    return {"active": len(active), "running": sum(t["status"] not in ("queued", "waiting_for_resources", "paused", "blocked_user") for t in active),
             "waiting": sum(t["status"] in ("queued", "waiting_for_resources") for t in active),
+            "paused": sum(t["status"] == "paused" for t in active),
             "attention": sum(bool(t["requires_user_action"]) for t in active),
             "failed": sum(t["status"] == "failed" for t in tasks)}
 

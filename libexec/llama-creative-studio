@@ -2251,6 +2251,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._task_events()
         if parts == ["tasks"]:
             return self._json(self._task_list(conn))
+        if len(parts) == 2 and parts[0] == "tasks" and organizer.ID.fullmatch(parts[1]):
+            one = self._task_list(conn, parts[1])["tasks"]
+            if not one:
+                return self._json({"error": "task_not_found"}, 404)
+            return self._json(one[0])
         if len(parts) == 3 and parts[:2] == ["production", "jobs"]:
             row = conn.execute("SELECT * FROM jobs WHERE id=? AND service='production'", (parts[2],)).fetchone()
             if not row or not organizer.visible_job(conn, row):
@@ -2892,10 +2897,11 @@ class Handler(BaseHTTPRequestHandler):
         return production.public_job(row, artifacts=artifacts_available(row), snapshot=ACTIVITY.snapshot(row["id"]),
                                      bodies=production.job_bodies(conn, row), limits=ACTIVITY_LIMITS)
 
-    def _task_list(self, conn):
+    def _task_list(self, conn, only=None):
         """Every running, waiting or recently finished job of every service, in the one task contract."""
         moment = time.time()
-        rows = [row for row in tasks.select(conn, moment) if organizer.visible_job(conn, row)]
+        rows = ([conn.execute("SELECT * FROM jobs WHERE id=?", (only,)).fetchone()] if only else tasks.select(conn, moment))
+        rows = [row for row in rows if row and organizer.visible_job(conn, row)]
 
         def child(row):
             ref = jload(row["result"], {}).get("image_job_id")
@@ -2924,13 +2930,16 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(b"retry: 3000\n\n")
             while time.time() < deadline:
                 listing = self._task_list(db())
-                stable = json.dumps([{**t, "health": {**t["health"], "quiet_for": None} if t["health"] else None,
-                                      "last_heartbeat_at": None} for t in listing["tasks"]], sort_keys=True, ensure_ascii=False)
+                clocks = ("last_heartbeat_at", "last_progress_at", "last_saved_at", "updated_at")
+                stable = json.dumps([{**t, **dict.fromkeys(clocks), "health": {**t["health"], "quiet_for": None} if t["health"] else None}
+                                     for t in listing["tasks"]], sort_keys=True, ensure_ascii=False)
                 if stable != last:
                     last = stable
                     frame = "event: tasks\ndata: " + json.dumps(listing, ensure_ascii=False) + "\n\n"
                 else:
-                    frame = "event: heartbeat\ndata: " + json.dumps({"server_time": listing["server_time"]}) + "\n\n"
+                    # Clock values change all the time. They travel in the small heartbeat, not as a new list.
+                    live = {t["id"]: {key: t[key] for key in clocks} for t in listing["tasks"] if t["status"] not in tasks.TERMINAL}
+                    frame = "event: heartbeat\ndata: " + json.dumps({"server_time": listing["server_time"], "clocks": live}) + "\n\n"
                 self.wfile.write(frame.encode())
                 self.wfile.flush()
                 time.sleep(live_activity.HEARTBEAT_INTERVAL)

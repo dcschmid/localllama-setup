@@ -8,8 +8,9 @@ import { artReviewDialog, editPlanDialog, exportManuscript, imagesDialog, manusc
   productionInfo, productionJob, proposeDialog, type ProductionJob } from './production';
 import { liveMarkup, refreshTimes, stateInfo, type Link, type Monitor } from './production-monitor';
 import { icon, type IconName } from './icons';
+import { errorResolvers, mountTray, store as taskStore, taskHost, trayButton } from './tasks';
 import { projectTitle, routeIntent, suggestions, tools, type Intent, type Mode, type Tool } from './intent';
-import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, imageUrl, main, mark, markdown, safeImageId, showDialog, sourceLink, visualErrors } from './studio-ui';
+import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, imageUrl, main, mark, markdown, plainTitle, safeImageId, showDialog, sourceLink, visualErrors } from './studio-ui';
 
 type DocSummary = Pick<Document, 'id' | 'title' | 'kind' | 'status' | 'updated' | 'version' | 'folder_id' | 'story_number'> & { project_id?: string };
 type Attachment = { id: string; name: string; folder_id?: string; size: number };
@@ -224,7 +225,7 @@ function header() {
   navToggle.setAttribute('aria-expanded', String(open));
   navToggle.setAttribute('aria-label', open ? 'Seitenleiste schließen' : 'Seitenleiste öffnen');
   const dark = prefs.theme === 'dark';
-  $('#header-actions')!.innerHTML = iconButton('theme', dark ? 'Helles Erscheinungsbild verwenden' : 'Dunkles Erscheinungsbild verwenden', dark ? 'sun' : 'moon');
+  $('#header-actions')!.innerHTML = trayButton() + iconButton('theme', dark ? 'Helles Erscheinungsbild verwenden' : 'Dunkles Erscheinungsbild verwenden', dark ? 'sun' : 'moon');
 }
 
 function composer() {
@@ -343,12 +344,13 @@ function taskContent(id: string) {
   const imageStatus = image?.status ?? task.steps.image?.status;
   const progress = typeof image?.progress === 'number' && image.progress > 0 && image.progress <= 1
     ? Math.round(image.progress * 100) : undefined;
-  return `<p class="job-title">${task.status === 'completed' ? 'Auftrag abgeschlossen' :
+  const shared = taskStore.get(id);
+  return `${taskHost(id)}${shared ? '' : `<p class="job-title">${task.status === 'completed' ? 'Auftrag abgeschlossen' :
       task.status === 'partial' ? 'Auftrag teilweise abgeschlossen' : task.status === 'failed' ?
-        'Auftrag fehlgeschlagen' : task.status === 'cancelled' ? 'Auftrag abgebrochen' : 'Auftrag läuft'}</p>
+        'Auftrag fehlgeschlagen' : task.status === 'cancelled' ? 'Auftrag abgebrochen' : 'Auftrag läuft'}</p>`}
     ${requested ? `<p class="muted">${esc(requested)}</p>` : ''}
-    ${error ? '<p>' + esc(error) + '</p>' : ''}
-    ${writingStatus ? '<p>' + writingStatus + ' …</p>' : ''}
+    ${error && !shared ? '<p>' + esc(error) + '</p>' : ''}
+    ${writingStatus && !shared ? '<p>' + writingStatus + ' …</p>' : ''}
     ${writing?.corrections ? `<p>${writing.corrections} Textfehler automatisch korrigiert.</p>` : ''}
     ${writing?.publishing === 'needs_review' ? '<p>Der Artikel bleibt zur redaktionellen Prüfung als Entwurf gespeichert.</p>' : ''}
     ${skillList || writing?.findings?.length ? `<details data-job-detail="article-quality"><summary>Prüfdetails</summary>
@@ -396,7 +398,7 @@ function jobContent(kind: string, id: string) {
     if (!job) return '<p>Bildauftrag wird geladen …</p>';
     if (job.status === 'completed' && safeImageId(job.image_id)) return imageMedia(job.image_id, job.alt ?? job.request?.prompt ?? 'Generiertes Bild') +
       receiptMarkup(job.visual_profile);
-    return `<p class="job-title">${esc(imageStates[job.status] ?? 'Bildauftrag läuft')}</p>
+    return `${taskHost(id)}${taskStore.get(id) ? '' : `<p class="job-title">${esc(imageStates[job.status] ?? 'Bildauftrag läuft')}</p>`}
       ${job.status === 'failed' ? `<p>${job.error === 'gpu_wait_timeout' ? 'Der Bilddienst blieb belegt. Sende den Wunsch bei Bedarf erneut.' : 'Prüfe die Bildeinstellungen oder versuche es erneut.'}</p>` : ''}
       ${job.status === 'completed' ? '<p>Das Bild ist derzeit nicht verfügbar.</p>' : ''}
       ${!ended(job.status) ? button('cancel-image', 'Bildauftrag abbrechen', undefined, 'button', id) : ''}`;
@@ -410,7 +412,7 @@ function jobContent(kind: string, id: string) {
   const dossier = docId ? dossiers.get(docId) : undefined;
   const sources = cp.sources ?? [];
   const open = cp.open ?? [];
-  return `<p class="job-title">${title}</p>
+  return `${taskHost(id)}${taskStore.get(id) ? '' : `<p class="job-title">${title}</p>`}
     ${!ended(job.status) ? `<label>Rechercherunden · ${cp.done_rounds ?? 0} von ${cp.rounds ?? 3}
       <progress value="${cp.done_rounds ?? 0}" max="${cp.rounds ?? 3}"></progress></label>
       ${button(cp.paused ? 'resume-research' : 'pause-research', cp.paused ? 'Fortsetzen' : 'Pausieren', undefined, 'button', id)}
@@ -445,7 +447,7 @@ function transcript() {
 }
 
 function chatView() {
-  const title = session?.title || project?.name || 'Unterhaltung';
+  const title = plainTitle(session?.title ?? '') || project?.name || 'Unterhaltung';
   return `<div class="conversation${editor.doc ? ' with-editor' : ''}">
     <section class="chat-column" aria-labelledby="chat-title">
       <header class="chat-heading"><div class="organizer-title-row"><h1 id="chat-title">${esc(title)}</h1>
@@ -1518,7 +1520,7 @@ async function search(query: string) {
     api.search(qs),
   ]);
   if (!output.isConnected) return;
-  output.innerHTML = `${chats.length ? `<section class="collection-section"><h2>Unterhaltungen</h2>${chats.map(s => `<div class="organizer-row"><a class="history-item" href="#chat/${path(s.id)}">${icon('chat')}${esc(s.title || 'Unterhaltung')}</a>${organizer.menuButton(chatEntry(s))}</div>`).join('')}</section>` : ''}
+  output.innerHTML = `${chats.length ? `<section class="collection-section"><h2>Unterhaltungen</h2>${chats.map(s => `<div class="organizer-row"><a class="history-item" href="#chat/${path(s.id)}">${icon('chat')}${esc(plainTitle(s.title) || 'Unterhaltung')}</a>${organizer.menuButton(chatEntry(s))}</div>`).join('')}</section>` : ''}
     ${found.length ? `<section class="collection-section"><h2>Dokumente</h2><ul class="plain-list note-list">${found.map(d => `<li>${button('open-doc', d.title || 'Ohne Titel', 'text', 'button quiet', d.document_id)}<p>${esc(d.hit)}</p></li>`).join('')}</ul></section>` : ''}
     ${chats.length + found.length ? '' : '<p>Keine Treffer. Versuche einen anderen Suchbegriff.</p>'}`;
   announce(`${chats.length + found.length} Treffer`);
@@ -2080,5 +2082,14 @@ window.addEventListener('offline', () => {
   for (const id of productionJobs.keys()) { linkFor(id).failures = 2; markLost(id); }
 });
 window.addEventListener('online', () => refreshJobs());
+errorResolvers.push(code => taskFailure(code));
+taskStore.start();
+let markKey = '';
+mountTray(() => {
+  header();
+  const key = JSON.stringify(taskStore.all().filter(task => task.session_id && !['completed', 'partial', 'failed', 'cancelled'].includes(task.status))
+    .map(task => [task.session_id, task.status === 'blocked_user' || task.requires_user_action, ['queued', 'paused'].includes(task.status)]));
+  if (key !== markKey) { markKey = key; navigation(); }
+});
 void loadRoute();
 void loadNavigation().catch(error => setStatus(describe(error, 'Ordner und Chats konnten gerade nicht geladen werden.')));
