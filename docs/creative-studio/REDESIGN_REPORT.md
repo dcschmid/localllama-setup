@@ -91,6 +91,7 @@ Bekannte Abweichungen, nicht durch diese Arbeit verursacht:
 - `tests/creative-studio-monitor.py` `RealJob` liest die Live-Datenbank und erwartet für den echten Job „Donner über Thunderforge“ die Phase `reviewed`. Der Job ist inzwischen in `auditing` und das Ergebnis weicht ab.
 - `creative-studio-workflow.mjs`, `-visual.mjs`, `-planning.mjs` schlagen auch auf dem unveränderten Stand fehl (bereits dokumentiert).
 - `creative-studio-research.mjs` (uncommittet) braucht den echten Artikellauf unter `output/article-research-acceptance/` und prüft bei `ARTICLE_REQUIRE_COMPLETED=1` die Überschrift „Auftrag abgeschlossen“. Die Auftragskarte zeigt jetzt „Abgeschlossen“ in der Statuspille. Dieser eine Satz im Test muss angepasst werden, bevor der Lauf wieder grün wird.
+- `creative-studio-browser.mjs` und `-editorial.mjs` brauchen laufende Modelle bzw. einen Editorial-Lauf (sie senden Chatnachrichten an das echte Modell) und wurden nicht ausgeführt.
 - `tsc` meldet in `studio.ts` fehlende Typdefinition `QualityReceipt` auf dem committeten Stand (der Typ steht nur in den uncommitteten Änderungen). Der Build ist davon nicht betroffen.
 
 ## Echte Integrationstests
