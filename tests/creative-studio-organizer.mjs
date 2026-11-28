@@ -112,13 +112,13 @@ try {
   await main.getByRole('checkbox', { name: 'Nebel am Abend auswählen' }).check();
   await main.getByRole('checkbox', { name: 'Zweiter Nebel auswählen' }).check();
   await button('Archivieren', main).click();
-  await expect(main.getByText('Keine Chats gefunden.')).toBeVisible();
+  await expect(main.getByText('Keine Chats gefunden', { exact: true })).toBeVisible();
   await button('Archiv', sidebar).click();
   await expect(heading('Archiv')).toBeVisible();
   await openAction('Nebel am Abend', 'Aus Archiv holen');
   await expect(main.getByRole('link', { name: 'Nebel am Abend' })).toHaveCount(0);
   await openAction('Zweiter Nebel', 'Aus Archiv holen');
-  await expect(main.getByText('Das Archiv ist leer.')).toBeVisible();
+  await expect(main.getByText('Das Archiv ist leer', { exact: true })).toBeVisible();
 
   await page.goto(base + '/#chat/' + chatId);
   await expect(heading('Nebel am Abend')).toBeVisible();
@@ -138,11 +138,13 @@ try {
   await audit(page, 'organizer-loeschvorschau');
   await button('In den Papierkorb', dialog).click();
   await expect(heading('Papierkorb')).toBeVisible();
-  await expect(main.getByText(/Chat · Erzählungen/)).toBeVisible();
+  const trashed = main.locator('.org-row[data-org-kind="chat"]', { hasText: 'Nebel am Abend' });
+  await expect(trashed.locator('.org-kind')).toHaveText('Chat');
+  await expect(trashed.locator('.org-place')).toHaveText('Erzählungen');
   await audit(page, 'organizer-papierkorb');
   await main.getByRole('checkbox', { name: 'Nebel am Abend auswählen' }).check();
-  await button('Wiederherstellen', main).click();
-  await expect(main.getByText('Der Papierkorb ist leer.')).toBeVisible();
+  await main.locator('#organizer-bulk').getByRole('button', { name: 'Wiederherstellen' }).click();
+  await expect(main.getByText('Der Papierkorb ist leer', { exact: true })).toBeVisible();
   await expect(main).toBeFocused();
 
   await page.goto(base + '/#chats');
@@ -156,7 +158,7 @@ try {
   await expect(rowMenu('Zweiter Nebel')).toBeFocused();
   await openAction('Zweiter Nebel', 'Endgültig löschen');
   await button('Endgültig löschen', dialog).click();
-  await expect(main.getByText('Der Papierkorb ist leer.')).toBeVisible();
+  await expect(main.getByText('Der Papierkorb ist leer', { exact: true })).toBeVisible();
 
   const mobile = await browser.newPage({ viewport: { width: 320, height: 720 }, colorScheme: 'dark' });
   await mobile.goto(base + '/#folder/' + subId);

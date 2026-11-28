@@ -9,6 +9,7 @@ import { artReviewDialog, editPlanDialog, exportManuscript, imagesDialog, manusc
 import { liveMarkup, refreshTimes, stateInfo, type Link, type Monitor } from './production-monitor';
 import { icon, type IconName } from './icons';
 import { loadSystemStatus } from './settings-ui';
+import { SEARCH_HINT, noHits, searchResults, searchSummary, type ChatHit, type DocHit } from './organizer-ui';
 import { bindComposerCount, composerHint, messageActions, streamEnd, streamingMarkup, streamSent, streamStart, streamToken } from './chat-ui';
 import { applyLibraryFilter, attachmentsView, bindLibrary, docsView, galleryView, imageDialogMarkup, imageCaption, resetLibraryFilter, sourcesMarkup, thumbGrid, type LibChat } from './library-ui';
 import { errorResolvers, mountTray, store as taskStore, taskHost, trayButton } from './tasks';
@@ -536,7 +537,9 @@ function collection(content?: string) {
     library: '<h1>Bibliothek</h1>' + libraryTabs() + (route.tab === 'images'
       ? '<div id="library-content">' + gallery() + '</div>' + button('job-history', 'Bildaufträge ansehen', undefined, 'button quiet')
       : '<div id="library-content"><p>Lädt …</p></div>'),
-    search: '<h1>Suche</h1><form id="search-form" class="search-form"><label for="search-query">Chats und Dokumente</label><input id="search-query" class="field" name="q" type="search" maxlength="500" required><button class="button primary" type="submit">Suchen</button></form><div id="search-results"></div>',
+    search: `<h1>Suche</h1><form id="search-form" class="org-toolbar" role="search"><label class="sr-only" for="search-query">Chats und Dokumente durchsuchen</label>
+      <input id="search-query" class="field" name="q" type="search" maxlength="500" required placeholder="Chats und Dokumente durchsuchen" autocomplete="off">
+      <button class="button primary" type="submit">${icon('search')}<span>Suchen</span></button></form><div id="search-results">${SEARCH_HINT}</div>`,
     settings: `<h1>Einstellungen</h1><section class="collection-section"><h2>Erscheinungsbild</h2>
       ${button('theme', prefs.theme === 'dark' ? 'Helles Erscheinungsbild verwenden' : 'Dunkles Erscheinungsbild verwenden', prefs.theme === 'dark' ? 'sun' : 'moon', 'button')}</section>
       <section class="collection-section"><h2>Sprache für neue Texte</h2><label class="sr-only" for="response-lang">Sprache für neue Texte</label>
@@ -1539,18 +1542,24 @@ async function runAgain(id: string, variant: boolean) {
 
 async function search(query: string) {
   const output = $('#search-results')!;
-  output.innerHTML = '<p>Suche läuft …</p>';
   const qs = query.trim();
-  if (!qs) { output.textContent = 'Gib einen Suchbegriff ein.'; return; }
+  if (!qs) { output.innerHTML = SEARCH_HINT; return; }
+  output.setAttribute('aria-busy', 'true');
+  output.innerHTML = '<p class="muted">Suche läuft …</p>';
   const [chats, found] = await Promise.all([
     json<Session[]>('/api/sessions?q=' + encodeURIComponent(qs)),
     api.search(qs),
   ]);
   if (!output.isConnected) return;
-  output.innerHTML = `${chats.length ? `<section class="collection-section"><h2>Unterhaltungen</h2>${chats.map(s => `<div class="organizer-row"><a class="history-item" href="#chat/${path(s.id)}">${icon('chat')}${esc(plainTitle(s.title) || 'Unterhaltung')}</a>${organizer.menuButton(chatEntry(s))}</div>`).join('')}</section>` : ''}
-    ${found.length ? `<section class="collection-section"><h2>Dokumente</h2><ul class="plain-list note-list">${found.map(d => `<li>${button('open-doc', d.title || 'Ohne Titel', 'text', 'button quiet', d.document_id)}<p>${esc(d.hit)}</p></li>`).join('')}</ul></section>` : ''}
-    ${chats.length + found.length ? '' : '<p>Keine Treffer. Versuche einen anderen Suchbegriff.</p>'}`;
-  announce(`${chats.length + found.length} Treffer`);
+  const chatHits: ChatHit[] = chats.map(chat => ({
+    id: chat.id, title: plainTitle(chat.title) || 'Unterhaltung', folder: organizer.folderName(chat.folder_id),
+    when: chat.updated ? formatDate(chat.updated) : '', menu: organizer.menuButton(chatEntry(chat)),
+  }));
+  const docHits: DocHit[] = found.map(doc => ({ id: doc.document_id, title: doc.title, kind: doc.kind, hit: doc.hit }));
+  const total = chatHits.length + docHits.length;
+  output.innerHTML = total ? searchSummary(qs, chatHits.length, docHits.length) + searchResults(qs, chatHits, docHits, kindLabel) : noHits(qs);
+  output.setAttribute('aria-busy', 'false');
+  announce(total ? `${total} Treffer` : 'Keine Treffer');
 }
 
 async function loadStory(p?: Project) {
@@ -2019,6 +2028,7 @@ document.addEventListener('click', event => {
     header();
     return;
   }
+  if (button.dataset.orgKindFilter !== undefined) { organizer.filterChanged(button); return; }
   const { action, value } = button.dataset;
   if (!action || pendingButtons.has(button)) return;
   const epoch = revision;
@@ -2043,6 +2053,7 @@ document.addEventListener('click', event => {
 main.addEventListener('input', event => {
   const target = event.target as HTMLTextAreaElement;
   if (target.id === 'prompt') draft = target.value;
+  if (organizer.filterChanged(target)) return;
   if (target.id === 'doc-title' || target.id === 'draft') editor.input(target);
 });
 main.addEventListener('select', event => {

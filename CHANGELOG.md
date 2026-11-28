@@ -12,7 +12,11 @@
 - Ordnerwissen neu gestaltet (Übersicht, Suche, Hinzufügen, Bearbeiten,
   Bildstil-Auswahl). Systemstatus in den Einstellungen. Roter Fokusrahmen um den
   Inhaltsbereich, Markdown im Chat-Titel und der umbrechende Composer behoben.
+- Listen und Suche (Chats, Archiv, Papierkorb, Ordner, Suche): Zeilen mit Art,
+  Ordner und Datum, sichtbare Hauptaktion, Filter, Auswahlzeile mit den
+  Aktionen der Auswahl, Trefferzahl und markierte Treffer in der Suche.
 - Tests: `creative-studio-tasks.{py,mjs}`, `creative-studio-tasks-live.py`,
+  `creative-studio-lists.mjs`,
   `creative-studio-knowledge.mjs`, `creative-studio-sweep.mjs`. Dokumentation:
   `docs/creative-studio/{TASK_STATUS,DESIGN_SYSTEM,UI_AUDIT,REDESIGN_REPORT}.md`.
 

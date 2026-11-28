@@ -1,6 +1,7 @@
 import { ApiError, api, esc, json, post, type Project, type Session } from './core';
 import { openKnowledge } from './knowledge-ui';
 import { sessionMark } from './tasks';
+import { FILTER_FROM, INTRO, applyFilter, emptyState, filterBar, row as listRow, type ListFilter } from './organizer-ui';
 import { icon, type IconName } from './icons';
 import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, plainTitle, showDialog } from './studio-ui';
 
@@ -46,6 +47,7 @@ export class Organizer {
   private openFolders = this.storedFolders();
   private query = '';
   private sort = 'recent';
+  private filter: ListFilter = { query: '', kind: '' };
   private load = 0;
   private viewed: ManagedView | undefined;
   private selectNext?: string;
@@ -115,16 +117,17 @@ export class Organizer {
     return '#' + routes[entry.kind] + '/' + entry.id;
   }
 
-  private link(entry: Entry, active = false) {
-    const glyph = icon(glyphs[entry.kind]);
+  private link(entry: Entry, active = false, bare = false) {
+    const glyph = bare ? '' : icon(glyphs[entry.kind]);
     const content = `${glyph}<span>${esc(entry.name)}</span>${entry.kind === 'chat' ? sessionMark(entry.id) : ''}`;
     const meta = entry.archived_at || entry.deleted_at ? '' : ` draggable="true" data-organizer-drag="${key(entry)}"`;
-    if (entry.deleted_at) return `<span class="organizer-link">${content}</span>`;
+    const css = bare ? 'org-title' : 'organizer-link';
+    if (entry.deleted_at) return `<span class="${css}">${content}</span>`;
     if (entry.kind === 'image') {
       this.entries.set(key(entry), entry);
-      return `<button type="button" class="organizer-link" data-action="organizer-open" data-value="${key(entry)}"${meta}>${content}</button>`;
+      return `<button type="button" class="${css}" data-action="organizer-open" data-value="${key(entry)}"${meta}>${content}</button>`;
     }
-    return `<a class="organizer-link" href="${this.href(entry)}"${active ? ' aria-current="page"' : ''}${meta}>${content}</a>`;
+    return `<a class="${css}" href="${this.href(entry)}"${active ? ' aria-current="page"' : ''}${meta}>${content}</a>`;
   }
 
   tree(active?: string) {
@@ -162,21 +165,54 @@ export class Organizer {
       ${subtitle ? `<small>${esc(subtitle)}</small>` : ''}</div>${this.menuButton(entry)}</li>`;
   }
 
+  folderName(id?: string | null) {
+    return id ? this.folderEntries.find(entry => entry.kind === 'folder' && entry.id === id)?.name : undefined;
+  }
+
+  private listItem(view: ManagedView, entry: Entry, select: boolean) {
+    const id = key(entry);
+    const when = entry.deleted_at ?? entry.archived_at ?? entry.updated;
+    const verb = entry.deleted_at ? 'Gelöscht' : entry.archived_at ? 'Archiviert' : 'Geändert';
+    // "Studio" is how the backend names the top level; a place is only worth showing when it is a real folder or a chat.
+    const place = view === 'folder' ? '' : (entry.location && !(entry.location === 'Studio' && !entry.folder_id) ? entry.location : this.folderName(entry.folder_id)) ?? '';
+    const quick = (action: string, label: string) =>
+      `<button type="button" class="button quiet org-quick" data-action="organizer-${action}" data-value="${id}" aria-label="${esc(label)}: ${esc(entry.name)}">${esc(label)}</button>`;
+    const shortcut = entry.deleted_at ? quick('restore', 'Wiederherstellen') : view === 'archive' ? quick('unarchive', 'Zurückholen') : '';
+    return listRow({
+      kind: entry.kind, glyph: glyphs[entry.kind], title: this.link(entry, false, true), place, when: when ? `${verb} ${formatDate(when)}` : '',
+      text: `${entry.name} ${labels[entry.kind]} ${place}`, actions: shortcut + this.menuButton(entry),
+      select: select ? `<input type="checkbox" data-organizer-select="${id}" aria-label="${esc(entry.name)} auswählen"${this.selected.has(id) ? ' checked' : ''}>` : '',
+      attrs: entry.kind === 'folder' && !entry.deleted_at ? ' ' + folderData(entry.id) : '',
+    });
+  }
+
+  private empty(view: ManagedView) {
+    if (view === 'chats') return this.query
+      ? emptyState('chat', 'Keine Chats gefunden', `Für „${this.query}“ gibt es keine Treffer in Namen oder Nachrichten.`, button('organizer-clear-search', 'Suche zurücksetzen', undefined, 'button'))
+      : emptyState('chat', 'Noch keine Chats', 'Lege mit „Chat anlegen“ einen Chat an oder starte mit „Neuer Chat“ in der Seitenleiste.');
+    if (view === 'archive') return emptyState('archive', 'Das Archiv ist leer', 'Chats und Chatinhalte, die du archivierst, erscheinen hier und bleiben vollständig erhalten.');
+    if (view === 'trash') return emptyState('trash', 'Der Papierkorb ist leer', 'Gelöschte Einträge erscheinen hier und lassen sich wiederherstellen.');
+    return emptyState('folder', 'Dieser Ordner ist leer', 'Lege einen Chat oder einen Unterordner an.');
+  }
+
   reset(view?: ManagedView) {
     this.viewed = view;
     this.load++;
     this.selected.clear();
+    this.filter = { query: '', kind: '' };
   }
 
   html(view: ManagedView) {
-    const form = view === 'chats' ? `<form data-organizer-search class="organizer-search">
-      <label for="chat-query">Chats durchsuchen</label>
-      <input type="search" id="chat-query" class="field" name="q" maxlength="500" placeholder="Name oder Nachricht" value="${esc(this.query)}">
-      <button class="button" type="submit">Suchen</button>
-      <label for="chat-order">Sortieren nach</label><select id="chat-order" class="field" name="sort" data-organizer-sort>
+    const intro = view === 'archive' || view === 'trash' ? `<p class="org-intro">${INTRO[view]}</p>` : '';
+    const toolbar = view === 'chats' ? `<form data-organizer-search class="org-toolbar" role="search">
+      <label class="sr-only" for="chat-query">Chats durchsuchen</label>
+      <input type="search" id="chat-query" class="field" name="q" maxlength="500" placeholder="Chats nach Name oder Nachricht durchsuchen" value="${esc(this.query)}" autocomplete="off">
+      <button class="button" type="submit">${icon('search')}<span>Suchen</span></button>
+      <label class="sr-only" for="chat-order">Sortieren nach</label><select id="chat-order" class="field" name="sort" data-organizer-sort>
       ${option('recent', 'Zuletzt geändert', this.sort === 'recent')}${option('oldest', 'Älteste Änderung zuerst', this.sort === 'oldest')}</select>
+      ${button('organizer-new-chat', 'Chat anlegen', 'plus', 'button primary')}
       </form>` : '';
-    return form + '<div id="organizer-content" aria-busy="true"><p>Lädt …</p></div>';
+    return intro + toolbar + '<div id="organizer-content" aria-busy="true"><p class="muted">Lädt …</p></div>';
   }
 
   async list(view: ManagedView, id?: string) {
@@ -220,21 +256,22 @@ export class Organizer {
       button('organizer-new-chat', 'Neuer Chat hier', 'chat', 'button', id),
       button('organizer-knowledge', 'Ordnerwissen', 'book', 'button', 'folder/' + id),
       this.menuButton(this.folderEntries.find(entry => entry.kind === 'folder' && entry.id === id)!),
-    ].join('') : view === 'chats' ? button('organizer-new-chat', 'Chat anlegen', 'plus', 'button') :
-      view === 'trash' && entries.length ? button('organizer-empty', 'Papierkorb leeren', 'trash', 'button') : '';
-    const empty = view === 'chats' ? 'Keine Chats gefunden.' : view === 'archive' ? 'Das Archiv ist leer.' :
-      view === 'trash' ? 'Der Papierkorb ist leer.' : 'Dieser Ordner ist leer.';
+    ].join('') : '';
+    const counts = new Map<string, number>();
+    for (const entry of entries) counts.set(entry.kind, (counts.get(entry.kind) ?? 0) + 1);
+    const filterable = view !== 'chats' && entries.length >= FILTER_FROM;
+    if (!filterable) this.filter = { query: '', kind: '' };
     const focused = document.activeElement as HTMLElement | null;
     const hadFocus = region.contains(focused);
-    region.innerHTML = `<div class="editor-actions"${view === 'folder' ? ' ' + folderData(id) : ''}>${actions}</div>
-      ${pendingImages ? `<div class="editor-actions"><p role="status">Bestätigte Bildlöschungen werden noch abgeschlossen.</p>
-        ${button('reload-view', 'Aktualisieren', undefined, 'button quiet')}</div>` : ''}
-      ${select && entries.length ? '<div class="organizer-selection" role="group" aria-label="Mehrfachauswahl"><label><input type="checkbox" data-organizer-all> Alle auswählen</label><div id="organizer-bulk" class="editor-actions"></div></div>' : ''}
-      ${entries.length ? `<ul class="plain-list organizer-list">${entries.map(entry => {
-        const date = entry.deleted_at ?? entry.archived_at ?? entry.updated;
-        const where = entry.location ? ' · ' + entry.location : '';
-        return this.row(entry, select, undefined, labels[entry.kind] + where + (date ? ' · ' + formatDate(date) : ''));
-      }).join('')}</ul>` : '<p class="muted">' + empty + '</p>'}`;
+    const bar = select && entries.length ? `<div class="org-bar"><label class="org-all"><input type="checkbox" data-organizer-all> <span>Alle auswählen</span></label>
+      <div id="organizer-bulk" class="org-bulk" role="group" aria-label="Aktionen für die Auswahl"></div>
+      ${view === 'trash' ? button('organizer-empty', 'Papierkorb leeren', 'trash', 'button quiet danger') : ''}</div>` : '';
+    region.innerHTML = `${actions ? `<div class="org-actions" ${folderData(id)}>${actions}</div>` : ''}
+      ${pendingImages ? `<div class="org-note" role="status"><p>Bestätigte Bildlöschungen werden noch abgeschlossen.</p>${button('reload-view', 'Aktualisieren', undefined, 'button quiet')}</div>` : ''}
+      ${filterable ? filterBar(counts, entries.length, this.filter) : ''}${bar}
+      ${entries.length ? `<ul class="plain-list org-list">${entries.map(entry => this.listItem(view, entry, select)).join('')}</ul>
+        <p class="muted org-none" hidden>Keine Einträge passen zu diesem Filter.</p><p class="sr-only" role="status" data-org-live></p>` : this.empty(view)}`;
+    if (filterable) { applyFilter(region, this.filter); this.pruneHidden(); }
     region.setAttribute('aria-busy', 'false');
     this.bulk();
     if (hadFocus && focused) {
@@ -255,10 +292,13 @@ export class Organizer {
     await this.list('chats');
   }
 
+  private visibleBoxes() {
+    return [...document.querySelectorAll<HTMLInputElement>('[data-org-item]:not([hidden]) [data-organizer-select]')];
+  }
+
   select(input: HTMLInputElement) {
-    const checkboxes = document.querySelectorAll<HTMLInputElement>('[data-organizer-select]');
     if (input.hasAttribute('data-organizer-all')) {
-      for (const box of checkboxes) {
+      for (const box of this.visibleBoxes()) {
         box.checked = input.checked;
         if (input.checked) this.selected.add(box.dataset.organizerSelect!);
         else this.selected.delete(box.dataset.organizerSelect!);
@@ -271,21 +311,43 @@ export class Organizer {
     this.bulk();
   }
 
+  /** What is hidden by the filter is never selected, so a bulk action cannot touch entries the reader does not see. */
+  private pruneHidden() {
+    for (const box of document.querySelectorAll<HTMLInputElement>('[data-org-item][hidden] [data-organizer-select]')) {
+      box.checked = false;
+      this.selected.delete(box.dataset.organizerSelect!);
+    }
+  }
+
+  /** The filter of a list changed (search field or kind button). Returns whether the event was one of the filter. */
+  filterChanged(target: HTMLElement): boolean {
+    if (target instanceof HTMLInputElement && target.dataset.orgFilter === 'query') this.filter.query = target.value;
+    else if (target.dataset.orgKindFilter !== undefined) this.filter.kind = target.dataset.orgKindFilter;
+    else return false;
+    const region = $('#organizer-content');
+    if (region) { applyFilter(region, this.filter); this.pruneHidden(); this.bulk(); }
+    return true;
+  }
+
   private bulk() {
     const toolbar = $('#organizer-bulk');
     if (!toolbar) return;
     const count = this.selected.size;
-    const all = $<HTMLInputElement>('[data-organizer-all]')!;
-    const total = document.querySelectorAll('[data-organizer-select]').length;
-    all.checked = count === total && count > 0;
-    all.indeterminate = count > 0 && count < total;
-    toolbar.innerHTML = !count ? '' : `<span role="status">${count} ausgewählt</span>` +
+    const all = $<HTMLInputElement>('[data-organizer-all]');
+    const boxes = this.visibleBoxes();
+    const chosen = boxes.filter(box => box.checked).length;
+    if (all) {
+      all.checked = chosen === boxes.length && boxes.length > 0;
+      all.indeterminate = chosen > 0 && chosen < boxes.length;
+    }
+    toolbar.innerHTML = !count ? '' : `<span class="org-bulk-count" role="status">${count} ${count === 1 ? 'Eintrag' : 'Einträge'} ausgewählt</span><div class="org-bulk-actions">` +
       (this.viewed === 'trash' ?
-        button('organizer-bulk-restore', 'Wiederherstellen', undefined, 'button') +
-        button('organizer-bulk-purge', 'Endgültig löschen', undefined, 'button') :
+        button('organizer-bulk-restore', 'Wiederherstellen', undefined, 'button primary') +
+        button('organizer-bulk-purge', 'Endgültig löschen', 'trash', 'button danger') :
         button('organizer-bulk-move', 'Verschieben', 'folder', 'button') +
         button('organizer-bulk-archive', 'Archivieren', 'archive', 'button') +
-        button('organizer-bulk-trash', 'In den Papierkorb', 'trash', 'button'));
+        button('organizer-bulk-trash', 'In den Papierkorb', 'trash', 'button')) +
+      button('organizer-clear', 'Auswahl aufheben', 'x', 'button quiet') + '</div>';
   }
 
   private open(entry: Entry) {
@@ -416,6 +478,21 @@ export class Organizer {
       return;
     }
     if (mode === 'empty') return this.confirm('empty', []);
+    if (mode === 'clear') {
+      this.selected.clear();
+      document.querySelectorAll<HTMLInputElement>('[data-organizer-select]').forEach(box => { box.checked = false; });
+      this.bulk();
+      $<HTMLInputElement>('[data-organizer-all]')?.focus();
+      return;
+    }
+    if (mode === 'clear-search') {
+      this.query = '';
+      const field = $<HTMLInputElement>('#chat-query');
+      if (field) field.value = '';
+      await this.list('chats');
+      field?.focus();
+      return;
+    }
     if (mode === 'knowledge') {
       const folder = this.folderEntries.find(entry => entry.kind === 'folder' && entry.id === value.replace(/^folder\//, ''));
       if (folder) return this.knowledgeDialog(folder);
