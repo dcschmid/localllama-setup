@@ -30,6 +30,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
 import creative_studio_activity as live_activity
+import creative_studio_tasks as tasks
 import creative_studio_visual as visual
 import creative_studio_knowledge as knowledge
 from creative_studio_exports import Exports, FORMATS as EXPORT_FORMATS
@@ -2246,6 +2247,10 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ["folders", "hint"] and self._query().get("session"):
             folder = knowledge.owner_folder(conn, session_id=self._query()["session"])
             return self._json(knowledge.hint(conn, folder) if folder else None)
+        if parts == ["tasks", "events"]:
+            return self._task_events()
+        if parts == ["tasks"]:
+            return self._json(self._task_list(conn))
         if len(parts) == 3 and parts[:2] == ["production", "jobs"]:
             row = conn.execute("SELECT * FROM jobs WHERE id=? AND service='production'", (parts[2],)).fetchone()
             if not row or not organizer.visible_job(conn, row):
@@ -2886,6 +2891,51 @@ class Handler(BaseHTTPRequestHandler):
     def _production_job(conn, row):
         return production.public_job(row, artifacts=artifacts_available(row), snapshot=ACTIVITY.snapshot(row["id"]),
                                      bodies=production.job_bodies(conn, row), limits=ACTIVITY_LIMITS)
+
+    def _task_list(self, conn):
+        """Every running, waiting or recently finished job of every service, in the one task contract."""
+        moment = time.time()
+        rows = [row for row in tasks.select(conn, moment) if organizer.visible_job(conn, row)]
+
+        def child(row):
+            ref = jload(row["result"], {}).get("image_job_id")
+            image = conn.execute("SELECT state,result FROM jobs WHERE id=? AND service='image'", (ref,)).fetchone() if ref else None
+            return {"status": image["state"], **jload(image["result"], {})} if image else None
+
+        def title(session_id):
+            found = conn.execute("SELECT title FROM sessions WHERE id=?", (session_id,)).fetchone()
+            return found["title"] if found else None
+
+        items = tasks.build(rows, production_job=lambda row: self._production_job(conn, row), image_child=child, session_title=title)
+        return {"server_time": moment, "tasks": items, "summary": tasks.summary(items)}
+
+    def _task_events(self):
+        """Server-sent events for the task overview: the list when something changed, a heartbeat otherwise.
+
+        One stream serves the whole browser tab. The browser polls ``/api/tasks`` when the stream is not fresh."""
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+        last, deadline = None, time.time() + 600     # the browser reconnects at the end of each window
+        try:
+            self.wfile.write(b"retry: 3000\n\n")
+            while time.time() < deadline:
+                listing = self._task_list(db())
+                stable = json.dumps([{**t, "health": {**t["health"], "quiet_for": None} if t["health"] else None,
+                                      "last_heartbeat_at": None} for t in listing["tasks"]], sort_keys=True, ensure_ascii=False)
+                if stable != last:
+                    last = stable
+                    frame = "event: tasks\ndata: " + json.dumps(listing, ensure_ascii=False) + "\n\n"
+                else:
+                    frame = "event: heartbeat\ndata: " + json.dumps({"server_time": listing["server_time"]}) + "\n\n"
+                self.wfile.write(frame.encode())
+                self.wfile.flush()
+                time.sleep(live_activity.HEARTBEAT_INTERVAL)
+        except (BrokenPipeError, ConnectionResetError, TimeoutError):
+            pass
 
     def _production_events(self, identifier):
         """Server-sent events for one production job: a full job record whenever it changes, a heartbeat otherwise.
@@ -4073,7 +4123,7 @@ def cmd_install() -> None:
                        "creative_studio_chat.py", "creative_studio_production.py", "creative_studio_skills.py",
                        "creative_studio_correction.py", "creative_studio_article.py", "creative_studio_visual.py",
                        "creative_studio_knowledge.py", "creative_studio_exports.py", "creative_studio_activity.py", "creative_studio_monitor.py",
-                       "creative_studio_content.py", "creative_studio_quality.py"):
+                       "creative_studio_content.py", "creative_studio_quality.py", "creative_studio_tasks.py"):
             shutil.copyfile(src / "libexec" / module, backend / module)
         print(f"installed (repeatable): data {DATA}, state {STATE}")
 
@@ -4135,6 +4185,7 @@ def cmd_uninstall(purge=False):
                  Path.home() / ".local/libexec/creative_studio_production.py",
                  Path.home() / ".local/libexec/creative_studio_activity.py",
                  Path.home() / ".local/libexec/creative_studio_monitor.py",
+                 Path.home() / ".local/libexec/creative_studio_tasks.py",
                  Path.home() / ".local/libexec/creative_studio_exports.py",
                  Path.home() / ".local/libexec/creative_studio_skills.py",
                  Path.home() / ".local/libexec/creative_studio_correction.py",
