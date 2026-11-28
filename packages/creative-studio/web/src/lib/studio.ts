@@ -10,10 +10,11 @@ import { liveMarkup, refreshTimes, stateInfo, type Link, type Monitor } from './
 import { icon, type IconName } from './icons';
 import { loadSystemStatus } from './settings-ui';
 import { SEARCH_HINT, noHits, searchResults, searchSummary, type ChatHit, type DocHit } from './organizer-ui';
-import { bindComposerCount, bindCopyMenu, closeCopyMenu, composerHint, copyFailed, editChanged, editSendable, editorMarkup, flashCopied, growField, jobDecisionMarkup, messageActions,
-  streamEnd, streamingMarkup, streamSent, streamStart, streamToken, toggleCopyMenu, type EditState, type JobChoice, type LiveJob } from './chat-ui';
+import { actionNote, bindComposerCount, bindCopyMenu, closeCopyMenu, composerHint, copyFailed, editChanged, editSendable, editorMarkup, flashCopied, growField, hasText, jobDecisionMarkup, messageActions,
+  regenerationChoiceMarkup, regenerationFailureMarkup, regenerationJobMarkup, regenerationMarkup, streamEnd, streamingMarkup, streamSent, streamStart, streamToken, toggleCopyMenu,
+  type EditState, type JobChoice, type LiveJob, type RegenInfo } from './chat-ui';
 import { hasMarkdown, plainText, richHtml, writeClipboard } from './copy';
-import { currentVersion, earlierJobs, groupOf, jobsFrom, nextRevision, revisionOf, transcriptOf, versionsOf, type JobRef } from './revisions';
+import { currentVersion, earlierJobs, groupOf, jobOf, jobsFrom, nextRevision, promptOf, revisionOf, transcriptOf, versionsOf, type JobRef } from './revisions';
 import { applyLibraryFilter, attachmentsView, bindLibrary, docsView, galleryView, imageDialogMarkup, imageCaption, resetLibraryFilter, sourcesMarkup, thumbGrid, type LibChat } from './library-ui';
 import { TERMINAL, errorResolvers, mountTray, statusInfo, store as taskStore, taskHost, trayButton, typeLabel, type TaskRecord } from './tasks';
 import { projectTitle, routeIntent, suggestions, tools, type Intent, type Mode, type Tool } from './intent';
@@ -27,6 +28,11 @@ type ImageItem = { id: string; name?: string; folder_id?: string | null; trashed
   alt?: string; visual_profile?: VisualReceipt; request?: { prompt?: string }; created?: number };
 type ImageJob = { id?: string; status: string; image_id?: string; progress?: number; error?: string;
   alt?: string; visual_profile?: VisualReceipt; request?: { prompt?: string }; dimensions?: [number, number]; waiting_reason?: string };
+type QualityReceipt = { language: string; profile: string; skill_version?: string | null; skills: Array<{ name: string; version: string }>;
+  audit: { completed: boolean; models: string[]; calls: number; limits: string[]; findings: { confirmed: number } };
+  passes: Array<{ pass: number; accepted: boolean; reason?: string | null; applied: unknown[]; rejected: Array<{ error: string }> }>;
+  recheck: { required: boolean; completed: boolean; remaining: Array<{ quote: string; issue: string }> };
+  final: { changed: boolean; confirmed_before: number; corrected: number; sha256_after: string } };
 type Task = { status: string; project_id?: string; document_id?: string; error?: string; image?: ImageJob;
   knowledge?: { folders: string[]; entries: Array<{ title: string; status: string }> };
   quality?: QualityReceipt;
@@ -112,12 +118,45 @@ const linkFor = (id: string): Link => {
 };
 const taskDocuments = new Map<string, Document>();
 let pendingDispatch: { session: string; text: string; id: string } | undefined;
-let pendingChoice: { text: string; kind: 'context' | 'document'; mode: Mode } | undefined;
+let pendingChoice: { text: string; kind: 'context' | 'document'; mode: Mode; regenerating?: Regenerating } | undefined;
 // Editing a sent message: the open editor, the earlier version the reader looks at (group -> version number), and the edit being sent.
 let editing: EditState | undefined;
 const viewing = new Map<string, number>();
 let revising: { replaces: string; text: string } | undefined;
 let jobAnswer: ((choice: JobChoice) => void) | undefined;
+// Regenerating an answer: the answer being made again, the choice the reader is asked for, and what is left to say about an attempt.
+type Regenerating = { message: Msg; scope?: string; plain: boolean };
+let regen: { id: string; group: string; plain: boolean; scope?: string; failed?: string } | undefined;
+let regenChoice: { id: string; info: RegenInfo } | undefined;
+const regenNotes = new Map<string, string>();       // group -> why the last job version did not finish
+const regenWatch = new Set<string>();               // groups whose new job version replaces the open earlier one when it finishes
+let regenSignature = '';
+const unknownTasks = new Set<string>();       // jobs the backend does not know (any more): asked about once
+
+// Which version of a message the reader looks at (group -> version number) is kept per chat, so a restart brings it back.
+const VIEW_KEY = 'studio.versions.';
+function saveViews() {
+  try {
+    if (!session) return;
+    if (viewing.size) localStorage.setItem(VIEW_KEY + session.id, JSON.stringify([...viewing]));
+    else localStorage.removeItem(VIEW_KEY + session.id);
+  } catch { /* the choice then lasts until the page is left */ }
+}
+function setView(group: string, version?: number) {
+  if (version === undefined) viewing.delete(group); else viewing.set(group, version);
+  saveViews();
+}
+function clearViews() { viewing.clear(); saveViews(); }
+function restoreViews() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(VIEW_KEY + (session?.id ?? '')) ?? 'null');
+    if (Array.isArray(stored)) for (const entry of stored) {
+      const [group, version] = Array.isArray(entry) ? entry : [];
+      if (typeof group === 'string' && Number.isInteger(version) && version >= 1 && version < versionsOf(messages, group).length) viewing.set(group, version);
+    }
+  } catch { /* an unreadable choice is no choice */ }
+  saveViews();
+}
 let worldHint: { name: string; count: number; folder_id: string } | null = null;
 const activities: Record<Mode, string> = {
   auto: 'Automatisch erkennen', story: 'Geschichte / Roman', research: 'Deep Research',
@@ -249,9 +288,23 @@ function composer() {
     ${iconButton('tools', 'Werkzeugoptionen', 'settings')}
     ${mode === 'story' && !storyProject(project) ? button('production-propose', 'Geschichte planen', 'book') : ''}
     ${project?.kind === 'game' ? button('game-role', roles[gameRole], 'game', 'button quiet tool-label') : ''}</div>
-    ${busy ? `<button class="button stop" type="button" data-action="stop" aria-label="Antwort stoppen">${icon('stop')}<span>Stopp</span></button>`
-      : `<button class="button primary send" type="submit" aria-label="Nachricht senden">${icon('up')}</button>`}
+    ${sendControl()}
     </div></form>${composerHint(busy)}`;
+}
+
+const sendControl = () => busy ? `<button class="button stop" type="button" data-action="stop" aria-label="Stopp: Antwort stoppen">${icon('stop')}<span>Stopp</span></button>`
+  : `<button class="button primary send" type="submit" aria-label="Nachricht senden">${icon('up')}</button>`;
+
+/** Shows a running or finished request on the composer (the stop button, the hint) without drawing it again: its text and focus stay. */
+function refreshComposerState() {
+  const control = $('.composer-actions > .stop, .composer-actions > .send', main);
+  if (control) {
+    const next = document.createElement('div');
+    next.innerHTML = sendControl();
+    control.replaceWith(next.firstElementChild!);
+  }
+  const hint = $('#composer-hint', main);
+  if (hint) hint.outerHTML = composerHint(busy);
 }
 
 function home() {
@@ -441,13 +494,42 @@ const earlierActive = (group: string) => earlierJobs(messages, group).some(job =
   return Boolean(task && !TERMINAL.has(task.status));
 });
 
+/** Whether an answer can be made again from here. `blocked` is the reason, in words, when the button has to wait; undefined hides the button. */
+function regenState(m: Msg, list: Msg[], reading: boolean): { blocked?: string } | undefined {
+  if (m.role !== 'assistant' || busy || editing || reading || regen || regenChoice) return undefined;
+  if (!promptOf(list, m.id)) return undefined;
+  const job = jobOf(m);
+  if (!job) return String(m.meta?.kind ?? '') === '' && hasText(m) ? {} : undefined;
+  if (job.kind === 'story-job') return undefined;
+  if (earlierActive(groupOf(m))) return { blocked: 'Für diese Antwort läuft noch ein Auftrag einer früheren Version. Er wird nicht abgebrochen.' };
+  const task = taskStore.get(job.id);
+  if (!task) return {};
+  if (!TERMINAL.has(task.status)) return { blocked: `Der Auftrag läuft noch (${statusInfo[task.status]?.label ?? task.status}). Er wird nicht abgebrochen; warte, bis er fertig ist.` };
+  if (task.type === 'story_production') return { blocked: 'Eine Story-Produktion startest du nicht von einer Nachricht aus neu. In ihrer Karte kannst du einzelne Schritte wiederholen; alle Kapitel und Bilder bleiben erhalten.' };
+  if (task.type === 'article') return { blocked: 'Eine Artikelproduktion mit Recherche startest du nicht von einer Nachricht aus neu. Ihre Karte bietet die einzelnen Schritte an.' };
+  return {};
+}
+
+/** Under the earlier version that stays open while the job of a newer version runs. */
+function regenJobPanel(m: Msg, version: { group: string; position: number; total: number } | undefined) {
+  if (m.role !== 'assistant' || !version || version.position >= version.total) return '';
+  const latest = versionsOf(messages, version.group).at(-1);
+  const job = latest && jobOf(latest);
+  const task = job && taskStore.get(job.id);
+  return job && task && !TERMINAL.has(task.status) ? regenerationJobMarkup(version.group, taskHost(job.id)) : '';
+}
+
 function transcript() {
   const { list, versions } = transcriptOf(messages, viewing);
   const reading = [...versions.values()].some(info => info.position < info.total);
-  return list.map(m => {
+  const signature: unknown[] = [];
+  const html = list.map(m => {
     if (editing?.id === m.id) return editorMarkup(editing);
     const version = versions.get(m.id);
     const earlier = Boolean(version && version.position < version.total);
+    const again = regenState(m, list, reading);
+    const jobPanel = regenJobPanel(m, version);
+    signature.push([m.id, again ? again.blocked ?? 'ok' : '', jobPanel ? 'job' : '']);
     const isUser = m.role === 'user';
     const meta = m.meta ?? {};
     const kind = meta.kind;
@@ -460,19 +542,24 @@ function transcript() {
               kind === 'chapter-unwritten' && Number.isInteger(meta.number) && Number(meta.number) > 0
                 ? button('write-unwritten', 'Kapitel schreiben', 'text', 'button', String(meta.number)) : ''));
     return `<article class="message ${isUser ? 'user' : 'assistant'}"${m.id ? ` data-message="${esc(m.id)}"` : ''}>${isUser ? '' : mark()}<div class="message-content">
-      <h2>${isUser ? 'Du' : 'Studio'}${earlier ? ' · frühere Fassung' : ''}</h2>
-      ${earlier ? `<div class="version-banner"><span>Antworten und Aufträge unter dieser Nachricht gehören zu dieser Fassung. Neue Nachrichten gehören zur aktuellen Fassung.</span>
-        ${editing ? '' : button('version-latest', 'Zur aktuellen Fassung', undefined, 'button quiet', version!.group)}</div>` : ''}
+      <h2>${isUser ? 'Du' : 'Studio'}${earlier ? (isUser ? ' · frühere Fassung' : ' · frühere Version') : ''}</h2>
+      ${earlier ? `<div class="version-banner"><span>${isUser ? 'Antworten und Aufträge unter dieser Nachricht gehören zu dieser Fassung. Neue Nachrichten gehören zur aktuellen Fassung.'
+        : 'Frühere Version dieser Antwort. Die Nachrichten darunter gehören zu dieser Version, nicht zu der neuen. Neue Nachrichten gehören zur aktuellen Version.'}</span>
+        ${editing ? '' : button('version-latest', isUser ? 'Zur aktuellen Fassung' : 'Zur aktuellen Version', undefined, 'button quiet', version!.group)}</div>` : ''}
       ${m.content && !['image', 'research', 'chat-task'].includes(String(kind)) ? `<div class="prose"${kind === 'production-job' && validId(meta.job_id) ? ` data-job-label="${meta.job_id}"` : ''}>${isUser ? '<p class="user-text">' + esc(m.content) + '</p>' : markdown(m.content, !meta.model, true)}</div>` : ''}
       ${meta.unverified_production ? `<p>In diesem Chat stehen Platzhalter aus Modellantworten. Für diese Antworten gibt es keinen belegten Produktionsabschluss.
         ${meta.saved_chapters === 0 ? 'Die Texte stehen im Chatverlauf. Es sind keine Kapitel als Dokumente gespeichert.' : ''}</p>` : ''}
-      ${attachment}${messageActions(m, { version, canEdit: !busy && !editing && (!reading || earlier), locked: Boolean(editing), earlierActive: version ? earlierActive(version.group) : false })}</div></article>`;
+      ${attachment}${regen?.id === m.id ? (regen.failed ? regenerationFailureMarkup(m.id, regen.failed) : regenerationMarkup()) : ''}${regenChoice?.id === m.id ? regenerationChoiceMarkup(m.id, regenChoice.info) : ''}
+      ${jobPanel}${earlier && regenNotes.has(version!.group) ? regenerationFailureMarkup(m.id, regenNotes.get(version!.group)!) : ''}
+      ${messageActions(m, { version, canEdit: !busy && !editing && (!reading || earlier), locked: Boolean(editing), earlierActive: version ? earlierActive(version.group) : false, regenerate: again })}</div></article>`;
   }).join('');
+  regenSignature = JSON.stringify([signature, regenNotes.size, Boolean(regen), Boolean(regenChoice)]);
+  return html;
 }
 
 function transcriptHtml() {
   return `${transcript()}
-        ${busy ? streamingMarkup(mark) : ''}
+        ${busy && !regen ? streamingMarkup(mark) : ''}
         ${clarify ? `<article class="message assistant">${mark()}<div class="message-content"><h2>Studio</h2><p>Womit sollen wir anfangen?</p>
           <div class="editor-actions">${tools.map(t => button('clarify-tool', t.label, t.icon, 'button', t.id)).join('')}${button('clarify-tool', 'Darüber sprechen', 'chat', 'button', 'chat')}</div></div></article>` : ''}`;
 }
@@ -685,7 +772,7 @@ function restoreDraft() {
   if (!saved) return;
   const target = editTarget(saved.id, true);
   if (!target || saved.text.trim() === target.message.content.trim()) { clearDraft(sid); return; }
-  if (target.earlier) viewing.set(groupOf(target.message), versionsOf(messages, groupOf(target.message)).indexOf(target.message) + 1);
+  if (target.earlier) setView(groupOf(target.message), versionsOf(messages, groupOf(target.message)).indexOf(target.message) + 1);
   if (!startEdit(saved.id, saved.text, true)) return;
   renderTranscript();
   announce('Ein ungesendeter Entwurf dieser Nachricht wurde wiederhergestellt.');
@@ -844,6 +931,7 @@ async function loadRoute(focus = false) {
   organizer.reset(isManaged(route.view) ? route.view : undefined);
   status = ''; clarify = ''; draft = ''; busy = false; controller = undefined;
   editing = undefined; viewing.clear(); revising = undefined;
+  regen = undefined; regenChoice = undefined; regenWatch.clear(); regenNotes.clear();
   mode = 'auto'; gameRole = 'partner'; chatDraftContext = undefined;
   project = undefined; session = undefined; messages = []; story = undefined; storyFor = undefined; worldHint = null; editor.close();
   render(focus ? (route.view === 'home' ? 'prompt' : 'main') : undefined);
@@ -875,6 +963,7 @@ async function loadRoute(focus = false) {
       if (nextDocument) editor.open(nextDocument);
       await loadStory(nextProject).catch(() => {});
       if (epoch !== revision) return;
+      restoreViews();
       render(focus ? nextDocument ? 'editor' : 'main' : undefined);
       restoreDraft();
       navigation();
@@ -1080,25 +1169,34 @@ async function editorialFromChat(input: EditorialChat, text: string, epoch: numb
 
 type Outcome = 'sent' | 'failed' | 'pending' | 'stopped' | 'busy';
 
-async function submit(text: string, selection?: Intent, chosen?: { context_id?: string; chapter_id?: string }): Promise<Outcome> {
+/** The kind of text an answer was written as: a writing answer came from the writing profile, everything else was a chat answer. */
+function plainIntent(answer: Msg, text: string): 'story' | 'article' | 'game' | 'chat' {
+  if (answer.meta?.model === 'creative-writing') return routeIntent(text, 'auto', chatDraftContext ?? typeOf(project?.kind)) === 'article' ? 'article' : 'story';
+  return project?.kind === 'game' ? 'game' : 'chat';
+}
+
+async function submit(text: string, selection?: Intent, chosen?: { context_id?: string; chapter_id?: string }, regenerating?: Regenerating): Promise<Outcome> {
   if (busy || !text.trim()) return 'busy';
-  let intent = selection ?? routeIntent(text, 'auto', chatDraftContext ?? typeOf(project?.kind));
+  let intent = selection ?? (regenerating?.plain ? plainIntent(regenerating.message, text) : routeIntent(text, 'auto', chatDraftContext ?? typeOf(project?.kind)));
   const epoch = revision;
   // An edited message is sent with the name of the message it revises; any other text sent meanwhile is an ordinary message.
-  const edit = revising && revising.text === text ? revising : undefined;
+  const edit = !regenerating && revising && revising.text === text ? revising : undefined;
   if (!edit) revising = undefined;
-  const held = edit && draft !== text ? draft : undefined;                     // the text waiting in the composer is not part of an edit
-  viewing.clear();                                           // a new message always belongs to the current version
+  // The text waiting in the composer is neither part of an edit nor of a regeneration.
+  const held = (edit || regenerating) && draft !== text ? draft : undefined;
+  clearViews();                                              // a new message always belongs to the current version
   let outcome: Outcome = 'sent';
   busy = true; draft = ''; status = ''; clarify = '';
   scope.revises = edit?.replaces ?? '';
+  scope.regenerates = regenerating?.message.id ?? '';      // the backend stores the prompt once and tags the new answer as the next version
+  if (regenerating) refreshComposerState();
   controller = new AbortController();
   const signal = controller.signal;
   try {
     await ensureSession(text);
     if (epoch !== revision) return outcome;
     chatModes.set(session!.id, mode);
-    if (intent !== 'decision' && intent !== 'export') {
+    if (intent !== 'decision' && intent !== 'export' && !regenerating?.plain) {
       const sid = session!.id;
       if (pendingDispatch?.session !== sid || pendingDispatch.text !== text) {
         pendingDispatch = { session: sid, text, id: crypto.randomUUID().replaceAll('-', '') };
@@ -1106,13 +1204,14 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
       const dispatched = await post<ChatDispatch>('/api/chat/dispatch', {
         workflow: 'chat', session_id: sid, request_id: pendingDispatch.id, text, default_lang: prefs.lang,
         mode: selection ?? mode, document_id: editor.doc?.id, image_options: options.image, research_options: options.research,
+        ...(regenerating?.scope ? { regenerate_scope: regenerating.scope } : {}),
         ...chosen,
       });
       if (epoch !== revision) return outcome;
       if (dispatched.choice && dispatched.choices?.length) {
-        draft = text;
+        draft = regenerating ? '' : text;
         outcome = 'pending';
-        pendingChoice = { text, kind: dispatched.choice, mode };
+        pendingChoice = { text, kind: dispatched.choice, mode, regenerating };
         showDialog(dispatched.choice === 'context' ? 'Welche Geschichte meinst du?' : 'Welches Dokument meinst du?',
           '<div class="organizer-menu">' + dispatched.choices.map(item =>
             button('choose-chat-target', item.label, 'text', 'button quiet', item.id)).join('') + '</div>');
@@ -1120,6 +1219,8 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
       }
       await refreshChatContext(sid, epoch);
       if (epoch !== revision) return outcome;
+      // A regenerated answer is an answer of the same kind: a text review or an export would store messages of their own.
+      if (regenerating && (dispatched.editorial || dispatched.manuscript_project_id)) throw new Error('regeneration_not_started');
       if (dispatched.editorial) {
         pendingDispatch = undefined;
         await editorialFromChat(dispatched.editorial, text, epoch);
@@ -1140,6 +1241,7 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
       }
       if (dispatched.activity && dispatched.activity !== 'auto') intent = dispatched.activity;
       pendingDispatch = undefined;
+      if (regenerating && intent !== 'research' && intent !== 'image') throw new Error('regeneration_not_started');
     }
     if (intent === 'clarify') {
       clarify = text;
@@ -1155,28 +1257,31 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
       await saveDecision(title, 'beschlossen', '');
       await record('assistant', 'Die Entscheidung steht im Decision Log.');
     } else {
-      await respond(intent, text, signal, epoch);
+      await respond(intent, text, signal, epoch, regenerating);
     }
   } catch (error) {
     if (epoch === revision) {
-      if (signal.aborted) { outcome = 'stopped'; setStatus('Antwort gestoppt.'); }
+      if (signal.aborted) { outcome = 'stopped'; setStatus(regenerating ? 'Neue Antwort abgebrochen. Deine bisherige Antwort bleibt erhalten.' : 'Antwort gestoppt.'); }
       else {
         outcome = 'failed';
-        draft = text;
+        if (!regenerating) draft = text;
         const message = error instanceof Error && error.message === 'question_required' ? 'Welche Frage möchtest du recherchieren?' :
           error instanceof Error && error.message === 'image_prompt_required' ? 'Was soll auf dem Bild zu sehen sein?' :
-            describe(error, 'Der Auftrag konnte nicht ausgeführt werden. Du kannst deine Nachricht erneut senden.');
+            error instanceof Error && error.message === 'regeneration_not_started' ? 'Die Anfrage wird nicht mehr als derselbe Auftrag erkannt, deshalb wurde nichts gestartet.' :
+              describe(error, regenerating ? 'Die neue Antwort konnte nicht erstellt werden.' : 'Der Auftrag konnte nicht ausgeführt werden. Du kannst deine Nachricht erneut senden.');
         setStatus(message);
       }
     }
   } finally {
     streamEnd();
     scope.revises = '';
+    scope.regenerates = '';
     if (outcome !== 'pending') revising = undefined;
     if (epoch === revision) {
       busy = false; controller = undefined;
       if (held !== undefined && outcome !== 'pending') draft = held;
-      render(clarify ? undefined : 'prompt');
+      // A regeneration changes one answer: the conversation is drawn again, the composer only changes its button and hint.
+      if (regenerating) { renderTranscript(); refreshComposerState(); } else render(clarify ? undefined : 'prompt');
       if (clarify) $('[data-action="clarify-tool"]')?.focus();
       refreshJobs();
       announce(status || 'Unterhaltung aktualisiert.');
@@ -1209,12 +1314,15 @@ function draftContext() {
   return editor.doc ? editor.body : '';
 }
 
-async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: string, signal: AbortSignal, epoch: number) {
+async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: string, signal: AbortSignal, epoch: number, regenerating?: Regenerating) {
   const original = session!;
   const revises = scope.revises ? nextRevision(messages, scope.revises) : undefined;
   const sent: Msg = { id: crypto.randomUUID(), role: 'user', content: text, ...(revises ? { meta: { revision: revises } } : {}) };
   // What the model sees is the conversation as it reads now: an edited message takes the place of the old one and what followed it.
-  const known = currentVersion([...messages, sent]).slice(0, -1);
+  // A regenerated answer sees what came before its prompt, never the answer it replaces or what followed that answer.
+  const shown = currentVersion(messages);
+  const known = regenerating ? shown.slice(0, Math.max(0, shown.findIndex(m => m.id === promptOf(shown, regenerating.message.id)?.id)))
+    : currentVersion([...messages, sent]).slice(0, -1);
   const prior = known.slice(-22).flatMap(m => {
     if (!m.meta?.kind) return [{ role: m.role, content: m.content }];
     if (m.meta.kind !== 'chat-task' || !validId(m.meta.job_id)) return [];
@@ -1231,12 +1339,14 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
   }
   if (signal.aborted || epoch !== revision) return;
   const writing = intent === 'story' || intent === 'article';
-  if (intent === 'game' || writing) await ensureProject(intent, text);
+  if ((intent === 'game' || writing) && !regenerating) await ensureProject(intent, text);
   if (signal.aborted || epoch !== revision) return;
 
-  messages.push(sent);
-  streamStart();
-  render();
+  if (!regenerating) {
+    messages.push(sent);
+    streamStart();
+    render();
+  }
   let partial = '';
   const token = (value: string) => {
     if (epoch !== revision) return;
@@ -1276,6 +1386,8 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
   if (epoch !== revision) return;
   messages = await api.messages(original.id);
   if (epoch !== revision) return;
+  // A new version of an answer is the text only: no new document, no draft offer, no stored question. The earlier version keeps its own.
+  if (regenerating) return;
   if (intent === 'game' && project) {
     const question = answer.split('\n').map(line => line.trim()).filter(line => line.endsWith('?')).at(-1);
     const reply = messages.at(-1);
@@ -1300,6 +1412,146 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
     const next = await api.project(activeProject.id);
     if (epoch === revision) project = next;
   }
+}
+
+// ---- regenerating an answer --------------------------------------------------------------------------------------------
+type RegenReply = RegenInfo & { allowed: boolean; message?: string; needs_choice?: boolean };
+
+/** The answer of the current version that stands for `id` (the id of any version of it). */
+const headOf = (id: string) => {
+  const target = messages.find(m => m.id === id);
+  return target ? currentVersion(messages).find(m => groupOf(m) === groupOf(target) && m.role === 'assistant') : undefined;
+};
+
+function focusRegen(id: string | undefined, fallbackFocus = false) {
+  const button = id && main.querySelector<HTMLElement>(`[data-action="regenerate-message"][data-value="${id}"]`);
+  if (button) button.focus();
+  else if (fallbackFocus) $('#prompt', main)?.focus();
+}
+
+async function startRegeneration(id: string, button: HTMLElement | undefined) {
+  if (button?.getAttribute('aria-disabled') === 'true') {
+    const reason = button.dataset.reason ?? 'Im Moment lässt sich diese Antwort nicht neu erstellen.';
+    actionNote(button, reason);
+    announce(reason);
+    return;
+  }
+  const head = headOf(id);
+  if (!head || busy || editing || !session) return;
+  if (!jobOf(head)) { await runRegeneration(head.id); return; }       // a chat answer: the same request again, nothing else is touched
+  const info = await json<RegenReply>(`/api/sessions/${session.id}/messages/${head.id}/regeneration`);
+  if (!info.allowed) {
+    const reason = info.message ?? 'Diese Antwort lässt sich im Moment nicht neu erstellen.';
+    actionNote(button, reason);
+    announce(reason);
+    return;
+  }
+  if (info.needs_choice) {
+    regenChoice = { id: head.id, info };
+    renderTranscript();
+    $('[data-regen-choice] [data-autofocus]', main)?.focus();
+    announce('Wähle, was neu erstellt werden soll. Bisherige Antworten, Bilder und Dateien bleiben erhalten.');
+    return;
+  }
+  await runRegeneration(head.id, undefined, info);
+}
+
+/** Sends the stored prompt of an answer again and stores the result as the next version of that answer. */
+async function runRegeneration(id: string, chosenScope?: string, info?: RegenInfo) {
+  const head = headOf(id);
+  const prompt = head && promptOf(currentVersion(messages), head.id);
+  if (!head || !prompt || busy) return;
+  const group = groupOf(head);
+  const plain = !jobOf(head);
+  const before = versionsOf(messages, group).length;
+  const epoch = revision;
+  regenChoice = undefined;
+  regenNotes.delete(group);
+  regen = { id: head.id, group, plain, scope: chosenScope };
+  streamStart(false);
+  renderTranscript();
+  const outcome = await submit(prompt.content, undefined, undefined, { message: head, scope: chosenScope, plain });
+  if (outcome === 'pending' || epoch !== revision) return;      // a question to the reader first (which story), or the reader left the chat
+  finishRegeneration(group, before, outcome, plain, info);
+}
+
+function finishRegeneration(group: string, before: number, outcome: Outcome, plain: boolean, info?: RegenInfo) {
+  const current = regen;
+  const versions = versionsOf(messages, group);
+  const made = versions.length > before;
+  if (outcome === 'sent' && made) {
+    regen = undefined;
+    if (plain) {
+      renderTranscript();
+      announce(`Neue Antwort ist fertig. Version ${versions.length} von ${versions.length}.`);
+    } else {
+      // The job of the new version runs: the earlier answer stays on screen until it is done.
+      setView(group, versions.length - 1);
+      regenWatch.add(group);
+      renderTranscript();
+      refreshJobs();
+      announce('Neue Antwort wird erstellt. Die bisherige Antwort bleibt sichtbar.');
+    }
+    const keep = document.activeElement;
+    if (!keep || keep === document.body || !main.contains(keep)) focusRegen(currentVersion(messages).find(m => groupOf(m) === group)?.id, true);
+    return;
+  }
+  if (outcome === 'stopped') {
+    regen = undefined;
+    renderTranscript();
+    announce('Neue Antwort abgebrochen. Deine bisherige Antwort bleibt erhalten.');
+    focusRegen(current?.id);
+    return;
+  }
+  const detail = outcome === 'failed' && status ? status : 'Es wurde keine neue Version gespeichert.';
+  if (regen) regen = { ...regen, failed: detail };
+  setStatus('');
+  renderTranscript();
+  announce('Die neue Antwort konnte nicht erstellt werden. Deine bisherige Antwort bleibt erhalten.');
+  $('[data-regen-failed] [data-action="regenerate-message"]', main)?.focus();
+}
+
+/** A job version replaces the earlier one on screen when it has finished, or says that it did not. */
+function onTasksChanged() {
+  for (const group of [...regenWatch]) {
+    const latest = versionsOf(messages, group).at(-1);
+    const job = latest && jobOf(latest);
+    const task = job && taskStore.get(job.id);
+    if (!job) { regenWatch.delete(group); continue; }
+    if (!task || !TERMINAL.has(task.status)) continue;
+    regenWatch.delete(group);
+    if (task.status === 'completed' || task.status === 'partial') {
+      setView(group);
+      renderTranscript();
+      const total = versionsOf(messages, group).length;
+      announce(`Neue Antwort ist fertig. Version ${total} von ${total}.`);
+    } else {
+      regenNotes.set(group, `Der Auftrag der neuen Version ist ${(statusInfo[task.status]?.label ?? task.status).toLowerCase()}. Die fehlgeschlagene Version bleibt über den Versionsschalter einsehbar.`);
+      renderTranscript();
+      announce('Die neue Antwort konnte nicht erstellt werden. Deine bisherige Antwort bleibt erhalten.');
+    }
+  }
+}
+
+/** Redraws the conversation when what the answers may do changed (a job ended, a task became known), not on every poll. */
+function syncRegeneration() {
+  if (route.view !== 'chat' || editing || busy) return;
+  const learn = (id: string) => {
+    if (taskStore.get(id) || unknownTasks.has(id)) return;
+    void taskStore.ensure(id).then(task => { if (!task) unknownTasks.add(id); });
+  };
+  for (const m of currentVersion(messages)) { const job = jobOf(m); if (job) learn(job.id); }
+  for (const group of regenWatch) for (const job of earlierJobs(messages, group)) learn(job.id);
+  onTasksChanged();
+  const before = regenSignature;
+  const probe = transcriptOf(messages, viewing);
+  const reading = [...probe.versions.values()].some(info => info.position < info.total);
+  const wanted = JSON.stringify([probe.list.map(m => {
+    const again = regenState(m, probe.list, reading);
+    const panel = regenJobPanel(m, probe.versions.get(m.id));
+    return [m.id, again ? again.blocked ?? 'ok' : '', panel ? 'job' : ''];
+  }), regenNotes.size, Boolean(regen), Boolean(regenChoice)]);
+  if (before && wanted !== before) renderTranscript();
 }
 
 // The button that was clicked last; copy actions give their answer there (a check mark, or the reason it failed).
@@ -1390,6 +1642,7 @@ function refreshVersionNotes() {
 
 function refreshJobs() {
   refreshVersionNotes();
+  syncRegeneration();
   const visible = new Set<string>();
   for (const card of main.querySelectorAll<HTMLElement>('[data-job]')) {
     const id = card.dataset.job!;
@@ -2163,6 +2416,26 @@ async function handle(action: string, value: string) {
       if (code) await copyText(code, 'Code in die Zwischenablage kopiert.');
       break;
     }
+    case 'regenerate-message': await startRegeneration(value, clicked); break;
+    case 'regen-scope': {
+      const [id, scopeId] = value.split(':');
+      if (regenChoice?.id === id) await runRegeneration(id!, scopeId, regenChoice.info);
+      break;
+    }
+    case 'regen-cancel':
+      regenChoice = undefined;
+      renderTranscript();
+      focusRegen(value);
+      announce('Abgebrochen. Nichts wurde geändert.');
+      break;
+    case 'regen-dismiss': {
+      const group = groupOf(messages.find(m => m.id === value) ?? { id: value, role: 'assistant', content: '' });
+      regenNotes.delete(group);
+      if (regen?.failed) regen = undefined;
+      renderTranscript();
+      focusRegen(value, true);
+      break;
+    }
     case 'edit-message': openEdit(value); break;
     case 'edit-cancel': askToLeaveEdit(); break;
     case 'edit-discard': closeEdit(true); break;
@@ -2175,21 +2448,22 @@ async function handle(action: string, value: string) {
       const [group, delta] = value.split(':');
       const total = versionsOf(messages, group!).length;
       const next = Math.min(total, Math.max(1, (viewing.get(group!) ?? total) + Number(delta)));
-      if (next === total) viewing.delete(group!); else viewing.set(group!, next);
+      setView(group!, next === total ? undefined : next);
       renderTranscript();
       const same = main.querySelector<HTMLButtonElement>(`[data-action="version-step"][data-value="${value}"]`);
       (same && !same.disabled ? same : main.querySelector<HTMLElement>(`[data-action="version-step"][data-value^="${group}:"]:not(:disabled)`))?.focus();
       refreshJobs();
-      announce(`Fassung ${next} von ${total}${next < total ? ': frühere Fassung' : ': aktuelle Fassung'}.`);
+      const noun = messages.find(m => m.id === group)?.role === 'assistant' ? 'Version' : 'Fassung';
+      announce(`${noun} ${next} von ${total}: ${next < total ? 'frühere' : 'aktuelle'} ${noun}.`);
       break;
     }
     case 'version-latest': {
       if (editing) break;
-      viewing.delete(value);
+      setView(value);
       renderTranscript();
       main.querySelector<HTMLElement>(`[data-action="version-step"][data-value="${value}:-1"]`)?.focus();
       refreshJobs();
-      announce('Aktuelle Fassung angezeigt.');
+      announce(messages.find(m => m.id === value)?.role === 'assistant' ? 'Aktuelle Version angezeigt.' : 'Aktuelle Fassung angezeigt.');
       break;
     }
     case 'reuse-message': {
@@ -2235,7 +2509,11 @@ async function handle(action: string, value: string) {
       pendingChoice = undefined;
       if (details.open) details.close();
       mode = pending.mode;
-      await submit(pending.text, undefined, pending.kind === 'context' ? {context_id: value} : {chapter_id: value});
+      const group = pending.regenerating && groupOf(pending.regenerating.message);
+      const before = group ? versionsOf(messages, group).length : 0;
+      const epoch = revision;
+      const outcome = await submit(pending.text, undefined, pending.kind === 'context' ? {context_id: value} : {chapter_id: value}, pending.regenerating);
+      if (group && pending.regenerating && epoch === revision) finishRegeneration(group, before, outcome, pending.regenerating.plain);
       break;
     }
     case 'open-doc': await openDocument(value); break;
@@ -2485,6 +2763,7 @@ window.addEventListener('online', () => refreshJobs());
 errorResolvers.push(code => taskFailure(code));
 bindComposerCount();
 bindCopyMenu();
+taskStore.subscribe(syncRegeneration);
 bindLibrary(() => { if (details.open) details.close(); });
 taskStore.start();
 let markKey = '';

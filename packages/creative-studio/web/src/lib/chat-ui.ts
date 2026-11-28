@@ -24,31 +24,37 @@ export type ActionContext = {
   canEdit: boolean;
   /** An editor is open: the version switch waits until it is closed. */
   locked?: boolean;
+  /** The answer can be made again: `blocked` says why not, in words, when the button has to wait. */
+  regenerate?: { blocked?: string };
 };
 
 const iconAction = (action: string, text: string, label: string, glyph: Parameters<typeof icon>[0], id: string, extra = '') =>
   `<button type="button" class="msg-action" data-action="${action}" data-value="${esc(id)}" aria-label="${esc(text)}: ${esc(label)}" title="${esc(text)}"${extra}>${icon(glyph)}</button>`;
 
-/** "Fassung 2 von 3" with a button for the earlier and the later version. */
-export function versionSwitch(info: VersionInfo, label: string, earlierActive = false, locked = false) {
+/** "Fassung 2 von 3" for an edited prompt, "Version 2 von 3" for a regenerated answer, with a button for the earlier and the later one. */
+export function versionSwitch(info: VersionInfo, label: string, earlierActive = false, locked = false, noun: 'Fassung' | 'Version' = 'Fassung') {
   const step = (delta: -1 | 1, text: string, glyph: 'left' | 'chevron', disabled: boolean) =>
     `<button type="button" class="msg-action version-step" data-action="version-step" data-value="${esc(info.group)}:${delta}" aria-label="${esc(text)}: ${esc(label)}" title="${esc(text)}"${disabled || locked ? ' disabled' : ''}>${icon(glyph)}</button>`;
-  return `<span class="version-switch" role="group" aria-label="Fassungen von ${esc(label)}" data-group="${esc(info.group)}">${step(-1, 'Frühere Fassung', 'left', info.position <= 1)}
-    <span class="version-count">Fassung ${info.position} von ${info.total}</span>${step(1, 'Spätere Fassung', 'chevron', info.position >= info.total)}</span>
-    ${info.position === info.total ? `<span class="version-note" data-version-note="${esc(info.group)}"${earlierActive ? '' : ' hidden'}>Ein Auftrag der früheren Fassung ist noch offen.</span>` : ''}`;
+  return `<span class="version-switch" role="group" aria-label="${noun === 'Version' ? 'Versionen der' : 'Fassungen von'} ${esc(label)}" data-group="${esc(info.group)}">${step(-1, `Frühere ${noun}`, 'left', info.position <= 1)}
+    <span class="version-count">${noun} ${info.position} von ${info.total}</span>${step(1, `Spätere ${noun}`, 'chevron', info.position >= info.total)}</span>
+    ${info.position === info.total ? `<span class="version-note" data-version-note="${esc(info.group)}"${earlierActive ? '' : ' hidden'}>Ein Auftrag der früheren ${noun === 'Version' ? 'Version' : 'Fassung'} ist noch offen.</span>` : ''}`;
 }
 
 export function messageActions(m: ChatMessage, ctx: ActionContext = { canEdit: false }): string {
   const text = hasText(m);
-  if (!text && !ctx.version) return '';
+  if (!text && !ctx.version && !ctx.regenerate) return '';
   const user = m.role === 'user';
   const label = user ? 'Deine Nachricht' : 'Antwort';
   const act = (action: string, name: string, glyph: Parameters<typeof icon>[0], extra = '') => iconAction(action, name, label, glyph, m.id, extra);
   const copy = text ? act('copy-message', 'Kopieren', 'copy') + (!user && hasMarkdown(m.content)
     ? act('copy-menu', 'Weitere Kopieroptionen', 'down', ' aria-haspopup="menu" aria-expanded="false"') : '') : '';
+  // A button that has to wait stays reachable (aria-disabled, not disabled) so a click explains why.
+  const again = ctx.regenerate ? (ctx.regenerate.blocked
+    ? `<button type="button" class="msg-action" data-action="regenerate-message" data-value="${esc(m.id)}" data-reason="${esc(ctx.regenerate.blocked)}" aria-disabled="true" aria-label="Antwort erneut generieren, im Moment nicht möglich" title="Antwort erneut generieren: ${esc(ctx.regenerate.blocked)}">${icon('refresh')}</button>`
+    : `<button type="button" class="msg-action" data-action="regenerate-message" data-value="${esc(m.id)}" aria-label="Antwort erneut generieren" title="Antwort erneut generieren">${icon('refresh')}</button>`) : '';
   const own = user ? `${text && ctx.canEdit ? act('edit-message', 'Bearbeiten', 'pencil') : ''}${copy}${text ? act('reuse-message', 'In die Eingabe übernehmen', 'turn') : ''}`
-    : `${copy}${text ? act('save-message', 'Als Dokument speichern', 'text') : ''}`;
-  return `<div class="msg-actions" role="group" aria-label="Aktionen für ${esc(label)}">${own}${ctx.version ? versionSwitch(ctx.version, label, ctx.earlierActive, ctx.locked) : ''}</div>`;
+    : `${copy}${again}${text ? act('save-message', 'Als Dokument speichern', 'text') : ''}`;
+  return `<div class="msg-actions" role="group" aria-label="Aktionen für ${esc(label)}">${own}${ctx.version ? versionSwitch(ctx.version, label, ctx.earlierActive, ctx.locked, user ? 'Fassung' : 'Version') : ''}</div>`;
 }
 
 /** The two copy formats of an answer, opened from its "more" button. */
@@ -134,6 +140,53 @@ export function copyFailed(button: HTMLElement | null | undefined, content?: Ele
   if (content) { const range = document.createRange(); range.selectNodeContents(content); const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range); }
 }
 
+// ---- regenerating an answer ---------------------------------------------------------------------------------------------
+export type RegenScope = { id: string; label: string; keeps: string[] };
+export type RegenInfo = { kind: string; scopes: RegenScope[]; artifacts?: { document?: boolean; image?: boolean; export?: boolean } };
+
+const keepsText = (keeps: string[]) => keeps.length ? keeps.join(' und ') + (keeps.length === 1 ? ' bleibt' : ' bleiben') + ' unverändert.' : '';
+
+/** When a new version would also touch a picture, a file or a long run, the reader chooses what is made again, in the message itself. */
+export function regenerationChoiceMarkup(id: string, info: RegenInfo) {
+  const research = info.kind === 'research';
+  const title = research ? 'Die Recherche neu starten?' : 'Was soll neu erstellt werden?';
+  const note = research ? 'Eine neue Recherche braucht wieder Zeit und Rechenleistung. Das bisherige Dossier bleibt erhalten.'
+    : 'Alle bisherigen Antworten, Bilder, Dateien und Dokumente bleiben in jedem Fall erhalten. Die neue Version ist ein eigener Auftrag.';
+  return `<div class="regen-choice" role="group" aria-labelledby="regen-title-${esc(id)}" data-regen-choice><p class="regen-title" id="regen-title-${esc(id)}">${title}</p>
+    <p class="regen-keep">${note}</p>
+    <ul class="regen-options">${info.scopes.map((scope, index) => `<li><button type="button" class="button${index === info.scopes.length - 1 && info.scopes.length > 1 ? '' : ' primary'}" data-action="regen-scope" data-value="${esc(id)}:${esc(scope.id)}"${index === 0 ? ' data-autofocus' : ''}>${esc(scope.label)}</button>
+      ${keepsText(scope.keeps) ? `<p class="regen-keep">${esc(keepsText(scope.keeps))}</p>` : ''}</li>`).join('')}</ul>
+    <div class="regen-actions"><button type="button" class="button quiet" data-action="regen-cancel" data-value="${esc(id)}">Abbrechen</button></div></div>`;
+}
+
+/** An attempt that did not produce a new version: the earlier answer is untouched and a new try is one click away. */
+export function regenerationFailureMarkup(id: string, detail: string) {
+  return `<div class="regen-status is-error" role="alert" data-regen-failed><p class="regen-title">Die neue Antwort konnte nicht erstellt werden.</p>
+    ${detail ? `<p>${esc(detail)}</p>` : ''}<p class="regen-keep">Deine bisherige Antwort bleibt erhalten.</p>
+    <div class="regen-actions"><button type="button" class="button" data-action="regenerate-message" data-value="${esc(id)}">${icon('refresh')}<span>Erneut versuchen</span></button>
+    <button type="button" class="button quiet" data-action="regen-dismiss" data-value="${esc(id)}">Schließen</button></div></div>`;
+}
+
+/** Under the earlier version that stays on screen while the job of the new one runs: its real state (the shared task block) and the way to it. */
+export function regenerationJobMarkup(group: string, host: string) {
+  return `<div class="regen-status" data-regen-job="${esc(group)}"><p class="regen-title">Neue Antwort wird erstellt.</p>${host}
+    <p class="regen-keep">Die bisherige Antwort bleibt sichtbar, bis die neue fertig ist. Der Auftrag wird nicht abgebrochen, wenn du hier bleibst.</p>
+    <div class="regen-actions"><button type="button" class="button quiet" data-action="version-latest" data-value="${esc(group)}">Neue Version anzeigen</button></div></div>`;
+}
+
+/** Says next to the actions why a button cannot act now; used for a click on a button that has to wait. */
+export function actionNote(button: HTMLElement | null | undefined, text: string, tone: 'warn' | 'bad' = 'warn') {
+  const actions = button?.closest('.msg-actions');
+  if (!actions) return;
+  actions.querySelector('.msg-feedback')?.remove();
+  const note = document.createElement('span');
+  note.className = 'msg-feedback';
+  note.dataset.tone = tone;
+  note.textContent = text;
+  actions.append(note);
+  window.setTimeout(() => note.remove(), 12000);
+}
+
 // ---- editing a message ------------------------------------------------------------------------------------------------
 export type EditState = {
   /** `id` is the message the editor was opened on, `head` the message of the current version it will replace, `current` its text. */
@@ -209,6 +262,15 @@ export function streamingMarkup(mark: () => string) {
     <div class="prose" id="streaming"></div></div></article>`;
 }
 
+/** Under the answer that is being made again: the real state of the request, with its clock and a stop button. */
+export function regenerationMarkup() {
+  return `<div class="regen-status" data-regen-status><p class="regen-title">Neue Antwort wird erstellt.</p>
+    <p class="stream-status" data-phase="${stream.phase}" role="status"><span class="stream-dot" aria-hidden="true"></span><span class="stream-text">${esc(statusText(stream.phase, 0, 0))}</span>
+      <time class="stream-clock" data-stream-clock>0 s</time></p>
+    <p class="regen-keep">Die bisherige Antwort bleibt sichtbar, bis die neue fertig ist.</p>
+    <div class="regen-actions"><button type="button" class="button quiet" data-action="stop">${icon('stop')}<span>Stopp</span></button></div></div>`;
+}
+
 const words = (text: string) => (text.trim().match(/\S+/g) ?? []).length;
 
 const nearBottom = () => document.documentElement.scrollHeight - (window.scrollY + window.innerHeight) < 160;
@@ -229,11 +291,11 @@ function paint() {
   if (follow) toBottom();
 }
 
-export function streamStart() {
+export function streamStart(scroll = true) {
   streamEnd();
   Object.assign(stream, { active: true, started: Date.now(), phase: 'sending', text: '', lastRender: 0 });
-  announce('Antwort wird erzeugt.');
-  window.setTimeout(() => { if (stream.active) toBottom(); }, 0);      // the new message is drawn right after this call
+  announce(scroll ? 'Antwort wird erzeugt.' : 'Neue Antwort wird erstellt.');
+  if (scroll) window.setTimeout(() => { if (stream.active) toBottom(); }, 0);      // the new message is drawn right after this call
   stream.timer = window.setInterval(() => {
     const clock = $('[data-stream-clock]');
     if (clock) clock.textContent = span((Date.now() - stream.started) / 1000);

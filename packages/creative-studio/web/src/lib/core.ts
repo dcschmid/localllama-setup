@@ -32,12 +32,14 @@ export const ALIAS_FOR: Record<string, Alias> = {
 };
 
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly code: string) { super(code); }
+  /** `detail` is the sentence the backend wrote for the reader, where it has one (a refused regeneration says why). */
+  constructor(readonly status: number, readonly code: string, readonly detail?: string) { super(code); }
 }
 
 /** While an edited message is sent, every request names the message it revises: the backend stores the new text as a version of it. */
-export const scope = { revises: '' };
-const scoped = (): Record<string, string> => scope.revises ? { 'X-Studio-Revises': scope.revises } : {};
+export const scope = { revises: '', regenerates: '' };
+const scoped = (): Record<string, string> => ({ ...(scope.revises ? { 'X-Studio-Revises': scope.revises } : {}),
+  ...(scope.regenerates ? { 'X-Studio-Regenerates': scope.regenerates } : {}) });
 
 export async function json<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
@@ -46,7 +48,7 @@ export async function json<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    throw new ApiError(res.status, body?.error ?? 'request_failed');
+    throw new ApiError(res.status, body?.error ?? 'request_failed', typeof body?.message === 'string' ? body.message : undefined);
   }
   return res.status === 204 ? ({} as T) : res.json();
 }
@@ -106,7 +108,7 @@ export async function stream(path: string, body: object, onToken: (text: string)
   });
   if (!res.ok || !res.body) {
     const error = await res.json().catch(() => null);
-    throw new ApiError(res.status, error?.error ?? 'stream_unavailable');
+    throw new ApiError(res.status, error?.error ?? 'stream_unavailable', typeof error?.message === 'string' ? error.message : undefined);
   }
   const reader = res.body.getReader();
   const dec = new TextDecoder();

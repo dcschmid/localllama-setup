@@ -1,7 +1,7 @@
-// Versions of a sent message (the same rule as `libexec/creative_studio_revisions.py`).
+// Versions of a message: an edited prompt and a regenerated answer (the same rule as `libexec/creative_studio_revisions.py`).
 //
-// Editing never rewrites a message. The edited text is stored as a new user message whose `meta.revision` names the message it
-// replaces. The conversation the reader sees is the current version: a revision takes the place of the visible member of its
+// Nothing is ever rewritten. An edited prompt is stored as a new user message, a regenerated answer as a new assistant message,
+// and both carry a `meta.revision` that names the message they replace. The conversation the reader sees is the current version: a revision takes the place of the visible member of its
 // group, and everything that followed that member stays, unchanged, in the earlier version. Earlier versions keep their own
 // answers, jobs and files and can be opened with the version switch.
 import type { Msg } from './core';
@@ -19,8 +19,22 @@ export function revisionOf(message: Msg): Revision | undefined {
     ? value as Revision : undefined;
 }
 export const groupOf = (message: Msg) => revisionOf(message)?.group ?? message.id;
-/** The versions of one message in the order they were made. */
-export const versionsOf = (all: Msg[], group: string) => all.filter(m => m.role === 'user' && groupOf(m) === group);
+// The members of every group, built once per message list: a long chat asks for the versions of many messages.
+let indexed: { all: Msg[]; length: number; groups: Map<string, Msg[]> } | undefined;
+function groupsOf(all: Msg[]) {
+  if (indexed?.all === all && indexed.length === all.length) return indexed.groups;
+  const groups = new Map<string, Msg[]>();
+  for (const message of all) {
+    const group = groupOf(message);
+    const members = groups.get(group);
+    if (members) members.push(message); else groups.set(group, [message]);
+  }
+  indexed = { all, length: all.length, groups };
+  return groups;
+}
+
+/** The versions of one message (a prompt or an answer) in the order they were made. */
+export const versionsOf = (all: Msg[], group: string) => groupsOf(all).get(group) ?? [];
 
 /** The current version: a revision replaces the visible member of its group and everything after it. */
 export function currentVersion(all: Msg[]): Msg[] {
@@ -41,7 +55,7 @@ function shownWith(all: Msg[], viewing: ReadonlyMap<string, number>): Msg[] {
   const shown = currentVersion(all);
   const at = shown.findIndex(message => {
     const chosen = viewing.get(groupOf(message));
-    return message.role === 'user' && chosen !== undefined && chosen < versionsOf(all, groupOf(message)).length;
+    return chosen !== undefined && chosen < versionsOf(all, groupOf(message)).length;
   });
   if (at < 0) return shown;
   const group = groupOf(shown[at]!);
@@ -56,7 +70,6 @@ export function transcriptOf(all: Msg[], viewing: ReadonlyMap<string, number>) {
   const list = shownWith(all, viewing);
   const versions = new Map<string, VersionInfo>();
   for (const message of list) {
-    if (message.role !== 'user') continue;
     const group = groupOf(message);
     const members = versionsOf(all, group);
     if (members.length > 1) versions.set(message.id, { group, position: members.indexOf(message) + 1, total: members.length, ids: members.map(m => m.id) });
@@ -87,8 +100,21 @@ export function earlierJobs(all: Msg[], group: string): JobRef[] {
 
 /** The revision a new version of `id` will carry, for the message that is shown before the backend has stored it. */
 export function nextRevision(all: Msg[], id: string): Revision | undefined {
-  const target = all.find(m => m.id === id && m.role === 'user');
+  const target = all.find(m => m.id === id);
   if (!target) return undefined;
   const group = groupOf(target);
   return { group, n: versionsOf(all, group).length + 1, replaces: id };
 }
+
+/** The prompt an answer belongs to: the nearest user message before it in the list that is shown. */
+export function promptOf(list: Msg[], answerId: string): Msg | undefined {
+  const at = list.findIndex(m => m.id === answerId);
+  return at < 0 ? undefined : list.slice(0, at).reverse().find(m => m.role === 'user');
+}
+
+/** The job an answer carries, if it is a job card. */
+export const jobOf = (message: Msg): JobRef | undefined => {
+  const kind = String(message.meta?.kind ?? '');
+  const id = message.meta?.job_id;
+  return JOB_KINDS.has(kind) && validId(id) ? { kind, id } : undefined;
+};

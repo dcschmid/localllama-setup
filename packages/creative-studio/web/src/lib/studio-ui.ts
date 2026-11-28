@@ -188,6 +188,7 @@ const errors: Record<string, string> = {
 };
 
 export function describe(error: unknown, fallback = 'Die Aktion ist fehlgeschlagen. Bitte versuche es erneut.') {
+  if (error instanceof ApiError && error.code === 'regeneration_blocked' && error.detail) return error.detail;
   return error instanceof ApiError ? errors[error.code] ?? visualErrors[error.code.split(':')[0]] ?? fallback : fallback;
 }
 

@@ -481,6 +481,19 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .msg-action .icon { inline-size: 1rem; block-size: 1rem; }
 /* Fingers need more room than a pointer. */
 @media (pointer: coarse) { .msg-action { min-block-size: var(--hit); min-inline-size: var(--hit); } .msg-actions { gap: .15rem; } }
+/* Regenerating an answer: the state under the answer that stays on screen, and the choice before a job with a picture or a file. */
+.regen-status, .regen-choice { display: grid; gap: .5rem; margin-block: .9rem; padding: .8rem .95rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); max-inline-size: 44rem; }
+.regen-title { margin: 0; font-weight: 650; }
+.regen-keep { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.45; }
+.regen-status .stream-status { margin: 0; }
+.regen-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.regen-actions .button .icon { inline-size: 1rem; block-size: 1rem; }
+.regen-status.is-error { border-color: color-mix(in srgb, var(--state-bad) 50%, var(--line)); background: var(--tone-wash-bad); }
+.regen-options { display: grid; gap: .7rem; padding: 0; margin: 0; list-style: none; }
+.regen-options li { display: grid; gap: .25rem; justify-items: start; }
+.regen-options .button { white-space: normal; text-align: start; }
+.msg-action[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.msg-action[aria-disabled="true"]:hover { background: transparent; color: var(--muted); }
 .version-banner { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin: 0 0 .7rem; color: var(--muted); font-size: var(--text-sm); line-height: 1.45; }
 .version-banner .button { min-block-size: 2rem; padding-inline: .6rem; }
 .version-switch { display: inline-flex; align-items: center; margin-inline-start: .3rem; }

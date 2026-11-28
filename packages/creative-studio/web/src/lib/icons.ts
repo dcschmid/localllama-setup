@@ -24,6 +24,7 @@ const paths = {
   trash: '<path d="M4 7h16m-2 0-1 13H7L6 7m3 0V4h6v3m-5 4v5m4-5v5"/>',
   copy: '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V6a2 2 0 0 1 2-2h8"/>',
   stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.3-4M4 4v4h4M4 13a8 8 0 0 0 14.3 4M20 20v-4h-4"/>',
   pencil: '<path d="m4 20 1-4.2L16.3 4.5a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19zM14.5 6.3l3.2 3.2"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   down: '<path d="m6 9 6 6 6-6"/>',

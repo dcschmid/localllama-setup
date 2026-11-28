@@ -13,7 +13,9 @@ import zlib
 import zipfile
 import sys
 import tempfile
+import time
 import unittest
+import uuid
 from pathlib import Path
 from unittest import mock
 
@@ -1502,14 +1504,50 @@ def serve_fixture(port):
                 return self.send({"error": "not_found"}, 404)
             job = self.jobs[identifier]
             if parts[-2] == "files":
-                return self.send(png(job["request"]["size"]))
+                return self.send(png(job["request"].get("size", "1024x576")))
             return self.send(job)
 
+        calls = {}
+
+        def chat(self, request):
+            """A stand-in for the model router: the answer names the prompt and how often it was asked, so versions differ.
+
+            A marker in the prompt steers one call: {{fail:2}} makes the second request for that prompt fail, {{slow:2}} streams it slowly,
+            {{empty:2}} answers with nothing. Without a marker the answer arrives in three parts."""
+            last = [m for m in request.get("messages", []) if m.get("role") == "user"][-1]["content"]
+            marker = re.search(r"\{\{(fail|slow|empty):(\d+)\}\}", last)
+            prompt = re.sub(r"\s*\{\{[^}]*\}\}", "", last)
+            key = prompt[:200]
+            self.calls[key] = count = self.calls.get(key, 0) + 1
+            action = marker[1] if marker and int(marker[2]) == count else None
+            if action == "fail":
+                return self.send({"error": "boom"}, 500)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            parts = [] if action == "empty" else (
+                [f"Teil {i} " for i in range(60)] if action == "slow" else [f"Antwort {count} ", f"auf: {prompt[:80]}", f" (Anfrage {count})."])
+            for part in [*parts, None]:
+                frame = b"data: [DONE]\n\n" if part is None else ("data: " + json.dumps({"choices": [{"delta": {"content": part}}]}) + "\n\n").encode()
+                try:
+                    self.wfile.write(b"%x\r\n" % len(frame) + frame + b"\r\n")
+                    self.wfile.flush()
+                except OSError:
+                    return
+                time.sleep(0.25 if action == "slow" else 0.12)
+            try:
+                self.wfile.write(b"0\r\n\r\n")
+            except OSError:
+                pass
+
         def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if self.path == "/v1/chat/completions":
+                return self.chat(body)
             assert self.path == "/studio/api/jobs"
-            request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            identifier = self.headers["Idempotency-Key"]
-            self.jobs.setdefault(identifier, {"id": identifier, "image_id": identifier, "status": "completed", "request": request})
+            identifier = self.headers.get("Idempotency-Key") or uuid.uuid4().hex
+            self.jobs.setdefault(identifier, {"id": identifier, "image_id": identifier, "status": "completed", "request": body})
             return self.send(self.jobs[identifier], 202)
 
         def log_message(self, *_):

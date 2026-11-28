@@ -12,14 +12,28 @@ browser applies the same rule to draw the transcript and to offer the earlier ve
 
 The handler of a request names the message being revised in the ``X-Studio-Revises`` header. ``claim`` is called by ``store_message``
 for every user message and tags the first one stored while the request is handled, whichever endpoint stores it.
+
+A regenerated answer is a version of the same kind: the request names the answer in ``X-Studio-Regenerates``. The user message of the
+prompt stays the only one (the request does not store it again), and ``claim_answer`` tags the first assistant message stored while the
+request is handled with ``revision`` (group, number, replaced answer). Everything that followed the replaced answer moves, unchanged,
+into the earlier version. An attempt that stores no answer is written to ``regeneration_log``.
 """
 import contextlib
 import json
 import re
 import threading
+import time
+import uuid
 
 ID = re.compile(r"[a-f0-9]{32}")
 _scope = threading.local()
+_running, _running_lock = set(), threading.Lock()
+
+MIGRATION = """
+CREATE TABLE regeneration_log(id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+    message_id TEXT NOT NULL, group_id TEXT NOT NULL, state TEXT NOT NULL, error TEXT, created REAL NOT NULL);
+CREATE INDEX regeneration_log_group ON regeneration_log(group_id, created DESC);
+"""
 
 
 def _meta(value):
@@ -38,14 +52,54 @@ def group_of(row):
     return (revision.get("group") if isinstance(revision, dict) else None) or row["id"]
 
 
+class Scope:
+    """What one request revises or regenerates, and what became of it."""
+    def __init__(self, revises, regenerates):
+        self.revises = revises if isinstance(revises, str) and ID.fullmatch(revises) else None
+        self.regenerates = regenerates if isinstance(regenerates, str) and ID.fullmatch(regenerates) else None
+        self.group = self.session = self.error = None
+        self.claimed = False
+
+
 @contextlib.contextmanager
-def request(target):
-    """While one request is handled: the next stored user message revises ``target`` (a message id from the header)."""
-    _scope.target = target if isinstance(target, str) and ID.fullmatch(target) else None
+def request(target, regenerates=None):
+    """While one request is handled: the next stored user message revises ``target``, the next stored answer regenerates ``regenerates``."""
+    scope = _scope.current = Scope(target, regenerates)
     try:
-        yield
+        yield scope
     finally:
-        _scope.target = None
+        _scope.current = None
+        if scope.group:
+            end(scope.group)
+
+
+def current_scope():
+    return getattr(_scope, "current", None)
+
+
+def regenerating():
+    """True while the request regenerates an answer: the prompt is already stored and is not stored again."""
+    scope = current_scope()
+    return bool(scope and scope.regenerates)
+
+
+def begin(group):
+    """Marks the answer slot as being regenerated. False when another request already does it."""
+    with _running_lock:
+        if group in _running:
+            return False
+        _running.add(group)
+        return True
+
+
+def end(group):
+    with _running_lock:
+        _running.discard(group)
+
+
+def running(group):
+    with _running_lock:
+        return group in _running
 
 
 def claim(conn, session_id, meta):
@@ -53,17 +107,46 @@ def claim(conn, session_id, meta):
 
     A header that names no user message of this chat is ignored: the message is then stored as an ordinary new message.
     """
-    target = getattr(_scope, "target", None)
+    scope = current_scope()
+    target = scope.revises if scope else None
     if not target:
         return meta
-    _scope.target = None                       # a request revises with one message
+    scope.revises = None                       # a request revises with one message
     row = conn.execute("SELECT id,role,meta FROM messages WHERE id=? AND session_id=?", (target, session_id)).fetchone()
     if not row or row["role"] != "user":
         return meta
+    return {**(meta or {}), "revision": _next(conn, session_id, row, "user")}
+
+
+def _next(conn, session_id, row, role):
     group = group_of(row)
-    versions = conn.execute("""SELECT count(*) FROM messages WHERE session_id=? AND role='user' AND (id=? OR
-        CASE WHEN json_valid(meta) THEN json_extract(meta,'$.revision.group') END=?)""", (session_id, group, group)).fetchone()[0]
-    return {**(meta or {}), "revision": {"group": group, "n": versions + 1, "replaces": row["id"]}}
+    versions = conn.execute("""SELECT count(*) FROM messages WHERE session_id=? AND role=? AND (id=? OR
+        CASE WHEN json_valid(meta) THEN json_extract(meta,'$.revision.group') END=?)""", (session_id, role, group, group)).fetchone()[0]
+    return {"group": group, "n": versions + 1, "replaces": row["id"]}
+
+
+def claim_answer(conn, session_id, meta):
+    """Tag the first answer stored by a regenerating request as the next version of the answer it replaces."""
+    scope = current_scope()
+    target = scope.regenerates if scope else None
+    if not target or scope.claimed:
+        return meta
+    row = conn.execute("SELECT id,role,meta FROM messages WHERE id=? AND session_id=?", (target, session_id)).fetchone()
+    if not row or row["role"] != "assistant":
+        return meta
+    scope.claimed = True
+    return {**(meta or {}), "revision": _next(conn, session_id, row, "assistant")}
+
+
+def log_attempt(conn, session_id, message_id, group, state, error=None):
+    """The record of an attempt that produced no new version."""
+    conn.execute("INSERT INTO regeneration_log(id,session_id,message_id,group_id,state,error,created) VALUES(?,?,?,?,?,?,?)",
+                 (uuid.uuid4().hex, session_id, message_id, group, state, (error or "")[:300] or None, time.time()))
+
+
+def last_failure(conn, group):
+    row = conn.execute("SELECT state,error,created FROM regeneration_log WHERE group_id=? ORDER BY created DESC LIMIT 1", (group,)).fetchone()
+    return dict(row) if row else None
 
 
 def current(rows):
