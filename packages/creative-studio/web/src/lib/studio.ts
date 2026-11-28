@@ -106,7 +106,7 @@ const linkFor = (id: string): Link => {
 const taskDocuments = new Map<string, Document>();
 let pendingDispatch: { session: string; text: string; id: string } | undefined;
 let pendingChoice: { text: string; kind: 'context' | 'document'; mode: Mode } | undefined;
-let worldHint: { name: string; count: number } | null = null;
+let worldHint: { name: string; count: number; folder_id: string } | null = null;
 const activities: Record<Mode, string> = {
   auto: 'Automatisch erkennen', story: 'Geschichte / Roman', research: 'Deep Research',
   image: 'Bilder erstellen', article: 'Artikel / Devlog', game: 'Spielideen', chat: 'Chat',
@@ -453,7 +453,7 @@ function chatView() {
       <header class="chat-heading"><div class="organizer-title-row"><h1 id="chat-title">${esc(title)}</h1>
         ${session ? organizer.menuButton(chatEntry(session)) : ''}</div><div class="project-context">
         ${project && project.kind !== 'custom' ? `<span class="chat-context">${storyProject(project) ? 'Geschichte' : esc(kindLabel(project.kind))}</span>` : ''}
-        ${worldHint ? `<span class="chat-context">Weltwissen: ${esc(worldHint.name)} aktiv</span>` : ''}
+        ${worldHint ? button('organizer-knowledge', `Weltwissen: ${worldHint.name} aktiv`, 'book', 'button quiet', 'folder/' + worldHint.folder_id) : ''}
         ${session ? button('contents', 'Inhalte', 'book') : ''}
         ${storyProject(project) ? button('production-plan', 'Story-Planung', 'book', 'button quiet', project?.id)
           + button('visual-profile', 'Bildstil', undefined, 'button quiet', project?.id) : ''}
@@ -629,7 +629,7 @@ async function loadRoute(focus = false) {
       session = nextSession;
       if (session) mode = chatModes.get(session.id) ?? 'auto';
       worldHint = null;
-      if (session) void json<{ name: string; count: number } | null>('/api/folders/hint?session=' + session.id)
+      if (session) void json<{ name: string; count: number; folder_id: string } | null>('/api/folders/hint?session=' + session.id)
         .then(hint => { if (hint && route.view === 'chat' && session?.id === nextSession?.id && revision === epoch) { worldHint = hint; render(); } })
         .catch(() => {});
       organizer.reveal(nextSession?.folder_id ?? nextDocument?.folder_id ?? undefined);

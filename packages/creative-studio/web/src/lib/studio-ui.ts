@@ -172,6 +172,13 @@ const errors: Record<string, string> = {
   organizer_work_running: 'Für diese Inhalte läuft noch ein Auftrag. Warte auf das Ergebnis oder brich den Auftrag im Chat ab.',
   organizer_image_in_use: 'Das Bild wird noch verwendet. Entferne zuerst die Verknüpfungen oder stelle das Bild wieder her.',
   attachment_too_large: 'Anhänge dürfen höchstens 10 MB groß sein.',
+  knowledge_field_invalid: 'Prüfe die Angaben: Titel und Inhalt dürfen nicht leer sein, der Inhalt höchstens 20.000 Zeichen lang.',
+  knowledge_stale: 'Der Eintrag wurde inzwischen geändert. Schließe den Dialog und öffne ihn erneut, um die aktuelle Fassung zu sehen.',
+  knowledge_entry_missing: 'Dieser Eintrag existiert nicht mehr.',
+  knowledge_suggestion_missing: 'Dieser Vorschlag wurde bereits bearbeitet.',
+  knowledge_version_missing: 'Diese Version ist nicht mehr verfügbar.',
+  knowledge_status_invalid: 'Dieser Status ist nicht möglich.',
+  knowledge_profile_invalid: 'Prüfe Stil und Format des Bildstils.',
 };
 
 export function describe(error: unknown, fallback = 'Die Aktion ist fehlgeschlagen. Bitte versuche es erneut.') {
