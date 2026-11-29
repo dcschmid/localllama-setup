@@ -34,3 +34,8 @@
 .mc-rate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-2); }
 .mc-rate-grid label { display: grid; gap: .2rem; font-size: var(--text-sm); }
 .mc-variant { margin-block: var(--space-2); }
+
+.mm { display: grid; gap: var(--space-3); }
+.mm-model { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-2) var(--space-3); background: var(--surface); }
+.mm-model h3 { margin: 0; font-size: var(--text-lg, 1.1rem); display: flex; flex-wrap: wrap; gap: .4rem; align-items: baseline; }
+.mm-model > p { margin: .3rem 0; font-size: var(--text-sm); }

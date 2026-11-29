@@ -234,7 +234,11 @@ export class Organizer {
       if (heading) heading.textContent = folder.name;
     } else if (view === 'chats') {
       const query = new URLSearchParams({ q: this.query, sort: this.sort });
-      entries = (await json<Session[]>('/api/sessions?' + query)).map(chatEntry);
+      // The place of a chat is the name of its folder: when the list is drawn before the navigation has delivered the folders, ask for them here.
+      const [sessions, folders] = await Promise.all([json<Session[]>('/api/sessions?' + query),
+        this.folderEntries.length ? Promise.resolve(this.folderEntries) : this.fetchFolders().catch(() => [] as Entry[])]);
+      if (!this.folderEntries.length) this.folderEntries = folders;
+      entries = sessions.map(chatEntry);
     } else {
       if (view === 'trash') {
         const trash = await json<{ entries: Entry[]; pending_images: number }>(endpoint('trash?summary=1'));

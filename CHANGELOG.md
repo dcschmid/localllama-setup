@@ -11,8 +11,12 @@
   Fassung getrennt vom unveränderten Original. Fünf feste englische Testaufträge A bis E (versioniert).
 - Geändert: Auto-Compaction bei 85 % behält Systemnachrichten (Ordnerwissen, Story-Bibeln, Figurendaten) wörtlich und fasst mit dem Modell des Chats zusammen, statt ein anderes Modell zu laden.
 - Geändert: Solange ein Vergleich läuft, lehnt der Chat neue Nachrichten ab (`comparison_running`), statt das Modell unter dem Vergleich zu wechseln.
+- Neu: Dialog „Modelle“ (Werkzeugoptionen): Register mit Dateistatus, Prüfsumme (auf Knopfdruck), Router- und 256K-Stand, Lizenz-, Freigabe- und Uncensored-Status, und ein Favorit als Standard für neue Chats.
+- Behoben: Ein endgültig gelöschter Chat ließ seine Bildversionen zurück (`image_versions` ohne Chat). Sie werden jetzt mit dem Chat entfernt, die Dateien räumt `imageedit.sweep` danach auf. Bereits entstandene
+  Waisen wurden nicht angefasst.
+- Behoben: Die Chat-Liste zeigte den Ordnernamen nicht, wenn sie vor der Navigation fertig war (vorhandene Wettlaufbedingung); sie lädt die Ordner jetzt selbst nach.
 - Dokumentation: `docs/creative-studio/MODEL_COMPARISON.md`, `docs/MODEL-LICENSES.md` Abschnitt 4, `docs/MODELS.md`.
-- Tests: `creative-studio-models.py` (30, Fake-Router), `creative-studio-models.mjs` (11 Firefox-Prüfungen mit axe), `creative-studio-models-real.py` (echte Läufe).
+- Tests: `creative-studio-models.py` (31, Fake-Router), `creative-studio-models.mjs` (12 Firefox-Prüfungen mit axe), `creative-studio-models-real.py` (echte Läufe).
 ## 2026.11-image-edit-local - Lokale Bildänderungen statt Neugenerierung
 
 - Behoben: Eine Änderung an einem benannten Teil des Bildes („den dunkelblauen Becher in einen gelben“) wurde als Lichtänderung gelesen (Wörter wie „Lichtreflexionen“, „Schatten“, „Farbe“) und lief als

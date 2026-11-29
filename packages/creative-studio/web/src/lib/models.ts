@@ -10,7 +10,7 @@ export type ModelInfo = {
   router: { known: boolean; state: string | null; context_ok: boolean; configuration: Record<string, string | boolean> | null };
   long_context: { verdict: string; summary?: string } | null;
 };
-export type Registry = { models: ModelInfo[]; context: Record<string, number | boolean>; sampling: Record<string, number>; router_reachable: boolean; comparison_running: boolean };
+export type Registry = { models: ModelInfo[]; context: Record<string, number | boolean>; sampling: Record<string, number>; router_reachable: boolean; comparison_running: boolean; default: string | null };
 export type Metrics = {
   prompt_tokens?: number | null; completion_tokens?: number | null; prompt_processing_ms?: number | null; prompt_tokens_per_second?: number | null;
   tokens_per_second?: number | null; total_seconds?: number; words?: number; load?: { load_seconds?: number; unloaded?: string[]; gpu_freed_mib?: number | null };
@@ -34,7 +34,8 @@ export type Comparison = {
 export const registry: { value: Registry | undefined } = { value: undefined };
 export const comparisons = new Map<string, Comparison>();
 /** The model picked in a chat that does not exist yet: it is stored as soon as the chat is created. */
-export const pending: { model: string | null } = { model: null };
+/** undefined: nothing chosen yet (the favourite applies); null: automatic was chosen on purpose. */
+export const pending: { model: string | null | undefined } = { model: undefined };
 
 export const DONE = new Set(['completed', 'failed', 'cancelled', 'partial']);
 export const RUN_ACTIVE = new Set(['queued', 'waiting', 'loading', 'generating']);
@@ -84,5 +85,15 @@ export async function rateRun(id: string, run: string, ratings: Record<string, {
 export async function variantOf(id: string, run: string, kind: 'audit' | 'revision') {
   const found = await post<Comparison>(`/api/comparisons/${id}/runs/${run}/${kind}`, {});
   comparisons.set(id, found);
+  return found;
+}
+
+export async function setDefaultModel(id: string | null) {
+  await post('/api/models/default', { model_id: id });
+  await loadRegistry();
+}
+export async function verifyModel(id: string) {
+  const found = await post<{ match: boolean }>(`/api/models/${id}/verify`, {});
+  await loadRegistry();
   return found;
 }

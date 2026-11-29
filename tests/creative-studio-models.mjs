@@ -82,6 +82,31 @@ await check('the choice survives a reload of the chat and can be set back to aut
   assert.equal((await api('GET', `/sessions/${session.id}/messages`)).length, before);
 });
 
+await check('the models dialog lists the register with checks and sets a favourite for new chats', async () => {
+  await fresh();
+  await page.getByRole('button', { name: 'Werkzeugoptionen' }).click();
+  await page.getByRole('button', { name: 'Modelle', exact: true }).click();
+  const dialog = page.locator('dialog[open] .mm');
+  await expect(dialog.locator('.mm-model')).toHaveCount(5);
+  await expect(dialog).toContainText('noch nicht geprüft');
+  await expect(dialog).toContainText('262.144 Tokens Kontext eingestellt');
+  await expect(dialog).toContainText('nicht als uncensored bestätigt');
+  await expect(dialog).toContainText('gesperrt, bis die Lizenz geklärt ist');
+  await audit('models dialog');
+  await dialog.locator('.mm-model', { hasText: 'Orion' }).getByRole('button', { name: 'Als Standard für neue Chats' }).click();
+  await expect(dialog.locator('.mm-model', { hasText: 'Orion' })).toContainText('Standard für neue Chats');
+  assert.equal((await api('GET', '/models')).default, 'orion');
+  await page.keyboard.press('Escape');
+  await fresh();
+  await expect(page.locator('#chat-model')).toHaveValue('orion');
+  await page.locator('#chat-model').selectOption('');                           // "automatic" on purpose, before the chat exists
+  await send('Say hello in one sentence.');
+  await expect(page.locator('.message').last()).toContainText('wrote a short story', { timeout: 20000 });
+  const [session] = await api('GET', '/sessions');
+  assert.equal((await api('GET', '/sessions/' + session.id)).writer_model, null);
+  await api('POST', '/models/default', { model_id: null });
+});
+
 await check('"Compare all five models using this story prompt" starts a comparison card and runs the models one after the other', async () => {
   await fresh();
   await send('Compare all five models using this story prompt: A lighthouse keeper finds a door in the sea.');

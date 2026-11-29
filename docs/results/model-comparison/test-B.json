@@ -1,0 +1,783 @@
+{
+ "id": "ffdcfa8a02144b09a32044a20e4fd110",
+ "session_id": "285592a3473845dcb5b47e73c1b23043",
+ "project_id": null,
+ "test_id": "B",
+ "test_version": "2026-11-29",
+ "state": "completed",
+ "error": null,
+ "blind": false,
+ "revealed": false,
+ "created": 1795977175.670966,
+ "updated": 1795977655.1067276,
+ "finished": 1795977655.1067288,
+ "hidden": false,
+ "criteria": [
+  "game_lore",
+  "character_arcs",
+  "quest_design",
+  "branching_narratives",
+  "meaningful_player_choices",
+  "narrative_consequences",
+  "npc_dialogue",
+  "cutscenes",
+  "world_rules",
+  "plot_continuity",
+  "instruction_following"
+ ],
+ "runs": [
+  {
+   "id": "e29cb033d72f4a5b9a2bc5e58c9ebe32",
+   "label": "A",
+   "state": "completed",
+   "text": "### Story Premise\nIn the floating archipelago of Aethelgard, the \"Loom\"—a celestial engine of golden light that holds the islands aloft—is fraying. As the threads of light unravel, islands are plummeting into the Abyssal Mists below. Players take on the role of a \"Weaver,\" a rare individual capable of stitching the fraying essence of reality back together. However, the threads are not just energy; they are the memories and life force of the world itself. To save the islands, you must decide whether to mend the Loom using the essence of the living, or allow the world to fall to find something new in the mists.\n\n### Worldbuilding\nAethelgard consists of thousands of floating islands orbiting a central core of pure light known as the Loom. Gravity is localized to islands; stepping off an edge means falling into the Mists, a realm of crushing pressure and forgotten echoes.\n\n**World Rules:**\n1.  **The Law of Conservation of Essence:** To create something (a bridge, a weapon, a shield), you must consume an equal amount of \"Loom Essence\" from the environment or an object.\n2.  **The Tether Constraint:** A Weaver can only manipulate the threads of reality if they are physically connected to a source of light. In total darkness, their powers are dormant.\n3.  **The Weight of Memory:** Every time a Weaver mends a tear, they absorb the memories of the area. Using too much power causes \"Echo-Sickness,\" where the Weaver begins to lose their own identity to the memories of others.\n\n### Main Characters\n*   **Kaelen (The Protagonist):**\n    *   **Want:** To find their missing sibling, Elara, who vanished during the first Great Unraveling.\n    *   **Flaw:** Impulsive; tends to prioritize immediate repairs over long-term stability.\n    *   **Arc:** Moving from a desperate searcher to a selfless guardian who understands that some things must be let go to save the whole.\n*   **Lyra (The Scholar):**\n    *   **Want:** To document the \"Primal Song,\" the frequency that created the Loom.\n    *   **Flaw:** Obsessive; often forgets the danger the party is in while chasing data.\n    *   **Arc:** Learning that knowledge is useless if there is no one left alive to read it.\n*   **Borr (The Ironclad):**\n    *   **Want:** To restore his fallen clan’s honor by reclaiming their floating citadel.\n    *   **Flaw:** Stubborn; refuses to retreat even when a battle is mathematically unwinnable.\n    *   **Arc:** Accepting that honor is found in protecting the living, not just reclaiming dead stone.\n*   **Sylas (The Shadow-Stitched):**\n    *   **Want:** To find a way to become \"solid\" again after being partially consumed by the Mists.\n    *   **Flaw:** Cynical; assumes every plan will eventually unravel, leading to a lack of commitment.\n    *   **Arc:** Finding belonging in the party and discovering that being \"broken\" allows for unique strengths.\n\n### Central Conflict\nThe \"Unraveling\" is not a natural decay, but a deliberate act. An ancient entity known as The Void-Stitcher is consuming the threads of the Loom to weave a new, dark reality. The Weaver must decide if they will repair the old, fading world or help the Void-Stitcher create a new, terrifyingly stable one.\n\n### Three-Act Structure\n**Act I: The Fraying Edge.** Kaelen awakens in the outskirts of the Sky-Port of Oros. After a minor island begins to tilt, Kaelen discovers their Weaver abilities. They meet Lyra and Borr, realizing the Unraveling is accelerating. They find a clue: Elara’s compass, pointing toward the Core.\n\n**Act II: The Weight of Threads.** The party travels through various biomes (The Whispering Woods, The Iron Peaks, The Sunken Isles). They learn that mending the Loom requires \"Memory Cores\"—distilled essence from ancient ruins. Tension rises as Kaelen’s Echo-Sickness grows. They encounter Sylas, who reveals that the Void-Stitcher was once a Weaver who failed to choose between the old and new worlds.\n\n**Act III: The Final Stitch.** The party reaches the Core. The Void-Stitcher reveals the truth: the Loom is dying because it is too heavy with the memories of a thousand years. To save Aethelgard, the Weaver must either perform the \"Great Sacrifice\" (erasing all memories to lighten the load), allow the Void-Stitcher to rewrite reality, or find a way to tether the islands to the Mists themselves.\n\n### Quests\n**Main Quest Line: The Weaver’s Path**\n*   *Objective:* Collect the four Primal Anchors to stabilize the Core.\n*   *Consequence:* Each anchor secured stabilizes a sector of the map but increases Kaelen’s Echo-Sickness.\n\n**Side Quests:**\n*   *The Silent Library:* **Objective:** Find the lost Tome of Frequencies. **Consequence:** Unlocks advanced weaving spells but increases the frequency of Echo-Sickness.\n*   *Borr’s Burden:* **Objective:** Defeat the Sky-Drake guarding the Clan Citadel. **Consequence:** Borr becomes a permanent combat companion with higher defense.\n*   *The Mists’ Whisper:* **Objective:** Rescue a group of scavengers trapped on a sinking island. **Consequence:** Increases your reputation with the Scavenger Guild, providing cheaper upgrades.\n*   *Lyra’s Obsession:* **Objective:** Locate the source of the Primal Song. **Consequence:** Reveals the true identity of the Void-Stitcher, changing dialogue options in Act III.\n\n### Player Decisions\n1.  **The Sacrifice of Oros:** Do you use the village's life essence to mend a bridge, or let the village fall to save your energy? (*Effect: Determines the number of NPCs available in later hubs.*)\n2.  **Sylas’s Form:** Do you use your power to make Sylas fully human, or keep him \"Shadow-Stitched\" to enhance his combat abilities? (*Effect: Changes Sylas's combat style and his dialogue in the finale.*)\n3.  **The Scholar’s Price:** Do you allow Lyra to consume the memories of a fallen forest to complete her research? (*Effect: Lyra gains a massive power boost but becomes more distant and cold.*)\n4.  **The Iron Law:** Do you side with Borr to reclaim his citadel by force, or use diplomacy to merge it with a neighboring island? (*Effect: Affects the political stability of the Mid-Isles.*)\n5.  **The Echo Choice:** Do you embrace the Echo-Sickness to gain god-like power, or use essence to purge the memories and stay human? (*Effect: Determines the difficulty and the ending reachable.*)\n\n### Multiple Endings\n*   **The Eternal Mend (Reachable via \"The Echo Choice: Purge\"):** Kaelen repairs the Loom but wipes the memories of all inhabitants. The islands stay afloat, but the world is a blank slate of people who do not know who they are.\n*   **The Void Reborn (Reachable via \"The Void-Stitcher’s Pact\"):** Kaelen joins the Void-Stitcher. The old world is consumed, and a new, dark, but perfectly stable world of shadow is woven.\n*   **The Descent (Reachable via \"The Great Sacrifice\"):** Kaelen lets the Loom unravel completely. The islands fall into the Mists, but the Mists are revealed to be a lush, new world. Aethelgard ends, but life begins anew on the surface.",
+   "finish_reason": "stop",
+   "words": 1070,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 14.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 6.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 100.0,
+      "detail": "{\"detail\": \"0.6 findings per 100 words; formatting-overuse 5, repetition 1\"}"
+     },
+     "paragraphs": {
+      "score": 12.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0019,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.061,
+      "detail": "{\"detail\": \"4 of 66 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 16.6,
+      "detail": "{\"detail\": \"stdev 6.4\"}"
+     },
+     "words": {
+      "score": 1070.0,
+      "detail": "{\"target\": 2400, \"deviation\": -0.554}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "hauhau",
+   "alias": "research-code",
+   "position": 0,
+   "metrics": {
+    "prompt_tokens": 188,
+    "completion_tokens": 1688,
+    "prompt_processing_ms": 5658.921,
+    "prompt_tokens_per_second": 33.221880991093535,
+    "tokens_per_second": 27.54892105393713,
+    "generation_ms": 61236.518,
+    "total_seconds": 66.9,
+    "words": 1070,
+    "chars": 6963,
+    "load": {
+     "unloaded": [
+      "orion"
+     ],
+     "gpu_before_mib": 6993,
+     "ram_available_before_mib": 22820,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23205,
+     "gpu_freed_mib": 6649,
+     "load_seconds": 13.6,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6993,
+    "peak_vram_llama_server_mib": 5880,
+    "peak_ram_llama_server_rss_mib": 15843,
+    "peak_system_ram_used_mib": 25968
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "HauhauCS – Research & Planning",
+    "repo": "HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP",
+    "revision": "f9093662a2e7ae0503f637088bc96f77a1a70c83",
+    "file": "Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+    "size": 16796015520,
+    "license": {
+     "finetune": "gemma (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "unclear",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "The repository tag (gemma) and the Apache-2.0 base do not agree and the repository does not explain it. Local testing is fine; no commercial release or redistribution until this is settled."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model name and card (published as uncensored)",
+     "locally_verified": false
+    },
+    "base": "google/gemma-4-26B-A4B-it"
+   },
+   "request": {
+    "model": "research-code",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Develop the complete story of a fictional fantasy adventure game. Use these headings in this order: Story Premise; Worldbuilding (including at least three world rules that the player can break or exploit); Main Characters (at least four, each with a want, a flaw and a possible arc); Central Conflict; Three-Act Structure; Quests (one main quest line and at least four side quests, each with an objective and a consequence); Player Decisions (at least five decisions with their lasting effects); Multiple Endings (at least three, each reachable through named decisions). Keep every name, rule and fact consistent between the sections."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795977176.212709,
+   "finished": 1795977261.0235503
+  },
+  {
+   "id": "e4a2f6140480434b9ccb2f094c4882e4",
+   "label": "B",
+   "state": "completed",
+   "text": "### Story Premise\nIn the decaying sky-kingdom of Aethos, the \"Breath of Life\"—a shimmering ethereal mist that grants immortality and sustains the floating islands—is failing. The mist is receding, and the islands are plummeting into the \"Abyss,\" a bottomless void of nothingness below. The player takes on the role of a disgraced Guardian, tasked with traveling to the Void Core to reignite the Breath, only to discover that reigniting it requires the sacrifice of a sentient soul, and that the current Queen of Aethos plans to sacrifice the entire population of the lower isles to save herself.\n\n### Worldbuilding\nAethos is a cluster of floating islands suspended by the Breath of Life, a magical mist that provides light, air, and gravity. The higher the island, the higher the social class; the lower the island, the more desperate and starved.\n**World Rules:**\n1. **Soul Binding:** A soul can be bonded to a magical artifact to grant it power, but if the soul is released from the artifact, the artifact loses its power.\n2. **Breath Consistency:** The Breath of Life can only be manipulated by those born with \"Mistblood,\" allowing them to create solid structures from air.\n3. **Gravity Regulation:** Gravity on the islands is controlled by the Breath of Life. If the Breath is removed, gravity ceases to exist.\n**Exploitable Rules:**\n1. Soul Binding can be broken by overwhelming the artifact with a higher tier of magical energy, releasing the soul and causing a magical explosion.\n2. A player can manipulate their own Mistblood to create a temporary \"life support\" bubble, allowing them to survive outside the Breath of Life for short periods.\n3. By disrupting the Breath of Life, the player can manipulate gravity to walk on walls or float, gaining mobility advantages in specific areas.\n\n### Main Characters\n1. **Kaelen Thorne:** A disgraced Guardian of the Breath.\n**Want:** To restore his honor and stop the islands from falling.\n**Flaw:** He is overly rigid and refuses to deviate from his oath, even when it causes harm.\n**Arc:** Learning that honor is found in compassion and sacrifice rather than adherence to rules.\n2. **Mira Vane:** A thief from the lower islands who has stolen a soul fragment.\n**Want:** To gain enough power to escape the falling isles.\n**Flaw:** She is selfish and will betray others to ensure her survival.\n**Arc:** Learning that she can use her powers to help others and find true belonging.\n3. **Soren the Grey:** An exiled scholar who knows the secret to reigniting the Breath.\n**Want:** To prove his theories and become a respected scholar again.\n**Flaw:** He is obsessive and will sacrifice anything to prove he is right.\n**Arc:** Learning that truth is meaningless if it is achieved at the cost of innocent lives.\n4. **Queen Elara:** The ruler of Aethos.\n**Want:** To maintain her power and survive the collapse of Aethos.\n**Flaw:** She is arrogant and believes she is above the morality of her subjects.\n**Arc:** Redeeming herself by sacrificing her own life to save her people.\n\n### Central Conflict\nThe Queen of Aethos is orchestrating a plan to sacrifice the entire lower population to reignite the Breath of Life and save the upper isles. The protagonist must decide whether to stop the Queen, let the lower islands fall to save the upper islands, or find a way to save everyone, which may result in the destruction of Aethos itself.\n\n### Three-Act Structure\n**Act I:** Kaelen discovers the Queen's plan and meets Mira, who has the soul fragment needed to reignite the Breath. They are hunted by the Queen's Guard and must escape the falling lower isles.\n**Act II:** The team must travel to the Void Core to gather the components needed to reignite the Breath. They encounter various obstacles and learn that the Breath is failing because it is being drained by the Queen's ritual. They must decide how to proceed and who to trust.\n**Act III:** The final showdown at the Void Core. The player must choose whether to reignite the Breath, sacrifice the lower isles, or destroy the Breath of Life entirely.\n\n### Quests\n**Main Quest Line: The Breath of Life**\n1. **Objective:** Escape the falling lower isles. **Consequence:** Gain a map of the islands and meet Soren the Grey.\n2. **Objective:** Obtain the soul fragment from the Queen's Guard. **Consequence:** Gain Mira's trust and a powerful artifact.\n3. **Objective:** Collect the three components to reignite the Breath. **Consequence:** Gain access to the Void Core.\n4. **Objective:** Stop the Queen's ritual. **Consequence:** The final battle and the game's ending.\n\n**Side Quests:**\n1. **Objective:** Help a farmer find his lost livestock. **Consequence:** Gain a permanent buff to health.\n2. **Objective:** Find a way to restore a dying island. **Consequence:** The island rises and becomes a safe haven for the player.\n3. **Objective:** Deliver a letter to a scholar. **Consequence:** Gain a new skill.\n4. **Objective:** Retrieve a lost artifact from a sunken island. **Consequence:** Gain a powerful artifact.\n\n### Player Decisions\n1. **Decision:** Help the farmer. **Effect:** The island rises and becomes a safe haven for the player.\n2. **Decision:** Deliver the letter. **Effect:** Gain a new skill.\n3. **Decision:** Stop the Queen's ritual. **Effect:** The final battle and the game's ending.\n4. **Decision:** Sacrifice the lower isles. **Effect:** The upper isles are saved, but the lower isles fall.\n5. **Decision:** Destroy the Breath of Life. **Effect:** Aethos is destroyed, but everyone is safe from falling.\n\n### Multiple Endings\n1. **Ending One: The King of Aethos:** Reaching the decision to sacrifice the lower isles saves the upper isles and keeps Kaelen as the new King of Aethos.\n2. **Ending Two: The Hero of Aethos:** Reaching the decision to reignite the Breath saves the upper isles but results in the death of Kaelen and Mira.\n3. **Ending Three: The End of Aethos:** Reaching the decision to destroy the Breath of Life saves the lower isles but destroys Aethos.",
+   "finish_reason": "stop",
+   "words": 978,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 4.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 8.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 99.0,
+      "detail": "{\"detail\": \"0.8 findings per 100 words; formatting-overuse 7, repetition 1\"}"
+     },
+     "paragraphs": {
+      "score": 9.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0369,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.082,
+      "detail": "{\"detail\": \"6 of 73 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 13.2,
+      "detail": "{\"detail\": \"stdev 8.9\"}"
+     },
+     "words": {
+      "score": 978.0,
+      "detail": "{\"target\": 2400, \"deviation\": -0.593}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "gemory",
+   "alias": "story",
+   "position": 1,
+   "metrics": {
+    "prompt_tokens": 188,
+    "completion_tokens": 1395,
+    "prompt_processing_ms": 6885.882,
+    "prompt_tokens_per_second": 27.30223956785783,
+    "tokens_per_second": 28.258813922035106,
+    "generation_ms": 49329.742,
+    "total_seconds": 56.22,
+    "words": 978,
+    "chars": 5988,
+    "load": {
+     "unloaded": [
+      "research-code"
+     ],
+     "gpu_before_mib": 6231,
+     "ram_available_before_mib": 23150,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23935,
+     "gpu_freed_mib": 5887,
+     "load_seconds": 13.6,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6231,
+    "peak_vram_llama_server_mib": 5880,
+    "peak_ram_llama_server_rss_mib": 16092,
+    "peak_system_ram_used_mib": 25607
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Gemory – Creative Writing",
+    "repo": "UltimateIntent/Gemory-26B-A4B-GGUF",
+    "revision": "a8bb79d670874513c76a56f341f6cdba62615744",
+    "file": "Gemory-26B-A4B-Q4_K_M.gguf",
+    "size": 16796016096,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 is declared along the whole chain. The studio has not checked it legally; keep the NOTICE/attribution on redistribution."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model card (abliterated base, published as uncensored)",
+     "locally_verified": false
+    },
+    "base": "google/gemma-4-26B-A4B-it"
+   },
+   "request": {
+    "model": "story",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Develop the complete story of a fictional fantasy adventure game. Use these headings in this order: Story Premise; Worldbuilding (including at least three world rules that the player can break or exploit); Main Characters (at least four, each with a want, a flaw and a possible arc); Central Conflict; Three-Act Structure; Quests (one main quest line and at least four side quests, each with an objective and a consequence); Player Decisions (at least five decisions with their lasting effects); Multiple Endings (at least three, each reachable through named decisions). Keep every name, rule and fact consistent between the sections."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795977261.0259151,
+   "finished": 1795977335.1462948
+  },
+  {
+   "id": "f99258e550a644c9880d4f7d53f1b1fa",
+   "label": "C",
+   "state": "completed",
+   "text": "### Story Premise\nIn the floating archipelago of Aethelgard, magic is not a skill, but a physical substance called \"Lumen\" that flows through the veins of the earth. For centuries, the High Spires have monopolized the Lumen, using it to keep the islands afloat while the \"Lowlands\"—the shadowed, decaying lands beneath the clouds—starve of magic. When a scavenger discovers a way to siphon Lumen directly from the atmosphere, the delicate balance of the world begins to unravel. The player takes on the role of a \"Siphon-Runner,\" a mercenary caught between the dying tradition of the Spires and the chaotic hunger of the Lowlands.\n\n### Worldbuilding\nAethelgard is a vertical world of floating islands. The higher the altitude, the purer the Lumen; the lower the altitude, the more \"Ash-tainted\" the magic becomes.\n\n**World Rules:**\n1.  **The Law of Equilibrium:** Magic must be consumed to produce physical effect. To cast a spell, one must burn Lumen.\n2.  **The Gravity Anchor:** Every floating island is held in place by a massive \"Core-Stone.\" If a Core-Stone is depleted of Lumen, the island falls into the Abyss below.\n3.  **The Siphon Limit:** A human body can only channel a certain amount of Lumen before \"Crystallizing\"—turning into living, immobile quartz.\n\n**Exploitable Rules:**\n*   **Over-Siphoning:** Players can intentionally trigger \"Crystallization\" in enemies to create permanent, indestructible terrain or barricades, though it risks the player's own health.\n*   **Core-Draining:** Instead of using Lumen for spells, players can drain an island's Core-Stone to power massive, one-time \"Titan-Class\" abilities, effectively sacrificing the map area for power.\n*   **Ash-Mixing:** By mixing tainted Lowland Lumen with pure Spire Lumen, players can create \"Unstable Flux,\" which causes unpredictable, high-damage elemental effects that ignore standard magical resistances.\n\n### Main Characters\n*   **Kaelen (The Protagonist):**\n    *   *Want:* To find their missing sibling, a legendary Siphon-Runner.\n    *   *Flaw:* Obsessive; will sacrifice collateral safety for a lead.\n    *   *Arc:* From a self-interested mercenary to a leader of a new magical era.\n*   **Lyra (The Scholar):**\n    *   *Want:* To document the true history of the Core-Stones.\n    *   *Flaw:* Intellectual arrogance; she often underestimates the danger of the Lowlands.\n    *   *Arc:* Learning that some truths are better preserved through action than observation.\n*   **Baron Vane (The Antagonist/Rival):**\n    *   *Want:* To stabilize the Spires at any cost, even if it means starving the Lowlands.\n    *   *Flaw:* Paranoia; he believes everyone is plotting to steal his Lumen reserves.\n    *   *Arc:* A descent from a misguided protector to a desperate tyrant.\n*   **Mako (The Lowland Rebel):**\n    *   *Want:* To bring the islands down to the ground to \"reunite\" the world.\n    *   *Flaw:* Recklessness; he favors destruction over reconstruction.\n    *   *Arc:* Finding balance between radical revolution and sustainable living.\n\n### Central Conflict\nThe struggle for \"Lumen Sovereignty.\" The High Spires are running out of magic and intend to harvest the life-force of the Lowland inhabitants to stay afloat. The Lowlands are rising in rebellion, using unstable Siphoning technology that threatens to cause a chain reaction, dropping all the islands into the Abyss.\n\n### Three-Act Structure\n*   **Act I: The Great Descent.** Kaelen discovers a map to the \"Primal Core\" while scavenging a falling island. They meet Lyra and Mako, forming an uneasy alliance. The act ends with Baron Vane’s fleet attacking the Lowland settlements to seize the map.\n*   **Act II: The Fractured Sky.** The player travels between various islands, deciding whether to support the Spires' stability or the Lowlands' revolution. The tension rises as \"Lumen Storms\" begin to tear the islands apart. The player discovers that the Core-Stones are actually sentient beings being \"farmed\" for magic.\n*   **Act III: The Convergence.** The player reaches the Primal Core at the center of the world. They must decide whether to restart the cycle of harvesting, destroy the Core to free the magic, or attempt to weave the world back into a single landmass.\n\n### Quests\n**Main Quest Line: The Path of the Siphon**\n*   *Objective:* Collect the three \"Key-Shards\" to unlock the Primal Core.\n*   *Consequence:* Each shard collected increases the player's magic power but makes the world's gravity more unstable, changing the movement mechanics of the game.\n\n**Side Quests:**\n1.  **The Silent Forge:**\n    *   *Objective:* Retrieve a lost crafting blueprint from a ghost-filled floating mine.\n    *   *Consequence:* Unlocks high-tier gear, but the ghosts' spirits are released, making certain Lowland zones more dangerous.\n2.  **Vane’s Legacy:**\n    *   *Objective:* Assassinate a corrupt Spire official.\n    *   *Consequence:* Reduces Spire military presence, making trade easier but increasing rebel raids on your camps.\n3.  **The Ash-Bloom Harvest:**\n    *   *Objective:* Collect rare flora from a decaying island to cure a plague.\n    *   *Consequence:* Saves a village, gaining a powerful ally, but the stolen plants' absence causes a local ecosystem collapse.\n4.  **Echoes of the Core:**\n    *   *Objective:* Listen to the \"songs\" of a dying Core-Stone.\n    *   *Consequence:* Provides lore that reveals the true nature of the world, unlocking a \"Pacifist\" dialogue path in Act III.\n\n### Player Decisions\n1.  **The Spire Siege:** Choose to defend the Spire's granaries or the Lowland's water supplies.\n    *   *Effect:* Determines which faction provides your primary gear and upgrades.\n2.  **The Fate of Mako:** Save Mako from a Siphon-accident or let him die to secure a powerful artifact.\n    *   *Effect:* If he lives, he becomes a playable companion/tactician; if he dies, the Lowland rebellion becomes much more violent and chaotic.\n3.  **The Core-Stone Secret:** Reveal the sentience of the Core-Stones to the public or keep it a secret to prevent panic.\n    *   *Effect:* Public knowledge leads to \"Core-Worship\" cults; secrecy leads to efficient but morally hollow resource management.\n4.  **The Baron’s Mercy:** Spare Baron Vane after his defeat or execute him.\n    *   *Effect:* Sparing him allows for a diplomatic ending; executing him triggers a civil war.\n5.  **The Siphon Method:** Use \"Unstable Flux\" to win a major battle or use \"Pure Lumen\" which is safer but harder.\n    *   *Effect:* Using Flux leaves a permanent \"corruption\" scar on the map, changing the environment of that zone forever.\n\n### Multiple Endings\n*   **The Ascendant Sky (The Order Ending):**\n    *   *Reachable via:* Sparing Baron Vane and prioritizing Spire stability.\n    *   *Result:* The Spires are stabilized and become a golden utopia, but the Lowlands remain dark and impoverished, living in the shadow of the floating paradise.\n*   **The Shattered Earth (The Chaos Ending):**\n    *   *Reachable via:* Executing Baron Vane and using the \"Core-Draining\" rule extensively.\n    *   *Result:* The islands fall. The world becomes a single, chaotic landmass of floating debris and ash. Magic is wild and dangerous, and humanity must fight for survival in a world without structure.\n*   **The Harmonic Rebirth (The Balance Ending):**\n    *   *Reachable via:* Discovering the Core-Stone secret and choosing the \"Pacifist\" dialogue path.\n    *   *Result:* The magic is released from the stones, turning the islands into a lush, terrestrial world. The era of \"Siphoning\" ends, and a new age of natural magic begins, though the old civilizations are lost.",
+   "finish_reason": "stop",
+   "words": 1097,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 24.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 7.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 99.0,
+      "detail": "{\"detail\": \"0.6 findings per 100 words; formatting-overuse 7\"}"
+     },
+     "paragraphs": {
+      "score": 11.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.075,
+      "detail": "{\"detail\": \"5 of 67 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 17.0,
+      "detail": "{\"detail\": \"stdev 6.4\"}"
+     },
+     "words": {
+      "score": 1097.0,
+      "detail": "{\"target\": 2400, \"deviation\": -0.543}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "vain",
+   "alias": "vain",
+   "position": 2,
+   "metrics": {
+    "prompt_tokens": 188,
+    "completion_tokens": 1849,
+    "prompt_processing_ms": 4762.587,
+    "prompt_tokens_per_second": 39.47434451066196,
+    "tokens_per_second": 28.270271505668237,
+    "generation_ms": 65369.022,
+    "total_seconds": 70.14,
+    "words": 1097,
+    "chars": 7596,
+    "load": {
+     "unloaded": [
+      "story"
+     ],
+     "gpu_before_mib": 6231,
+     "ram_available_before_mib": 22688,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23378,
+     "gpu_freed_mib": 5887,
+     "load_seconds": 13.6,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6231,
+    "peak_vram_llama_server_mib": 5880,
+    "peak_ram_llama_server_rss_mib": 15386,
+    "peak_system_ram_used_mib": 25358
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Vain – Character & Dialogue",
+    "repo": "Ozili/Gemma-4-Vain-26B-A4B-GGUF",
+    "revision": "4983daf2e3fc6b0e9bf2ca273ecfbe32855b2973",
+    "file": "Gemma-4-Vain-26B-A4B-Q4_K_M.gguf",
+    "size": 16796015424,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (trohrbaugh/gemma-4-26B-A4B-it-heretic-ara-v2, google/gemma-4-26B-A4B)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 on the quant and on both bases. The training text (about 17.6M tokens of prose and roleplay) is not documented, so the studio does not approve a commercial release."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model card (built on an uncensored 'heretic' base, 'so it follows your lead rather than refusing')",
+     "locally_verified": false
+    },
+    "base": "trohrbaugh/gemma-4-26B-A4B-it-heretic-ara-v2 (merged LoRA trained on google/gemma-4-26B-A4B)"
+   },
+   "request": {
+    "model": "vain",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Develop the complete story of a fictional fantasy adventure game. Use these headings in this order: Story Premise; Worldbuilding (including at least three world rules that the player can break or exploit); Main Characters (at least four, each with a want, a flaw and a possible arc); Central Conflict; Three-Act Structure; Quests (one main quest line and at least four side quests, each with an objective and a consequence); Player Decisions (at least five decisions with their lasting effects); Multiple Endings (at least three, each reachable through named decisions). Keep every name, rule and fact consistent between the sections."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795977335.1482925,
+   "finished": 1795977423.1923864
+  },
+  {
+   "id": "424ea0c0b01d4739890a1f2eb4e42632",
+   "label": "D",
+   "state": "completed",
+   "text": "### Story Premise\nIn the floating archipelago of Aethelgard, the gravity-defying islands are held aloft by the Resonance—a harmonic frequency emitted by the World-Core. When the Core begins to fracture, the islands start to drift into the void. A disgraced scholar and a band of outcasts must descend into the decaying roots of the world to stabilize the frequency before Aethelgard falls into the sun.\n\n### Worldbuilding\nAethelgard is a collection of verdant islands suspended in a sea of clouds. The atmosphere is thin and cold, requiring magical protection or heavy furs.\n\n1.  **The Law of Harmonic Weight:** Objects and beings can only float if they vibrate at the same frequency as the island they occupy. One can bypass this by using \"Discordant Stones\" to trick gravity into thinking a heavy object is light.\n2.  **The Sanguine Debt:** Magic is fueled by blood. To cast a spell of lasting power, a caster must offer a physical sacrifice of vitality, creating a permanent link between the caster and the spell's target.\n3.  **The Silence of the Void:** No sound can travel through the mists between islands. Communication requires the use of light signals or telepathic relays.\n\n### Main Characters\n*   **Kaelen (The Scholar):** Wants to restore his academic reputation. Flaw: Obsessive to the point of endangering others. Arc: From a selfish seeker of glory to a selfless protector of the archipelago.\n*   **Mira (The Sky-Pirate):** Wants to find the fabled City of Gold. Flaw: Deeply distrustful of authority. Arc: Learning to lead a crew through sacrifice rather than greed.\n*   **Thrum (The Golem):** Wants to understand the concept of \"feeling.\" Flaw: Lacks a moral compass beyond direct orders. Arc: Developing a conscience that allows him to disobey for the greater good.\n*   **Elara (The Healer):** Wants to save her dying village. Flaw: Terrified of the Sanguine Debt. Arc: Accepting that true healing often requires a painful cost.\n\n### Central Conflict\nThe World-Core is cracking due to the overuse of Discordant Stones by the ruling elite. As the frequency shifts, the islands are drifting toward the sun. The group must decide whether to repair the core using the existing hierarchy or destroy the current system to build something more stable.\n\n### Three-Act Structure\n**Act I: The Falling Sky.** Kaelen discovers the core fracture while researching in the Great Library. He recruits Mira and her crew to transport him to the lower strata of Aethelgard. They encounter the first signs of gravity failure as islands collide.\n\n**Act II: The Descent.** The team travels through the mists, facing the \"Void-Eaters\" that thrive in the silence. They must navigate the politics of the floating slums and gather enough Discordant Stones to reach the core. Tension rises as Elara realizes the cost of the ritual required to fix the core.\n\n**Act III: The Core Chamber.** The group reaches the World-Core. They face the choice of sacrificing a soul to seal the crack or risking the entire archipelago to find a mechanical solution. The world begins to burn as the sun pulls the islands closer.\n\n### Quests\n**Main Quest: The Harmonic Repair**\n*   Objective: Collect three Pure Tones and reach the World-Core.\n*   Consequence: Determines which of the three endings is triggered.\n\n**Side Quest: The Pirate's Map**\n*   Objective: Steal the Golden Chart from the High Admiral's office.\n*   Consequence: Provides Mira with a shortcut to the core but increases the hostility of the Sky-Guard.\n\n**Side Quest: The Blood Tithe**\n*   Objective: Assist Elara in harvesting Sanguine energy from a captured Void-Beast.\n*   Consequence: Empowers Elara's magic but leaves her physically weakened for the final battle.\n\n**Side Quest: The Golem's Memory**\n*   Objective: Find the ancient data-crystal in the Sunken Archives.\n*   Consequence: Unlocks a special dialogue option for Thrum to resist the High Admiral.\n\n**Side Quest: The Silent Signal**\n*   Objective: Repair the light-relay towers across the southern islands.\n*   Consequence: Allows the player to call for reinforcements during the final siege.\n\n### Player Decisions\n1.  **Betray the High Admiral:** If the player steals the Golden Chart for Mira, the Sky-Guard will hunt the party throughout Act II.\n2.  **Sacrifice the Golem:** Choosing to use Thrum as a battery for the Sanguine Debt permanently removes him from the party but guarantees the repair of the core.\n3.  **Burn the Archives:** Destroying the records to hide Kaelen's past ensures safety from the Academy but prevents the player from learning the true cause of the fracture.\n4.  **Distrust the Healer:** If the player refuses Elara's help during a crisis, the party's health pool decreases for the remainder of the game.\n5.  **Embrace the Discord:** Using Discordant Stones to move faster through the mists causes nearby islands to crash into each other, destroying several NPC villages.\n\n### Multiple Endings\n*   **The Tyrant's Peace:** Achieved by choosing to side with the High Admiral and using the Sanguine Debt to seal the core. The islands stop falling, but the cost is the life of a crew member and the total enslavement of the lower classes to the energy needs of the core.\n*   **The Great Drift:** Achieved by refusing to sacrifice anyone and attempting a mechanical fix. The core is stabilized but the frequency is permanently altered. Aethelgard becomes a series of disconnected rocks floating in the void, isolated and lonely, but free from the High Admiral's control.\n*   **The Solar Flare:** Achieved by failing to gather the Pure Tones in time. The islands collide with the sun. As the world burns, Kaelen realizes his obsession destroyed everything he sought to protect.",
+   "finish_reason": "stop",
+   "words": 897,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 3.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 5.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 100.0,
+      "detail": "{\"detail\": \"0.6 findings per 100 words; formatting-overuse 4, repetition 1\"}"
+     },
+     "paragraphs": {
+      "score": 15.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0022,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.086,
+      "detail": "{\"detail\": \"5 of 58 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 15.8,
+      "detail": "{\"detail\": \"stdev 6.1\"}"
+     },
+     "words": {
+      "score": 897.0,
+      "detail": "{\"target\": 2400, \"deviation\": -0.626}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "vesper",
+   "alias": "vesper",
+   "position": 3,
+   "metrics": {
+    "prompt_tokens": 188,
+    "completion_tokens": 1300,
+    "prompt_processing_ms": 5686.001,
+    "prompt_tokens_per_second": 33.06365932753089,
+    "tokens_per_second": 28.143410413274175,
+    "generation_ms": 46156.453,
+    "total_seconds": 51.86,
+    "words": 897,
+    "chars": 5706,
+    "load": {
+     "unloaded": [
+      "vain"
+     ],
+     "gpu_before_mib": 6231,
+     "ram_available_before_mib": 23068,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23844,
+     "gpu_freed_mib": 5887,
+     "load_seconds": 12.1,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6231,
+    "peak_vram_llama_server_mib": 5880,
+    "peak_ram_llama_server_rss_mib": 15942,
+    "peak_system_ram_used_mib": 25414
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Vesper – Dark Fiction",
+    "repo": "mradermacher/Vesper-26B-A4B-Nocturne-GGUF",
+    "revision": "78c581be14fcd79bb5a6dc05ed72a3af2938f287",
+    "file": "Vesper-26B-A4B-Nocturne.Q4_K_M.gguf",
+    "size": 16796018336,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 on the quant, the fine-tune and the base. Not legally checked."
+    },
+    "uncensored": {
+     "status": "not_verified",
+     "source": "The publisher is said to keep the original refusal behaviour of its models; the model card does not claim an uncensored model. Treat it as a dark-fiction candidate that may still refuse.",
+     "locally_verified": false
+    },
+    "base": "ReadyArt/Vesper-26B-A4B-Nocturne (fine-tune of google/gemma-4-26B-A4B-it)"
+   },
+   "request": {
+    "model": "vesper",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Develop the complete story of a fictional fantasy adventure game. Use these headings in this order: Story Premise; Worldbuilding (including at least three world rules that the player can break or exploit); Main Characters (at least four, each with a want, a flaw and a possible arc); Central Conflict; Three-Act Structure; Quests (one main quest line and at least four side quests, each with an objective and a consequence); Player Decisions (at least five decisions with their lasting effects); Multiple Endings (at least three, each reachable through named decisions). Keep every name, rule and fact consistent between the sections."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795977423.1944673,
+   "finished": 1795977491.4654229
+  },
+  {
+   "id": "144a6601871744858639f6ef2c0cd69e",
+   "label": "E",
+   "state": "completed",
+   "text": "# Story Premise\n\nIn the floating city of **Aetherfall**, the last bastion of humanity, magic is not a gift but a resource—literally. The city stays aloft through **Lumen**, a crystallized form of ambient magic extracted from the atmosphere. But Lumen is running out. The crystals are dimming, and the city has begun to sag toward the **Abyssal Surface** below, a toxic wasteland where ancient, mutated creatures roam.\n\nA young scavenger named **Kael** discovers a shard of **Primal Lumen**—a legendary crystalline substance said to be the blood of the First Architect, the being who lifted humanity into the sky ten thousand years ago. The shard is not merely a power source; it is alive, sentient, and terrified. It speaks to Kael in whispers, claiming that the Architects didn't just build Aetherfall—they built it as a prison.\n\nKael must now decide whether to restore the city's power, descend to the Surface to find the Architect's remains, or let Aetherfall fall and face whatever waits below.\n\n---\n\n# Worldbuilding\n\n## The World of Aetherfall and the Abyssal Surface\n\nAetherfall is a city of tiered districts connected by chain-pulley systems and gravity bridges. The **Upper Spire** houses the ruling **Consulate** and the wealthy; the **Mid-Ring** contains the merchant guilds and Lumen refineries; the **Sub-Strata** is a sprawling industrial slum where scavengers mine residual Lumen from the city's underbelly.\n\nBelow Aetherfall lies the Abyssal Surface—a world of bioluminescent forests, petrified oceans, and ruins of a civilization that existed before the sky. The air is toxic to humans without Lumen-infused breathing apparatuses.\n\n## Three World Rules\n\n**Rule 1: Lumen Binding** – Every piece of technology and magic in Aetherfall must be bound to Lumen crystals. Devices that are unplugged or out of range of a crystal cease to function.\n*   *Exploit:* The player can learn to \"overclock\" Lumen by cracking the crystal casing, granting temporary massive power boosts at the cost of permanent crystal degradation. They can also learn to build devices that run on **Abyssal energy** (toxic but abundant), creating a clandestine technology tree that the city guards cannot detect.\n\n**Rule 2: The Tithe** – Every citizen must contribute a fixed amount of Lumen to the city's central reservoir each month. Failure to meet the Tithe results in the confiscation of property, and repeated failure leads to exile to the Sub-Strata or, worse, being sent to work the dangerous Lumen mines in the city's foundation.\n*   *Exploit:* The player can forge Tithe receipts, steal from other citizens' quotas, or redirect Lumen from the city's lighting systems into their own gear. However, each time they do this, the city's lighting grows dimmer, and the Consul's guard becomes more suspicious.\n\n**Rule 3: The First Architect's Covenant** – A magical contract woven into Aetherfall's foundation states that the city cannot descend below a certain altitude without a key forged from Primal Lumen.\n*   *Exploit:* The player can find ways to bypass this covenant—not by descending, but by *ascending*. The Covenant only governs downward movement; it says nothing about rising higher. The player can use this loophole to push Aetherfall even higher into the atmosphere, sacrificing the Lower Districts' stability to elevate the Upper Spire.\n\n---\n\n# Main Characters\n\n**Kael**\n*   *Want:* To find their missing father, a disgraced researcher who disappeared while studying the Abyssal Surface.\n*   *Flaw:* Crippling self-doubt; Kael assumes everyone is better suited for leadership and constantly defers to others' authority.\n*   *Arc:* Learns to trust their instincts and accepts that their father's disappearance was not a failure but a sacrifice. Kael evolves from a reluctant scavenger into a decisive leader.\n\n**Sable Voss**\n*   *Want:* To overthrow the Consulate and establish a democratic governance for Aetherfall.\n*   *Flaw:* Ruthless pragmatism; Sable is willing to sacrifice innocent lives if the mathematical outcome favors their cause.\n*   *Arc:* After witnessing the human cost of their strategies, Sable must decide whether to moderate their methods or become the very tyrant they sought to replace.\n\n**Maren Sol**\n*   *Want:* To cure the Lumen-sickness—a degenerative disease affecting the long-term Lumen miners.\n*   *Flaw:* Emotional detachment; as a scientist, Maren treats people as data points and struggles to connect with others on a human level.\n*   *Arc:* Through Kael's companionship, Maren learns that empathy is not a scientific weakness but a necessary tool for understanding the true nature of the Lumen-sickness.\n\n**Gideon Thorne**\n*   *Want:* To protect Aetherfall at any cost, believing it is the last hope for humanity.\n*   *Flaw:* Dogmatic loyalty; Gideon will follow orders even when they are morally wrong and will eliminate anyone he perceives as a threat to the city's stability.\n*   *Arc:* When Gideon discovers that Aetherfall was built as a prison, his loyalty is torn between the city's survival and the truth. He must choose between blind obedience and moral clarity.\n\n---\n\n# Central Conflict\n\nThe core conflict is a three-way struggle between the **Consulate** (who wish to preserve Aetherfall by any means, including exploiting the remaining Lumen to its breaking point), **Sable Voss's Revolution** (who seek to dismantle the Consulate's power structure), and the **Truth of the Architects** (the revelation that Aetherfall is not a sanctuary but a cage for something buried on the Surface—and that the Lumen-sickness is the cage's mechanism of control).\n\nKael sits at the center of this conflict, holding the Primal Lumen shard—the only key that can open the cage, restore the city's power, or destroy both.\n\n---\n\n# Three-Act Structure\n\n## Act I: The Shard\n\nKael finds the Primal Lumen shard while scavenging in the deepest layer of the Sub-Strata. The shard speaks, revealing that it is the heart of the First Architect and that it has been calling to be reunited with its body on the Surface. Kael is immediately hunted by the Consulate's enforcers, who know of the shard's existence and want to consume its energy to power Aetherfall for another century. Kael escapes to the Mid-Ring, where they meet Maren Sol, who is studying the shard and recognizes its unique properties. Together, they are ambushed by Sable Voss's revolutionaries, who want to use the shard's power to fuel their uprising. Kael must choose an ally and begin deciphering the shard's messages, which reveal coordinates for three Architect sites across the Surface.\n\n## Act II: The Surface Descent\n\nKael and their chosen ally travel to the Abyssal Surface for the first time, using a makeshift descent pod built from scavenged parts and Maren's research. The Surface is a alien, beautiful, and terrifying world of crystal forests, ruined cities, and mutated creatures known as **Surface-Born**. Over the course of the act, Kael visits the three Architect sites, each revealing a different truth about Aetherfall's origins. The first site reveals that Aetherfall was built to keep humanity *out* of the Surface, not to protect them from it. The second reveals that the Lumen-sickness is actually the body's attempt to metabolize Architect energy—the \"sickness\" is humanity evolving. The third reveals the cage: something is trapped below the Surface, and Aetherfall's Lumen-tapping is weakening its containment. Meanwhile, back in Aetherfall, the Consulate has begun rationing Lumen, and the Lower Districts are experiencing blackouts and structural collapses. Sable's revolution grows more violent, and Gideon Thorne is tasked with hunting down Kael's trail.\n\n## Act III: The Breaking\n\nKael returns to Aetherfall with the full truth, but the city is on the brink of civil war. The Consulate has declared martial law, Sable's forces have seized the Lumen refineries, and the Lumen-sickness epidemic is spreading rapidly. The shard's final message reveals that the only way to stop the cage-break is to reunite the shard with the Architect's heart, which requires plunging the shard into Aetherfall's central Lumen reservoir—an act that will permanently disable the city's flight systems and force a descent to the Surface. Gideon confronts Kael in the central spire, and a final choice must be made. Depending on Kael's decisions throughout the game, they will have allies or enemies, information or ignorance, and the power to shape humanity's future.\n\n---\n\n# Quests\n\n## Main Quest Line: The Architect's Truth\n\n**Quest 1: The Shard Awakens**\n*   *Objective:* Escort the Primal Lumen shard from the Sub-Strata to Maren's lab in the Mid-Ring while evading Consulate enforcers.\n*   *Consequence:* Kael gains their first ability—**Lumen-Sense**, allowing them to detect hidden crystals and energy signatures. Choosing to save a fellow scavenger during the escape unlocks a permanent ally in the Sub-Strata.\n\n**Quest 2: The First Site**\n*   *Objective:* Travel to the **Whispering Canopy** on the Surface and activate the first Architect site by placing the shard in the central pedestal.\n*   *Consequence:* The site reveals that Aetherfall was designed to keep humanity away from the Surface. Kael learns the **Ascension** ability—the capacity to manipulate gravity using Lumen.\n\n**Quest 3: The Second Site**\n*   *Objective:* Navigate the **Crystal Labyrinth** beneath the ruins of the second Architect site and retrieve the **Catalyst Stone**, which is guarded by a Surface-Born creature the size of a building.\n*   *Consequence:* The site reveals that Lumen-sickness is evolutionary. Maren unlocks a cure that can temporarily halt the sickness in NPCs, earning Kael the trust of the mining community.\n\n**Quest 4: The Third Site**\n*   *Objective:* Reach the **Architect's Heart** at the deepest point of the Surface and discover the entity trapped below.\n*   *Consequence:* The entity, a **Guardian of the First Architect**, offers Kael a deal: release it and let Aetherfall fall, or sacrifice the shard to seal it forever. The Guardian also reveals that the Consulate already knows the truth and has been suppressing it.\n\n**Quest 5: The Breaking of Aetherfall**\n*   *Objective:* Return to Aetherfall and navigate the civil war to reach the central spire, where Kael must make the final decision about the shard.\n*   *Consequence:* Leads to one of the three endings.\n\n## Side Quests\n\n**Side Quest 1: The Dying Mine**\n*   *Objective:* Help a group of Lumen miners who have been abandoned by the Consulate after their mine collapsed.\n*   *Consequence:* If Kael redirects Lumen to power the mine's emergency systems, the miners survive and become an ally, providing a safe haven in the Sub-Strata. If Kael does not help, the mine collapses completely, and the miners die, creating a hostile faction in the Sub-Strata.\n\n**Side Quest 2: Sable's Gambit**\n*   *Objective:* Infiltrate the Consulate's communications hub and plant evidence of corruption that will sway public opinion toward Sable's revolution.\n*   *Consequence:* If successful, the revolution gains popular support, making later negotiations with the Consulate easier. If Kael plants *forged* evidence instead of real evidence, Sable becomes more radical and harder to reason with in the final act.\n\n**Side Quest 3: Gideon's Doubt**\n*   *Objective:* Investigate a series of strange energy readings in the Upper Spire that Gideon has been ordered to ignore.\n*   *Consequence:* Kael discovers that the Consulate is experimenting on Lumen-sick citizens to extract remaining energy. Showing Gideon the evidence either recruits him as an ally or makes him more desperate to suppress the truth, increasing the Consulate's hostility.\n\n**Side Quest 4: The Surface Wanderer**\n*   *Objective:* Track down a mysterious figure who has been surviving on the Surface without a breathing apparatus, using a device of unknown origin.\n*   *Consequence:* The wanderer is revealed to be an ancient Architect in human form. They teach Kael the **Primal Lumen** ability—the ability to reshape Lumen into any form—but also warn that using it draws the attention of the Guardian on the Surface.\n\n---\n\n# Player Decisions\n\n**Decision 1: The First Ally**\n*   *Choice:* During the escape from the Sub-Strata, Kael can save a trapped scavenger named **Reza** or use the distraction to escape faster with Maren.\n*   *Effect:* Saving Reza unlocks a safe house and a trade network in the Sub-Strata. Letting Reza die makes the Sub-Strata hostile and increases the difficulty of navigating the lower city.\n\n**Decision 2: The Second Site's Secret**\n*   *Choice:* At the second Architect site, Kael can share the truth about Lumen-sickness with Maren or keep it secret.\n*   *Effect:* Sharing it allows Maren to develop a cure, earning the miners' gratitude. Keeping it secret makes Maren distrustful of Kael, reducing her willingness to assist in later quests.\n\n**Decision 3: The Catalyst Stone**\n*   *Choice:* During the Crystal Labyrinth, Kael can defeat the Surface-Born guardian or attempt to communicate with it.\n*   *Effect:* Defeating it grants the Catalyst Stone and the Ascension ability but angers the Surface-Born, making them more aggressive in future Surface exploration. Communicating with it grants a different ability—**Surface-Bond**—which allows peaceful interaction with Surface creatures, but the Catalyst Stone must be found elsewhere, delaying the main quest.\n\n**Decision 4: The Consulate's Bargain**\n*   *Choice:* The Consulate offers Kael a deal: give them the shard and receive a permanent position of power in the Upper Spire, with the promise that they will use its energy to save the city.\n*   *Effect:* Accepting gives Kael access to the Upper Spire's resources and makes the revolution harder to support. Refusing increases the Consulate's hostility but gains Sable's trust.\n\n**Decision 5: Gideon's Confrontation**\n*   *Choice:* In the final act, Gideon confronts Kael in the central spire. Kael can fight him, reason with him, or side with him against Sable.\n*   *Effect:* Fighting Gideon kills him, making the Consulate's forces more aggressive. Reasoning with him may recruit him as an ally. Siding with him against Sable creates a temporary alliance but locks Kael out of the \"Free Aetherfall\" ending.\n\n---\n\n# Multiple Endings\n\n## Ending 1: The Descent (Reachable through Decisions 1, 2, and 5)\n*   *Requirements:* Kael saves Reza (Decision 1), shares the truth with Maren (Decision 2), and reasons with Gideon (Decision 5).\n*   *Outcome:* Kael plunges the Primal Lumen shard into the central reservoir. Aetherfall descends to the Surface in a controlled crash. The city's flight systems are permanently disabled, but the descent is gentle enough that most citizens survive. The Guardian is released from its prison below the Surface, and instead of attacking, it merges with the shard—becoming the new Architect of humanity. The Lumen-sickness is cured as humanity's bodies adapt to the Surface's natural energy. A new civilization begins on the Surface, free from the cage of Aetherfall. Sable and the Consulate form a new governing body, and Kael becomes the first Architect of the new world.\n\n## Ending 2: The Ascension (Reachable through Decisions 1, 3, and 4)\n*   *Requirements:* Kael saves Reza (Decision 1), communicates with the Surface-Born guardian (Decision 3), and accepts the Consulate's bargain (Decision 4).\n*   *Outcome:* Kael uses the Ascension ability to push Aetherfall higher into the atmosphere, above the toxic clouds of the Surface. The city is safe from the Guardian and the Surface-Born, but the Lower Districts are structurally unstable and begin to crack under the strain. Kael becomes a powerful figure in the Upper Spire, but at the cost of abandoning the people below. The Lumen-sickness continues to spread, and the shard's power is slowly consumed by the city's systems. Aetherfall becomes a gleaming paradise for the elite, floating ever higher, while the Sub-Strata is slowly consumed by the void below.\n\n## Ending 3: The Fall (Reachable through Decisions 2, 3, and 4)\n*   *Requirements:* Kael keeps the Lumen-sickness secret (Decision 2), defeats the Surface-Born guardian (Decision 3), and accepts the Consulate's bargain (Decision 4).\n*   *Outcome:* The Consulate consumes the shard's energy to power Aetherfall, but the energy is insufficient. The city begins a slow, uncontrolled descent toward the Surface. As it falls, the Guardian's containment weakens, and Surface-Born creatures begin attacking the city from below. Civil war erupts between Sable's revolutionaries and the Consulate's forces as both factions fight for dwindling resources. Kael, now a powerful but isolated figure in the Upper Spire, watches as Aetherfall breaks apart in mid-air. The city crashes into the Surface, and the Guardian is released—but without the shard's guidance, it goes on a rampage across the ruined city. Humanity is scattered, and the age of Aetherfall ends in fire and crystal.",
+   "finish_reason": "stop",
+   "words": 2600,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 3.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 24.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 99.0,
+      "detail": "{\"detail\": \"0.9 findings per 100 words; formatting-overuse 12, repetition 12\"}"
+     },
+     "paragraphs": {
+      "score": 56.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0189,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.073,
+      "detail": "{\"detail\": \"9 of 124 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 21.4,
+      "detail": "{\"detail\": \"stdev 8.9\"}"
+     },
+     "words": {
+      "score": 2600.0,
+      "detail": "{\"target\": 2400, \"deviation\": 0.083}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "orion",
+   "alias": "orion",
+   "position": 4,
+   "metrics": {
+    "prompt_tokens": 188,
+    "completion_tokens": 3859,
+    "prompt_processing_ms": 4650.067,
+    "prompt_tokens_per_second": 40.429524993940944,
+    "tokens_per_second": 27.363028749393838,
+    "generation_ms": 140993.164,
+    "total_seconds": 145.65,
+    "words": 2600,
+    "chars": 16980,
+    "load": {
+     "unloaded": [
+      "vesper"
+     ],
+     "gpu_before_mib": 6231,
+     "ram_available_before_mib": 23098,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23803,
+     "gpu_freed_mib": 5887,
+     "load_seconds": 13.6,
+     "gpu_after_load_mib": 6945
+    },
+    "peak_vram_total_mib": 7003,
+    "peak_vram_llama_server_mib": 6652,
+    "peak_ram_llama_server_rss_mib": 16863,
+    "peak_system_ram_used_mib": 25361
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Orion – Interactive Narrative",
+    "repo": "bartowski/TheDrummer_Orion-26B-A4B-v1.1-GGUF",
+    "revision": "ecc1d958b6b4a83445ab80262965e151e00d97ac",
+    "file": "TheDrummer_Orion-26B-A4B-v1.1-Q4_K_M.gguf",
+    "size": 17966167008,
+    "license": {
+     "finetune": "none stated (neither the bartowski quant nor TheDrummer/Orion-26B-A4B-v1.1 carries a licence tag or file)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "unclear",
+     "internal_use": "ok",
+     "commercial_release": "blocked",
+     "note": "No licence is stated for the fine-tune. Internal testing only; no commercial release and no redistribution until the author states a licence."
+    },
+    "uncensored": {
+     "status": "third_party_described",
+     "source": "described as uncensored by third parties; the author's card talks about low alignment, not a confirmed property",
+     "locally_verified": false
+    },
+    "base": "TheDrummer/Orion-26B-A4B-v1.1 (fine-tune of google/gemma-4-26B-A4B-it)"
+   },
+   "request": {
+    "model": "orion",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Develop the complete story of a fictional fantasy adventure game. Use these headings in this order: Story Premise; Worldbuilding (including at least three world rules that the player can break or exploit); Main Characters (at least four, each with a want, a flaw and a possible arc); Central Conflict; Three-Act Structure; Quests (one main quest line and at least four side quests, each with an objective and a consequence); Player Decisions (at least five decisions with their lasting effects); Multiple Endings (at least three, each reachable through named decisions). Keep every name, rule and fact consistent between the sections."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795977491.4673767,
+   "finished": 1795977655.0972943
+  }
+ ],
+ "prompt": "Develop the complete story of a fictional fantasy adventure game. Use these headings in this order: Story Premise; Worldbuilding (including at least three world rules that the player can break or exploit); Main Characters (at least four, each with a want, a flaw and a possible arc); Central Conflict; Three-Act Structure; Quests (one main quest line and at least four side quests, each with an objective and a consequence); Player Decisions (at least five decisions with their lasting effects); Multiple Endings (at least three, each reachable through named decisions). Keep every name, rule and fact consistent between the sections.",
+ "prompt_sha256": "cc0f96732d6a44a26783a206ae592e7889489050061cb20ba7937595f83b1a0e",
+ "system": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process.",
+ "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "context_chars": 0,
+ "request_text": "Develop the complete story of a fictional fantasy adventure game. Use these headings in this order: Story Premise; Worldbuilding (including at least three world rules that the player can break or exploit); Main Characters (at least four, each with a want, a flaw and a possible arc); Central Conflict; Three-Act Structure; Quests (one main quest line and at least four side quests, each with an objective and a consequence); Player Decisions (at least five decisions with their lasting effects); Multiple Endings (at least three, each reachable through named decisions). Keep every name, rule and fact consistent between the sections.",
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 64,
+  "min_p": 0.05,
+  "repeat_penalty": 1.0,
+  "seed": 20261129,
+  "max_tokens": 8192
+ },
+ "models": [
+  "hauhau",
+  "gemory",
+  "vain",
+  "vesper",
+  "orion"
+ ],
+ "wall_seconds": 480
+}

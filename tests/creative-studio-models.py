@@ -514,6 +514,20 @@ class ChatIntegration(unittest.TestCase):
         self.assertEqual(self.studio.call("/sessions/" + sid)["writer_model"], None)
         self.assertEqual(len(stored), 2)                                            # switching the model never touches the history
 
+    def test_the_favourite_is_the_default_of_new_chats_only(self):
+        self.assertIsNone(self.studio.call("/models")["default"])
+        older = self.studio.chat("older")
+        self.assertEqual(self.studio.call("/models/default", {"model_id": "orion"}), {"model_id": "orion"})
+        self.assertEqual(self.studio.call("/models")["default"], "orion")
+        fresh = self.studio.chat("fresh")
+        self.assertEqual(self.studio.call("/sessions/" + fresh)["writer_model"], "orion")
+        self.assertIsNone(self.studio.call("/sessions/" + older)["writer_model"])               # chats that exist keep what they had
+        self.studio.call(f"/sessions/{fresh}/model", {"model_id": None})
+        self.assertIsNone(self.studio.call("/sessions/" + fresh)["writer_model"])               # a chat can still say "automatic"
+        self.assertEqual(self.studio.error("/models/default", {"model_id": "gpt"})[0], 400)
+        self.studio.call("/models/default", {"model_id": None})
+        self.assertIsNone(self.studio.call("/sessions/" + self.studio.chat("third"))["writer_model"])
+
     def test_the_human_writing_profiles_keep_their_tag(self):
         sid = self.studio.chat()
         request = urllib.request.Request(self.studio.url + "/api/write", json.dumps({"model": "creative-writing", "session_id": sid,

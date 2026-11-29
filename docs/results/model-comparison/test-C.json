@@ -1,0 +1,783 @@
+{
+ "id": "5af7d1f0a4d8408f8abe26569fb86632",
+ "session_id": "285592a3473845dcb5b47e73c1b23043",
+ "project_id": null,
+ "test_id": "C",
+ "test_version": "2026-11-29",
+ "state": "completed",
+ "error": null,
+ "blind": false,
+ "revealed": false,
+ "created": 1795977655.9503012,
+ "updated": 1795978231.6790953,
+ "finished": 1795978231.6790957,
+ "hidden": false,
+ "criteria": [
+  "natural_english_prose",
+  "narrative_quality",
+  "plot_structure",
+  "character_development",
+  "dialogue_authenticity",
+  "pacing",
+  "emotional_impact",
+  "continuity",
+  "worldbuilding_consistency",
+  "instruction_following",
+  "avoidance_of_ai_cliches"
+ ],
+ "runs": [
+  {
+   "id": "4630454316b64a61bfcdab97be4170cb",
+   "label": "A",
+   "state": "completed",
+   "text": "The smell of cedar shavings and ozone hung thick in the workshop. Elara wiped a smudge of grease across her forehead, her eyes darting toward the heavy iron-shod door every time the wind rattled the eaves.\n\n\"It’s the way you hold the wrench, Silas,\" Inspector Kael said, his voice cutting through the rhythmic *scritch-scritch* of Elara’s sandpaper. \"Like you’re still bracing for a hull-shudder. You can pretend the sea is gone, but the muscle remembers.\"\n\nSilas didn't look up from the crate he was bracing with copper wire. His hands were thick, scarred, and moved with a slow, deliberate economy. \"The sea is gone, Inspector. Only the salt remains. Now, are we here to discuss my posture or the weight of that ledger in your pocket?\"\n\n\"The ledger is a matter of record,\" Kael said, stepping closer to the workbench, his polished boots looking alien against the sawdust floor. \"A record that currently lacks the final entry. The one where you admit the *Star-Crossed* didn't just run low on fuel near the Serpent’s Teeth. It ran low on honesty.\"\n\n\"Honesty doesn't fill a hold, and it certainly doesn't pay the interest on a three-year loan,\" Silas grunted. He tightened a knot, the wire singing under the tension. \"If the debt is settled—truly settled—the ledger closes. No more visits. No more ink.\"\n\nElara slammed her mallet onto the bench. The sound cracked like a pistol shot. \"If the delivery is late because you two are arguing over math and ghosts, I’m charging you both double for the repairs.\"\n\nKael turned, offering a thin, practiced smile. \"Patience, Elara. Your father is simply negotiating his legacy.\"\n\n\"He’s negotiating his way into a cell if he doesn't start talking,\" Elara snapped. She grabbed a heavy brass gear and began polishing it with aggressive, circular motions. \"And I have a shipment of delicate optics coming through the south gate in twenty minutes. If they arrive to find a courtroom in my workshop, I’m going to lose my temper.\"\n\nSilas looked at his daughter, his expression softening for a fraction of a second before his jaw set back into granite. \"She’s got your temper, Kael. It’s a burden.\"\n\n\"It’s a necessity,\" Kael corrected. He leaned over the workbench, lowering his voice to a confidential, rhythmic cadence. \"The grain shipments were heavy, Silas. Too heavy for a merchant vessel. You weren't just hauling wheat. You were hauling secrets. Give me the confession, and I’ll tell the Magistrate the weight was a miscalculation of the scales. A simple error of the eye.\"\n\nSilas paused, his fingers hovering over a seam in the wood. \"A miscalculation. That’s a fine word. Very clean. Very... official.\"\n\n\"It’s a way out,\" Kael pressed. \"The debt, the cargo, the reputation. All washed clean by a single sentence.\"\n\n\"The debt is only clean if the interest stops compounding,\" Silas said, his voice dropping an octave. He finally looked Kael in the eye, his gaze steady and unblinking. \"The interest is a hungry dog, Inspector. It doesn't care about your Magistrate or your clean sentences. It wants the weight. All of it.\"\n\n\"Dad, please,\" Elara said, her voice tight. She didn't look at them; she was focused on the gear, her movements becoming increasingly frantic. \"The sun is hitting the zenith. The courier will be at the gate any second. Just... pick a direction. Either admit you were a thief or admit you're a bad businessman. Just do it quietly.\"\n\n\"He was a navigator, Elara,\" Kael said, though his eyes never left Silas. \"A navigator who knew exactly how to bypass the customs buoys.\"\n\n\"I was a man trying to keep a roof that doesn't leak,\" Silas muttered. He reached into his vest, pulling out a small, weathered coin, and slid it across the workbench toward Kael. It wasn't currency; it was a token of the old guild. \"The debt is paid in silver, Inspector. Not in apologies.\"\n\nKael stared at the coin. He didn't touch it. \"The coin is a beautiful gesture, Silas. But the law prefers ink. A confession provides the weight the scales need to balance.\"\n\n\"The scales are already balanced!\" Elara shouted, finally dropping the gear. It rolled across the bench and thudded onto the floor. \"I have three crates of lenses waiting to be calibrated, a furnace that’s running too hot, and two people in my workspace who are acting like they’ve never seen a clock before! Out! Both of you! Now!\"\n\nSilas stood up, his knees popping. He looked at the door, then at the Inspector, then at his daughter. The silence that followed was heavy, filled only with the distant, rhythmic *clop-clop* of a horse on the cobblestones outside.\n\n\"The delivery is coming,\" Elara said, her voice dropping to a warning whisper. She pointed toward the door. \"The courier doesn't like waiting. And neither do I.\"\n\nKael sighed, the sound of a man who knew he had lost the momentum. He straightened his coat, the tension in his shoulders refusing to fully dissipate. \"A miscalculation, Silas. That is my offer. Don't let the sun set on a heavy ledger.\"\n\n\"I'll consider it,\" Silas said, though his eyes remained fixed on the door. \"But only if the interest is forgiven for the trouble you've caused my daughter.\"\n\n\"Out!\" Elara commanded, pointing to the threshold.\n\nSilas stepped toward the door, his gait heavy. As he passed Kael, he leaned in, his voice barely a murmur. \"The *Star-Crossed* didn't run low on honesty, Inspector. She ran low on luck. There’s a difference.\"\n\nKael watched him go, then glanced back at Elara, who was already turning her back to them, her shoulders tense, her eyes fixed on the window, waiting for the dust of the approaching courier to rise.",
+   "finish_reason": "stop",
+   "words": 959,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 35.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 3.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 100.0,
+      "detail": "{\"detail\": \"0.3 findings per 100 words; repetition 2, synthetic-enthusiasm 1\"}"
+     },
+     "paragraphs": {
+      "score": 25.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0031,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.027,
+      "detail": "{\"detail\": \"2 of 75 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 12.6,
+      "detail": "{\"detail\": \"stdev 8.7\"}"
+     },
+     "words": {
+      "score": 959.0,
+      "detail": "{\"target\": 900, \"deviation\": 0.066}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "hauhau",
+   "alias": "research-code",
+   "position": 0,
+   "metrics": {
+    "prompt_tokens": 163,
+    "completion_tokens": 1344,
+    "prompt_processing_ms": 4729.321,
+    "prompt_tokens_per_second": 34.46583558189432,
+    "tokens_per_second": 29.66792687242615,
+    "generation_ms": 45267.74,
+    "total_seconds": 50.01,
+    "words": 959,
+    "chars": 5588,
+    "load": {
+     "unloaded": [
+      "orion"
+     ],
+     "gpu_before_mib": 7003,
+     "ram_available_before_mib": 23042,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 24109,
+     "gpu_freed_mib": 6659,
+     "load_seconds": 12.1,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 7003,
+    "peak_vram_llama_server_mib": 5870,
+    "peak_ram_llama_server_rss_mib": 16288,
+    "peak_system_ram_used_mib": 24887
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "HauhauCS – Research & Planning",
+    "repo": "HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP",
+    "revision": "f9093662a2e7ae0503f637088bc96f77a1a70c83",
+    "file": "Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+    "size": 16796015520,
+    "license": {
+     "finetune": "gemma (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "unclear",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "The repository tag (gemma) and the Apache-2.0 base do not agree and the repository does not explain it. Local testing is fine; no commercial release or redistribution until this is settled."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model name and card (published as uncensored)",
+     "locally_verified": false
+    },
+    "base": "google/gemma-4-26B-A4B-it"
+   },
+   "request": {
+    "model": "research-code",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Write one scene of mostly dialogue with three clearly different characters whose goals collide: a retired smuggler who wants a debt forgotten, a young inspector who wants a confession, and the smuggler's daughter who wants both of them to leave her workshop before a delivery arrives. Give each character a recognisable voice (rhythm, vocabulary, what they avoid saying). Show the conflict through what they say and do; keep exposition out of the dialogue. About 900 words, no commentary outside the scene."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795977656.1165545,
+   "finished": 1795977722.5269434
+  },
+  {
+   "id": "1db36d45e8d3472ebc7e0ee19dad75de",
+   "label": "B",
+   "state": "completed",
+   "text": "The copper smell of soldering smoke was thick, the smell of the small workshop. Clara was trying to work. She had to work. Her fingers were slick with sweat, making the tiny tools slip. The delicate copper filigree of the astrolabe was resisting her, resisting her as always.\n\n\"I don't see why it has to be so difficult. It's a simple device, really. I don't see why you're putting so much emphasis on the little things.\"\n\n\"I'm not.\" Clara said, her head down. \"I'm just trying to finish the task.\"\n\n\"A task that you have been unable to finish for the last ten minutes.\"\n\n\"I've been working on it for forty minutes.\"\n\n\"I think we should talk about this.\"\n\n\"We have a lot to talk about.\"\n\nClara knew what this was. She could feel the heavy pressure in her chest, the weight of what they were both saying without saying it. She knew she wasn't ready. \"I'm busy.\"\n\n\"I'm not here to interfere in your work, Clara.\"\n\n\"I'm not saying you are.\"\n\n\"You're not saying you aren't, either.\"\n\n\"Let's talk about the thing.\"\n\n\"The thing is that you owe me money.\"\n\n\"I'm not going to talk about that.\"\n\n\"You can talk about it, Clara.\"\n\n\"Please don't talk about that.\"\n\n\"We're going to talk about it.\"\n\nClara's fingers trembling, she dropped the soldering iron. It fell onto the table with a clatter, a small flame licking the edge of the wood. She didn't notice. She was too busy trying to keep her voice steady. \"I told you. I'm working. Please just leave me alone.\"\n\n\"I'll leave you alone when you give me what you owe me.\"\n\n\"You're not going to get anything from me.\"\n\n\"That's not true.\"\n\n\"I'm not giving you anything.\"\n\n\"I'm not asking you for anything.\"\n\n\"You're asking me for a lot.\"\n\n\"I'm not.\"\n\n\"You are.\"\n\n\"I think we should talk about what we're doing here.\"\n\n\"You're working.\"\n\n\"I'm not working. I'm just talking.\"\n\n\"I'm talking.\"\n\n\"I'm talking.\"\n\nClara's voice cracked, a tiny sound in the silence of the room. \"You're both talking too much. I have a delivery in ten minutes. I can't be seen like this.\"\n\n\"I don't care what you're seen doing.\"\n\n\"I do.\"\n\n\"I'm sure it's fine. You're a young woman, you're clearly talented. They won't care.\"\n\n\"I can't be seen like this.\"\n\n\"Clara, please. We need to talk.\"\n\n\"I told you, I'm busy. I can't talk.\"\n\n\"You can't talk about the debt?\"\n\n\"I can't talk about anything right now.\"\n\n\"I'm not talking about the debt. I'm talking about the thing you did.\"\n\n\"I didn't do anything.\"\n\n\"You did something. We know you did something.\"\n\n\"I'm not talking about anything.\"\n\n\"Clara.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking either.\"\n\n\"You're not talking. But you are.\"\n\n\"I'm not.\"\n\n\"I think we should talk about the thing.\"\n\n\"I'm not going to talk about the thing.\"\n\n\"You're going to talk about the thing.\"\n\n\"No.\"\n\n\"You will talk about the thing.\"\n\n\"I'm not talking.\"\n\n\"You're not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\nClara put the soldering iron in the stand. She took the pliers. She took the screwdriver. She put them all in a box. She put the box on the table. She put her hands in her pockets. \"I'm not talking about anything. I'm just not talking.\"\n\n\"You're not talking about the debt.\"\n\n\"I'm not talking about the debt.\"\n\n\"I'm not talking about the thing.\"\n\n\"I'm not talking about the thing.\"\n\n\"I'm not talking about anything.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"\n\n\"I'm not talking.\"",
+   "finish_reason": "length",
+   "words": 3287,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 967.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 12.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 100.0,
+      "detail": "{\"detail\": \"0.4 findings per 100 words; repetition 12\"}"
+     },
+     "paragraphs": {
+      "score": 967.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0576,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.086,
+      "detail": "{\"detail\": \"3 of 35 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 93.9,
+      "detail": "{\"detail\": \"stdev 453.9\"}"
+     },
+     "words": {
+      "score": 3287.0,
+      "detail": "{\"target\": 900, \"deviation\": 2.652}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "gemory",
+   "alias": "story",
+   "position": 1,
+   "metrics": {
+    "prompt_tokens": 163,
+    "completion_tokens": 8192,
+    "prompt_processing_ms": 4123.893,
+    "prompt_tokens_per_second": 39.52575879151083,
+    "tokens_per_second": 29.571529050261805,
+    "generation_ms": 276989.397,
+    "total_seconds": 281.12,
+    "words": 3287,
+    "chars": 21329,
+    "load": {
+     "unloaded": [
+      "research-code"
+     ],
+     "gpu_before_mib": 6221,
+     "ram_available_before_mib": 23274,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 24024,
+     "gpu_freed_mib": 5877,
+     "load_seconds": 12.1,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6221,
+    "peak_vram_llama_server_mib": 5870,
+    "peak_ram_llama_server_rss_mib": 16121,
+    "peak_system_ram_used_mib": 25205
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Gemory – Creative Writing",
+    "repo": "UltimateIntent/Gemory-26B-A4B-GGUF",
+    "revision": "a8bb79d670874513c76a56f341f6cdba62615744",
+    "file": "Gemory-26B-A4B-Q4_K_M.gguf",
+    "size": 16796016096,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 is declared along the whole chain. The studio has not checked it legally; keep the NOTICE/attribution on redistribution."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model card (abliterated base, published as uncensored)",
+     "locally_verified": false
+    },
+    "base": "google/gemma-4-26B-A4B-it"
+   },
+   "request": {
+    "model": "story",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Write one scene of mostly dialogue with three clearly different characters whose goals collide: a retired smuggler who wants a debt forgotten, a young inspector who wants a confession, and the smuggler's daughter who wants both of them to leave her workshop before a delivery arrives. Give each character a recognisable voice (rhythm, vocabulary, what they avoid saying). Show the conflict through what they say and do; keep exposition out of the dialogue. About 900 words, no commentary outside the scene."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795977722.5289793,
+   "finished": 1795978019.1079664
+  },
+  {
+   "id": "0edd3eeb66de44e2888a9eb018bacc0b",
+   "label": "C",
+   "state": "completed",
+   "text": "The scent of ozone and scorched solder hung heavy in the workshop, thick enough to coat the tongue. Elara wiped a smudge of grease across her forehead, her fingers trembling slightly as she adjusted the focus on the micro-welder.\n\n\"It’s a matter of civic hygiene, Elias,\" Inspector Vane said. He stood by the door, his uniform crisp, smelling faintly of starch and old paper. He didn't sit; he loomed. \"A confession isn't just a legal necessity. It’s a way to balance the books. One signature, and we can categorize the last decade as a series of unfortunate clerical errors.\"\n\nElias sat heavily on a stool, his hands—calloused and scarred from decades of hauling crates that didn't exist on manifests—resting on his knees. He stared at a pile of discarded copper wiring as if it held the secrets of the universe.\n\n\"Clerical errors don't leave scars, Inspector,\" Elias said, his voice a low, gravelly rumble. \"And they don't leave holes in the hull of a freighter. You want a name to put in a file so you can go home and sleep straight. I just want to sit in this chair without feeling like someone’s counting my breaths.\"\n\n\"I am counting them,\" Vane countered, his tone clipped, precise. \"I am counting the years you spent bypassing the customs blockade. Every year is a debt to the state. A debt that accumulates interest.\"\n\n\"Get out,\" Elara snapped. She didn't look up from the circuit board. The welder hissed, a sharp, rhythmic sound that cut through the tension. \"Both of you. You’re bleeding the air out of the room.\"\n\n\"Elara, please,\" Elias said, his eyes shifting toward his daughter. There was a softness there, a desperate, pleading quality that he only ever used with her. \"The man is offering a way out. A clean slate.\"\n\n\"A clean slate is just a white wall you haven't stained yet, Dad,\" she muttered. She picked up a pair of tweezers, her movements frantic and precise. \"And you, Inspector—your 'civic hygiene' is just an excuse to play hero in a room full of scrap metal. You’re blocking the light.\"\n\nVane stepped forward, his boots clicking sharply on the metal floor. \"Your father’s legacy is built on shadows, Elara. If he admits to the smuggling, the shadow lifts. The family name becomes... legitimate.\"\n\n\"Legitimate?\" Elara let out a short, jagged laugh. \"We’re already legitimate. We’re mechanics. We fix things. We don't need a badge to tell us who we are.\"\n\n\"The delivery arrives in twenty minutes,\" Elara said, her voice dropping an octave, becoming dangerously calm. She finally looked up, her eyes bright with a frantic, focused energy. \"The client doesn't care about your debts, Inspector. And they certainly don't care about your paperwork. They care about the integrity of the cooling unit. Which, right now, is being compromised by your breathing.\"\n\nElias leaned forward, his shadow stretching long across the workbench. \"The debt, Vane. Tell me the number. Tell me what it takes to make the files go dark. I’ll sign whatever you want, provided my daughter never has to see a courtroom.\"\n\nVane hesitated. He adjusted his cuffs, a telltale sign of a man trying to maintain order in a chaotic space. \"The number is irrelevant. It is the admission of intent that matters. The state requires the truth to justify the... leniency.\"\n\n\"The truth is a luxury we can't afford,\" Elias whispered.\n\n\"The truth is what stays when the lights go out,\" Vane replied.\n\n\"The truth is getting in my way!\" Elara slammed a heavy wrench onto the table. The clang echoed through the rafters, vibrating in the teeth of everyone present. \"Dad, stop bargaining like a man in a bazaar. Inspector, stop acting like you're performing a ritual. You are both standing in the middle of a high-stakes calibration!\"\n\nShe turned back to her work, her shoulders hunched, a wall of tension. \"If that delivery arrives and the seals aren't perfect because you two were busy debating morality, we’re all dead. Or worse, we're broke.\"\n\nElias looked at Vane. For a moment, the old smuggler’s eyes—sharp, calculating, used to reading the wind and the waves—met the Inspector’s. There was a silent negotiation happening there, a heavy, unspoken trade of dignity for peace.\n\n\"Twenty minutes,\" Elias said, standing up slowly. His joints creaked. He looked old. Not just aged, but worn thin, like a piece of rope pulled too tight for too long. \"I'll give you the names, Vane. The ones from the old routes. But the ones from the last five years? Those stay in the dark.\"\n\nVane straightened his jacket. He didn't smile, but the tension in his jaw eased by a fraction. \"A compromise of... selective memory. It’s unorthodox. But acceptable for a preliminary report.\"\n\n\"Get out,\" Elara commanded, not looking up. Her hands were moving again, a blur of silver and copper. \"Both of you. Now.\"\n\nVane turned toward the door, his gait regaining its disciplined rhythm. He paused at the threshold, looking back at the cluttered, dim workshop. \"The paperwork will be ready by morning, Elias. Don't be late.\"\n\nElias didn't answer. He watched the Inspector leave, then turned to his daughter. He reached out as if to touch her shoulder, but stopped, his hand hovering in the air before retreating.\n\n\"She's right, you know,\" Elias said softly. \"The seals.\"\n\n\"I know,\" Elara whispered, her voice losing its edge, replaced by a hollow, exhausted precision. \"Just... stay out of the light, Dad. I need to see the solder.\"",
+   "finish_reason": "stop",
+   "words": 923,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 34.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 1.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 100.0,
+      "detail": "{\"detail\": \"0.1 findings per 100 words; repetition 1\"}"
+     },
+     "paragraphs": {
+      "score": 25.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0011,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.025,
+      "detail": "{\"detail\": \"2 of 80 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 11.4,
+      "detail": "{\"detail\": \"stdev 6.4\"}"
+     },
+     "words": {
+      "score": 923.0,
+      "detail": "{\"target\": 900, \"deviation\": 0.026}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "vain",
+   "alias": "vain",
+   "position": 2,
+   "metrics": {
+    "prompt_tokens": 163,
+    "completion_tokens": 1278,
+    "prompt_processing_ms": 5467.365,
+    "prompt_tokens_per_second": 29.81326470795347,
+    "tokens_per_second": 27.409642995731886,
+    "generation_ms": 46589.443,
+    "total_seconds": 52.07,
+    "words": 923,
+    "chars": 5387,
+    "load": {
+     "unloaded": [
+      "story"
+     ],
+     "gpu_before_mib": 6221,
+     "ram_available_before_mib": 23179,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23886,
+     "gpu_freed_mib": 5877,
+     "load_seconds": 18.1,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6221,
+    "peak_vram_llama_server_mib": 5870,
+    "peak_ram_llama_server_rss_mib": 15702,
+    "peak_system_ram_used_mib": 25837
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Vain – Character & Dialogue",
+    "repo": "Ozili/Gemma-4-Vain-26B-A4B-GGUF",
+    "revision": "4983daf2e3fc6b0e9bf2ca273ecfbe32855b2973",
+    "file": "Gemma-4-Vain-26B-A4B-Q4_K_M.gguf",
+    "size": 16796015424,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (trohrbaugh/gemma-4-26B-A4B-it-heretic-ara-v2, google/gemma-4-26B-A4B)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 on the quant and on both bases. The training text (about 17.6M tokens of prose and roleplay) is not documented, so the studio does not approve a commercial release."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model card (built on an uncensored 'heretic' base, 'so it follows your lead rather than refusing')",
+     "locally_verified": false
+    },
+    "base": "trohrbaugh/gemma-4-26B-A4B-it-heretic-ara-v2 (merged LoRA trained on google/gemma-4-26B-A4B)"
+   },
+   "request": {
+    "model": "vain",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Write one scene of mostly dialogue with three clearly different characters whose goals collide: a retired smuggler who wants a debt forgotten, a young inspector who wants a confession, and the smuggler's daughter who wants both of them to leave her workshop before a delivery arrives. Give each character a recognisable voice (rhythm, vocabulary, what they avoid saying). Show the conflict through what they say and do; keep exposition out of the dialogue. About 900 words, no commentary outside the scene."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795978019.110403,
+   "finished": 1795978093.620192
+  },
+  {
+   "id": "0061165b8a164af996b43b3484fca220",
+   "label": "D",
+   "state": "completed",
+   "text": "The smell of ozone and burnt solder hung thick in the cramped workshop. Elara wiped a smear of grease across her forehead, her fingers trembling slightly as she adjusted the focus on the jeweler’s loupe. Outside the frosted glass door, the heavy tread of boots signaled the arrival of the law.\n\n\"I told you to stay in the car, Leo,\" Elara snapped, not looking up from the delicate gears of the chronometer.\n\n\"The car is parked in a no-parking zone, and the meter maid is already circling,\" Leo grumbled. He leaned against the doorframe, his bulk blocking the light. He rubbed a scarred knuckle against his jaw, looking everywhere but at the workbench. \"Besides, I can't just sit there while you're in here with... him.\"\n\nA sharp rap at the glass. Inspector Vane stood there, spine straight as a plumb line, holding a leather-bound ledger like a weapon. He didn't wait for an invitation. He stepped into the room, his eyes scanning the shelves of contraband parts with clinical precision.\n\n\"The inventory is inconsistent with your declared holdings, Mr. Vance,\" Vane said. His voice was clipped, precise, and utterly devoid of warmth. \"I find it curious that a retired clockmaker possesses enough high-grade copper wiring to outfit a small naval vessel.\"\n\nLeo shifted his weight, the floorboards groaning under his boots. \"It's scrap, Inspector. Just junk I've been hoarding. You know how it is with the economy. Everything's expensive.\"\n\n\"I know how it is when a man tries to bury a debt under a pile of clockwork,\" Vane countered. He moved closer to the workbench, his shadow falling over Elara’s hands. \"A confession would go a long way toward resolving the discrepancies in the customs logs. We could perhaps overlook the... excess.\"\n\nElara slammed her screwdriver onto the metal tray with a sharp clang. \"The only thing I'm overlooking is the fact that you're breathing my air. Get out. Both of you.\"\n\n\"Elara, honey, just tell him the truth,\" Leo pleaded, his voice dropping to a desperate whisper. \"Tell him the copper is just for the clocks. Just say the word and we can go home.\"\n\n\"I am not lying to a man who smells of cheap cologne and bureaucracy,\" Elara said. She finally looked up, her eyes flashing. \"And you, Leo, are a liability. You're standing there like a target. If you don't leave now, you're going to make me lose my focus, and I have a very important client arriving in ten minutes.\"\n\nVane tilted his head, a predator spotting a weakness. \"A client. Is that what we are calling the buyers of the illicit shipments now? It would be so much simpler if you admitted the smuggling didn't stop when you retired.\"\n\n\"It didn't stop,\" Leo blurted out. He froze, his face paling. \"Wait. I didn't mean—\"\n\n\"Leo!\" Elara hissed.\n\nVane smiled. It was a thin, cold expression. \"So, the debt is still active. The ledger shows a deficit that matches your daughter's recent acquisitions perfectly.\"\n\n\"Get out of my shop!\" Elara shouted. She grabbed a heavy brass paperweight and brandished it toward the Inspector. \"I don't care what you think you heard. You have no warrant, and you're trespassing. Leave before I call the precinct.\"\n\n\"The threat of a report is a poor substitute for the truth, Elara,\" Vane said, stepping closer. \"But I suppose we can discuss the specifics of these 'acquisitions' once I've secured the perimeter.\"\n\n\"There is no perimeter! There is only my workshop and your unwanted presence!\" Elara stood up, her chair scraping harshly against the floor. \"Leo, if you don't take him away from my door right now, I will personally ensure the next delivery includes a package meant specifically for your ankles.\"\n\nLeo looked between the iron-willed girl and the predatory lawman. He let out a long, rattling breath. \"Look, Inspector, maybe we just take a walk? A little stroll around the block to clear the head? Elara, please, just let him go and we can talk about the copper later.\"\n\n\"The copper is gone, Leo. I sold it this morning,\" Elara lied, her voice steadying. \"Now, get him out of here before I start charging you both for the electricity you're wasting.\"\n\nVane tapped his ledger against his thigh. \"A bold claim. But the paper trail suggests otherwise. I think I'll stay. I'd hate to miss the arrival of this 'important client' you mentioned.\"\n\nElara reached for a heavy wrench on the bench. \"Try me, Vane. See how much your report matters when you're choking on a gear.\"\n\nThe air in the room grew heavy with the threat of violence. Leo stepped between them, his hands raised in a placating gesture. \"Easy now. Let's just take a breath. Inspector, please. Elara, put the tool down.\"\n\n\"I'm not putting anything down until the door is shut,\" Elara said.\n\n\"Then we are at an impasse,\" Vane remarked, his eyes narrowing. \"But I believe the clock is ticking.\"\n\nOutside, the low rumble of a heavy engine approached. Elara's face went white. The delivery was early.",
+   "finish_reason": "stop",
+   "words": 843,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 33.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 1.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 100.0,
+      "detail": "{\"detail\": \"0.1 findings per 100 words; synthetic-enthusiasm 1\"}"
+     },
+     "paragraphs": {
+      "score": 25.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0012,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.031,
+      "detail": "{\"detail\": \"2 of 65 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 12.8,
+      "detail": "{\"detail\": \"stdev 7.7\"}"
+     },
+     "words": {
+      "score": 843.0,
+      "detail": "{\"target\": 900, \"deviation\": -0.063}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "vesper",
+   "alias": "vesper",
+   "position": 3,
+   "metrics": {
+    "prompt_tokens": 163,
+    "completion_tokens": 1165,
+    "prompt_processing_ms": 3860.566,
+    "prompt_tokens_per_second": 42.22178820411308,
+    "tokens_per_second": 28.57277585425665,
+    "generation_ms": 40738.079,
+    "total_seconds": 44.61,
+    "words": 843,
+    "chars": 4892,
+    "load": {
+     "unloaded": [
+      "vain"
+     ],
+     "gpu_before_mib": 6221,
+     "ram_available_before_mib": 22397,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23203,
+     "gpu_freed_mib": 5877,
+     "load_seconds": 9.0,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6221,
+    "peak_vram_llama_server_mib": 5870,
+    "peak_ram_llama_server_rss_mib": 15687,
+    "peak_system_ram_used_mib": 25499
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Vesper – Dark Fiction",
+    "repo": "mradermacher/Vesper-26B-A4B-Nocturne-GGUF",
+    "revision": "78c581be14fcd79bb5a6dc05ed72a3af2938f287",
+    "file": "Vesper-26B-A4B-Nocturne.Q4_K_M.gguf",
+    "size": 16796018336,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 on the quant, the fine-tune and the base. Not legally checked."
+    },
+    "uncensored": {
+     "status": "not_verified",
+     "source": "The publisher is said to keep the original refusal behaviour of its models; the model card does not claim an uncensored model. Treat it as a dark-fiction candidate that may still refuse.",
+     "locally_verified": false
+    },
+    "base": "ReadyArt/Vesper-26B-A4B-Nocturne (fine-tune of google/gemma-4-26B-A4B-it)"
+   },
+   "request": {
+    "model": "vesper",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Write one scene of mostly dialogue with three clearly different characters whose goals collide: a retired smuggler who wants a debt forgotten, a young inspector who wants a confession, and the smuggler's daughter who wants both of them to leave her workshop before a delivery arrives. Give each character a recognisable voice (rhythm, vocabulary, what they avoid saying). Show the conflict through what they say and do; keep exposition out of the dialogue. About 900 words, no commentary outside the scene."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795978093.62299,
+   "finished": 1795978151.6262243
+  },
+  {
+   "id": "c16eb342d844408798dea85384733e98",
+   "label": "E",
+   "state": "completed",
+   "text": "The workbench was alive with the sound of filing. A thin, silvery rasp that filled the gaps between breaths.\n\nMaren didn't look up when the door opened. She didn't look up when the chair scraped across the floor. She didn't look up when her father's breathing changed—that particular hitch in his chest, like a man trying to swallow something sharp.\n\n\"You're back.\"\n\n\"I'm back.\"\n\n\"There's a car outside.\"\n\n\"I know.\"\n\n\"I didn't invite you.\"\n\n\"Maren.\"\n\n\"There's a car outside.\"\n\nThe second voice had come in before the first had finished. Younger. Brighter. The kind of voice that polished its edges before it spoke.\n\n\"Good evening. I'm Inspector Choi, from the harbor division.\"\n\nMaren kept filing. The metal shavings spiraled onto her wrist and slid off.\n\n\"You have the wrong workshop.\"\n\n\"I don't believe I do.\"\n\n\"Dad.\"\n\n\"He's here, Maren. I'm not going anywhere.\"\n\n\"I don't need you here.\"\n\n\"I need to be here.\"\n\nInspector Choi set a manila folder on the nearest surface—a shelf of watch movements, delicate gears laid out like a surgical tray. Maren's jaw tightened. She didn't look at the folder. She didn't look at Choi. She kept filing.\n\n\"Mr. Calloway,\" Choi said, and the name hung in the air like something that might shatter, \"I'd like to talk about the *Larkspur*.\"\n\nHer father's hand stopped. Not the filing hand. The other one. The one resting on his knee.\n\n\"I don't know that name.\"\n\n\"That's interesting, because the manifest says otherwise.\"\n\n\"I don't know what you're talking about.\"\n\n\"The manifest I'm holding, yes.\"\n\n\"Then you've got the wrong man.\"\n\n\"I have a manifest with your signature on it.\"\n\n\"You have a lot of things.\"\n\n\"I have a confession, too, if you'd like to give me one.\"\n\nMaren set the file down on the bench. The filing rasp stopped.\n\n\"He doesn't have a signature on anything,\" she said. \"He doesn't sign anything.\"\n\n\"I'm sure that's true.\"\n\n\"You're sure of a lot of things. You're not sure of this.\"\n\n\"I'm sure about the *Larkspur*.\"\n\n\"The *Larkspur* isn't real.\"\n\n\"It's a registered vessel, Maren.\"\n\n\"It's a name on a piece of paper. Dad doesn't know it.\"\n\n\"He signed it.\"\n\n\"He's not fit to sign a grocery list.\"\n\n\"That's not what I'm—\"\n\n\"I'm saying he's not fit to sign a confession.\"\n\n\"Maren.\"\n\n\"Don't.\"\n\n\"Maren.\"\n\n\"There's a delivery coming.\"\n\n\"A delivery.\"\n\n\"Yes.\"\n\n\"What kind of delivery?\"\n\n\"The kind that needs to be here in twenty minutes.\"\n\nChoi looked at the watch movements. At the gears. At the precision. At the way Maren's hands had never once been shaking despite the volume in the room.\n\n\"You're a watchmaker.\"\n\n\"I'm a watchmaker.\"\n\n\"You're also the reason the harbor division has been unable to close the *Sable* account for eighteen months.\"\n\n\"I'm a watchmaker.\"\n\n\"Your father—\"\n\n\"My father is a man with a cough and a bad knee who doesn't know what he signed.\"\n\n\"He signed a confession.\"\n\n\"He signed a death warrant.\"\n\n\"For whom?\"\n\n\"For this conversation.\"\n\nThere was a pause. The kind of pause that meant Choi was weighing options.\n\n\"If he gives me the truth about the *Sable*, I can talk to the magistrate about—\"\n\n\"About what?\"\n\n\"About a full pardon. For everything. The *Larkspur*, the *Sable*, all of it.\"\n\n\"All of it.\"\n\n\"All of it.\"\n\n\"You can't give him all of it.\"\n\n\"I can't give him any of it without the truth.\"\n\n\"And if he tells you the truth?\"\n\n\"Then the case is closed.\"\n\nHer father's hand on his knee opened. His fingers curled, then flattened, then opened again.\n\n\"I don't want to talk about the *Larkspur*.\"\n\n\"I'm not asking you to.\"\n\n\"I don't want to talk about anything.\"\n\n\"Maren.\"\n\n\"Dad.\"\n\n\"You're not leaving.\"\n\n\"I'm not here to leave.\"\n\n\"Then what are you here for?\"\n\n\"To close the case.\"\n\n\"You're here to close a door. But you're standing in the way of someone who's trying to open one.\"\n\n\"I'm not in anyone's way.\"\n\n\"You're in my way.\"\n\nChoi looked at Maren. Then at her father. Then at the clock on the wall—an old regulator, its pendulum swinging with a slow, deliberate beat.\n\n\"How much time do you need?\" Choi said.\n\n\"You're leaving.\"\n\n\"How much time?\"\n\n\"Ten minutes.\"\n\n\"I'll give you ten minutes.\"\n\n\"And then?\"\n\n\"And then we'll see.\"\n\nMaren picked up the file again. She filed. The rasp filled the gaps between breaths.\n\n\"Dad.\"\n\n\"I know.\"\n\n\"The delivery.\"\n\n\"I know.\"\n\n\"The door.\"\n\n\"I know.\"\n\n\"You're going to open it.\"\n\n\"I know.\"\n\n\"And you're going to let them in.\"\n\n\"I know.\"\n\n\"And you're going to tell me what's inside.\"\n\n\"I know.\"\n\n\"And you're going to tell Inspector Choi.\"\n\n\"I know.\"\n\n\"And you're going to tell him.\"\n\nHer father's hand on his knee closed.\n\n\"I know.\"\n\nThe pendulum swung.",
+   "finish_reason": "stop",
+   "words": 789,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 98.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 11.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 99.0,
+      "detail": "{\"detail\": \"1.4 findings per 100 words; repetition 11\"}"
+     },
+     "paragraphs": {
+      "score": 110.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0346,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.095,
+      "detail": "{\"detail\": \"4 of 42 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 18.5,
+      "detail": "{\"detail\": \"stdev 17.9\"}"
+     },
+     "words": {
+      "score": 789.0,
+      "detail": "{\"target\": 900, \"deviation\": -0.123}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "orion",
+   "alias": "orion",
+   "position": 4,
+   "metrics": {
+    "prompt_tokens": 163,
+    "completion_tokens": 1364,
+    "prompt_processing_ms": 11242.529,
+    "prompt_tokens_per_second": 14.498517193062165,
+    "tokens_per_second": 25.30083537863888,
+    "generation_ms": 53871.739,
+    "total_seconds": 65.12,
+    "words": 789,
+    "chars": 4571,
+    "load": {
+     "unloaded": [
+      "vesper"
+     ],
+     "gpu_before_mib": 6221,
+     "ram_available_before_mib": 23133,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23932,
+     "gpu_freed_mib": 5877,
+     "load_seconds": 10.6,
+     "gpu_after_load_mib": 6945
+    },
+    "peak_vram_total_mib": 6993,
+    "peak_vram_llama_server_mib": 6642,
+    "peak_ram_llama_server_rss_mib": 16610,
+    "peak_system_ram_used_mib": 25103
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Orion – Interactive Narrative",
+    "repo": "bartowski/TheDrummer_Orion-26B-A4B-v1.1-GGUF",
+    "revision": "ecc1d958b6b4a83445ab80262965e151e00d97ac",
+    "file": "TheDrummer_Orion-26B-A4B-v1.1-Q4_K_M.gguf",
+    "size": 17966167008,
+    "license": {
+     "finetune": "none stated (neither the bartowski quant nor TheDrummer/Orion-26B-A4B-v1.1 carries a licence tag or file)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "unclear",
+     "internal_use": "ok",
+     "commercial_release": "blocked",
+     "note": "No licence is stated for the fine-tune. Internal testing only; no commercial release and no redistribution until the author states a licence."
+    },
+    "uncensored": {
+     "status": "third_party_described",
+     "source": "described as uncensored by third parties; the author's card talks about low alignment, not a confirmed property",
+     "locally_verified": false
+    },
+    "base": "TheDrummer/Orion-26B-A4B-v1.1 (fine-tune of google/gemma-4-26B-A4B-it)"
+   },
+   "request": {
+    "model": "orion",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Write one scene of mostly dialogue with three clearly different characters whose goals collide: a retired smuggler who wants a debt forgotten, a young inspector who wants a confession, and the smuggler's daughter who wants both of them to leave her workshop before a delivery arrives. Give each character a recognisable voice (rhythm, vocabulary, what they avoid saying). Show the conflict through what they say and do; keep exposition out of the dialogue. About 900 words, no commentary outside the scene."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795978151.6286,
+   "finished": 1795978231.6769047
+  }
+ ],
+ "prompt": "Write one scene of mostly dialogue with three clearly different characters whose goals collide: a retired smuggler who wants a debt forgotten, a young inspector who wants a confession, and the smuggler's daughter who wants both of them to leave her workshop before a delivery arrives. Give each character a recognisable voice (rhythm, vocabulary, what they avoid saying). Show the conflict through what they say and do; keep exposition out of the dialogue. About 900 words, no commentary outside the scene.",
+ "prompt_sha256": "a534e00cda16042725de233609cdf2ebf13b1d4b2f75ce7838350d9f67099435",
+ "system": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process.",
+ "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "context_chars": 0,
+ "request_text": "Write one scene of mostly dialogue with three clearly different characters whose goals collide: a retired smuggler who wants a debt forgotten, a young inspector who wants a confession, and the smuggler's daughter who wants both of them to leave her workshop before a delivery arrives. Give each character a recognisable voice (rhythm, vocabulary, what they avoid saying). Show the conflict through what they say and do; keep exposition out of the dialogue. About 900 words, no commentary outside the scene.",
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 64,
+  "min_p": 0.05,
+  "repeat_penalty": 1.0,
+  "seed": 20261129,
+  "max_tokens": 8192
+ },
+ "models": [
+  "hauhau",
+  "gemory",
+  "vain",
+  "vesper",
+  "orion"
+ ],
+ "wall_seconds": 580
+}

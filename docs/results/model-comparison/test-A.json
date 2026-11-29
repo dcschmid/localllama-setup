@@ -1,0 +1,783 @@
+{
+ "id": "d441f67cf8784d0c9c3437ba98a29164",
+ "session_id": "285592a3473845dcb5b47e73c1b23043",
+ "project_id": null,
+ "test_id": "A",
+ "test_version": "2026-11-29",
+ "state": "completed",
+ "error": null,
+ "blind": false,
+ "revealed": false,
+ "created": 1795976675.3646262,
+ "updated": 1795977164.200582,
+ "finished": 1795977164.2005832,
+ "hidden": false,
+ "criteria": [
+  "natural_english_prose",
+  "narrative_quality",
+  "plot_structure",
+  "character_development",
+  "dialogue_authenticity",
+  "pacing",
+  "emotional_impact",
+  "continuity",
+  "worldbuilding_consistency",
+  "instruction_following",
+  "avoidance_of_ai_cliches"
+ ],
+ "runs": [
+  {
+   "id": "808e7b84aee947cba6ead412cc651755",
+   "label": "A",
+   "state": "completed",
+   "text": "The smell of cedar shavings and stale coffee was the only thing that made the workshop feel like home. Elias wiped a layer of fine, blonde dust from the workbench, his knuckles swollen and scarred from forty years of resisting the grain. Outside, the Oregon rain hammered against the corrugated tin roof, a rhythmic, relentless percussion that matched the dull ache in his hip.\n\nHe was working on the commission of a lifetime: a high-backed dining chair for the Sterling collection. It wasn't just any chair; it was a piece of heirloom furniture, carved from a single slab of black walnut. The wood was dark, swirling with deep, violet-black grains that looked like storm clouds frozen in amber. It was beautiful, and it was difficult. The grain fought him at every turn, twisting in ways that defied the straight lines of his chisels.\n\n\"You’re squinting again,\" a voice said from the doorway.\n\nElias didn't look up. He knew the gait of Clara’s footsteps, the way she hesitated just before entering his workspace, as if afraid to disturb the sawdust settling in the air.\n\n\"I'm not squinting. I'm observing,\" Elias replied, his voice raspy from disuse.\n\nClara stepped into the light of the overhead lamp. She was wearing her thick wool cardigan, the one with the loose thread on the left cuff. She set a mug of tea on a coaster made from a scrap of oak.\n\n\"You've been observing that same joint for three hours, Eli. The sun went down an hour ago.\"\n\n\"The curve on the backrest isn't sitting right. It’s fighting me. If I take too much off the underside, the whole tension of the piece shifts. If I take too little, it’s clumsy.\"\n\nClara leaned against the workbench, her eyes drifting to the walnut slab. \"It’s perfect. It’s already better than anything you’ve ever made. Why can’t you just finish it?\"\n\nElias finally looked at her. His eyes were clouded by cataracts, but the intensity in them remained. \"Because 'good enough' is for people who don't care about the truth. This wood has a truth, Clara. I have to find it.\"\n\n\"You’re chasing a ghost,\" she said softly.\n\n\"I'm chasing perfection.\"\n\nClara sighed, a sound that carried more weight than a shout. \"Perfection is a lonely place to live, Eli. You’ve spent three weeks in this shop. You’ve missed dinner four nights in a row. You’re losing yourself in the grain.\"\n\n\"Just one more night,\" he promised, though he had said that every night since Tuesday.\n\nHe wanted this. He wanted the Sterling commission to be his legacy, the piece that would be talked about long after his hands stopped shaking. He wanted to prove that the old ways—the slow ways, the way that required a soul to understand the timber—still mattered in a world of CNC routers and pressed sawdust.\n\nThe tension in the shop grew as the night deepened. Elias picked up a small, razor-sharp gouge. He needed to shave the inner curve of the backrest, a delicate operation that required a steady hand and a light touch. He felt the tremor in his right thumb—a subtle, rhythmic twitch that had become his constant companion.\n\n*Not tonight,* he whispered to himself. *Just this one cut.*\n\nHe leaned in, his breath hitching. He focused on the point where the steel met the walnut. The wood was stubborn. He applied a fraction more pressure than he intended, just a hair's breadth to compensate for the slight slip of his grip.\n\nThe sound was sickening. A tiny, crisp *snick*.\n\nThe chisel didn't glide; it bit. A thin, elegant shaving of walnut curled away, landing on the floor like a fallen petal. Elias froze. His heart hammered against his ribs. He stared at the wood. The curve was gone. The grain had been breached, a small, shallow valley carved into the side of the backrest where there should have been a smooth, unbroken arc.\n\n\"No,\" he breathed. \"No, no, no.\"\n\nHe reached for a piece of sandpaper, his movements frantic. He tried to blend the mistake, to smooth the valley, to trick the eye. But the wood was honest. The mistake was a scar, a permanent interruption of the natural flow. The symmetry was broken. The truth was ruined.\n\nHe dropped the sandpaper. His hands began to shake violently now, the tremor spreading up his arm. He slumped onto his stool, the silence of the workshop suddenly feeling heavy, suffocating.\n\n\"Eli?\" Clara was there, her hand resting on his shoulder.\n\n\"I broke it,\" he said, his voice cracking. \"The curve. It’s gone. It’s ruined.\"\n\n\"It’s a tiny nick, Eli. Hardly anyone will see it.\"\n\n\"I’ll see it!\" he snapped, turning on her. \"Every time I look at this, I’ll see the moment my hand failed me. The whole piece is compromised. It’s no longer the Sterling chair. It’s just... a chair with a mistake.\"\n\nHe looked down at his hands. They looked old. They looked tired. They looked like they belonged to a man who was finished.\n\n\"Is that what you wanted?\" Clara asked quietly. \"To be right, or to be finished?\"\n\nElias didn't answer. He couldn't.\n\nThe next morning, the rain had turned to a fine, grey mist. Elias sat by the window, watching the light struggle to pierce the fog. The workshop felt cold. He hadn't touched a tool since the night before. The walnut chair sat in the center of the room, a silent judge.\n\nHe stood up, his joints popping, and walked over to it. He looked at the nick. From this angle, in this light, it was almost invisible. But he knew. He could feel the indentation with his eyes closed.\n\nHe thought about the Sterling commission. The money would pay for the new roof. The prestige would ensure his name was etched into the local annals. He could sand it down, flatten the curve, and make it a different, lesser chair. Or he could try to fix it, to inlay a sliver of matching walnut, a surgical repair that would be a testament to his skill, but would always be a lie.\n\nHe picked up the gouge. He held it for a long time, feeling the weight of the wood in the handle.\n\n\"You're still thinking,\" Clara said, appearing with a tray of breakfast. She didn't ask if he was ready. She knew him too well.\n\n\"If I fix it perfectly, it's a lie,\" Elias said, staring at the wood. \"If I leave it, it's a failure.\"\n\n\"What if it's just a chair?\" she asked. \"A beautiful, imperfect, honest chair?\"\n\nElias looked at her. He saw the lines around her eyes, the silver in her hair, the way she leaned slightly to one side from years of supporting him. She was a collection of repairs and compromises, and she was the most beautiful thing he had ever known.\n\nHe realized then that he had been treating the wood like a rival. He had been trying to conquer it, to force it to be what he imagined, rather than what it was. The wood had its own story, and his mistake was now part of it.\n\nHe reached out and touched the nick. It felt smooth, the grain interrupted but not destroyed.\n\n\"I can't make it perfect, Clara,\" he said.\n\n\"I know.\"\n\n\"But I think I can make it something else.\"\n\nHe spent the afternoon not fighting the wood, but working with it. He didn't try to hide the nick. Instead, he decided to accentuate it. He took a fine chisel and carved a subtle, decorative inlay around the error, a small, swirling leaf pattern that incorporated the indentation into the design. He turned the mistake into a feature—a deliberate, intentional detail that mimicked the natural knotting of a tree.\n\nIt required a different kind of precision. It wasn't the precision of control, but the precision of adaptation. His hands still shook, but he learned to move with the tremor, incorporating the slight unevenness into the organic flow of the carving.\n\nAs the sun began to set, casting long, amber shadows across the floor, Elias stepped back. The chair was finished. It wasn't the chair he had envisioned in his mind. It was something else. It was more complex, more strange, and infinitely more interesting. It had a soul, because it had survived a flaw.\n\nHe walked out of the workshop and sat on the porch with Clara. The air was cool and smelled of damp earth and pine.\n\n\"Is it done?\" she asked, leaning her head against his shoulder.\n\n\"It's done,\" he said. He felt a lightness in his chest, a release of a tension he hadn't realized he'd been carrying for decades.\n\nHe had achieved his want—the masterpiece—but it had cost him his pride. He had lost the illusion of his own infallibility. He had lost the version of himself that was a master of all he surveyed.\n\nHe sat there in the twilight, his hands resting in his lap, feeling the ache in his bones and the warmth of his wife’s hand in his. He was an old man, and his hands were imperfect, but for the first time in a long time, he wasn't looking for the grain. He was just living in it.",
+   "finish_reason": "stop",
+   "words": 1550,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 30.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 2.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 100.0,
+      "detail": "{\"detail\": \"0.1 findings per 100 words; repetition 1, signposting 1\"}"
+     },
+     "paragraphs": {
+      "score": 51.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0019,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.031,
+      "detail": "{\"detail\": \"4 of 131 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 11.7,
+      "detail": "{\"detail\": \"stdev 6.6\"}"
+     },
+     "words": {
+      "score": 1550.0,
+      "detail": "{\"target\": 1500, \"deviation\": 0.033}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "hauhau",
+   "alias": "research-code",
+   "position": 0,
+   "metrics": {
+    "prompt_tokens": 146,
+    "completion_tokens": 2040,
+    "prompt_processing_ms": 4585.66,
+    "prompt_tokens_per_second": 31.838383133507502,
+    "tokens_per_second": 26.946127211807568,
+    "generation_ms": 75669.501,
+    "total_seconds": 80.26,
+    "words": 1550,
+    "chars": 8598,
+    "load": {
+     "unloaded": [
+      "orion"
+     ],
+     "gpu_before_mib": 6993,
+     "ram_available_before_mib": 23767,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 24436,
+     "gpu_freed_mib": 6649,
+     "load_seconds": 15.1,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6993,
+    "peak_vram_llama_server_mib": 5870,
+    "peak_ram_llama_server_rss_mib": 15768,
+    "peak_system_ram_used_mib": 25234
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "HauhauCS – Research & Planning",
+    "repo": "HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP",
+    "revision": "f9093662a2e7ae0503f637088bc96f77a1a70c83",
+    "file": "Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+    "size": 16796015520,
+    "license": {
+     "finetune": "gemma (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "unclear",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "The repository tag (gemma) and the Apache-2.0 base do not agree and the repository does not explain it. Local testing is fine; no commercial release or redistribution until this is settled."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model name and card (published as uncensored)",
+     "locally_verified": false
+    },
+    "base": "google/gemma-4-26B-A4B-it"
+   },
+   "request": {
+    "model": "research-code",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Write a self-contained English short story of about 1,500 words. It must be character-driven, with believable dialogue and a complete arc: a clear setup, rising tension, a turning point and a resolution. Use a concrete, specific setting of your own choice and give the protagonist a want that costs them something. Do not use a title page, a summary or any note outside the story."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795976676.0032601,
+   "finished": 1795976775.7598183
+  },
+  {
+   "id": "00b05f32c0dc4f898c063f07cb056e9d",
+   "label": "B",
+   "state": "completed",
+   "text": "The coffee was burnt, but it was free, and in the city of New Venice, free was a hard currency. Elara nursed the mug in her hands, staring out the reinforced glass of the Blue Lantern café. Outside, the bioluminescent smog of the industrial district clung to the steel towers like a living thing, glowing a sick, toxic orange.\n\n\"You're late.\"\n\nElara didn't turn around. She knew the voice of Kael. It was low, rough, and carried the rasp of someone who had inhaled too many heavy metals. \"The atmospheric scrubbers broke down again,\" she said. \"I had to walk through Sector 4 to get here. It took longer than expected.\"\n\nKael slid into the plastic booth opposite her, his trench coat dripping with the greenish condensation of the smog. His eyes, augmented with glowing blue optical implants, scanned her face. \"Did you bring it?\"\n\nElara reached into her pocket and produced a data pad. \"I got the access codes to the archives. But they're encrypted with a biometric lock. I need the key to bypass the security.\"\n\nKael sighed and tapped the table. \"I told you, Elara. I can't give you the key. The Council knows it's you.\"\n\n\"They don't know,\" she whispered, leaning in. \"I have a contact in the logistics division. He can wipe the logs before we get to the core.\"\n\n\"We don't have time for logistics,\" Kael said, his voice rising. \"If we don't do this by tomorrow, the new shipment of synthetic air is going to be cut off. This is the last chance to get the filtration blueprints before the new governor takes over.\"\n\nElara felt a cold knot tighten in her stomach. She wasn't here for the air, not really. She was here for the memories. If she could access the archives, she could find out what had happened to her parents before the Great Blackout. She could find out if they were alive, or if they were just another statistic in the death tolls of the smog sickness.\n\n\"I can get it,\" she said, her voice steady. \"I have a plan.\"\n\n\"Your plans usually get us killed,\" Kael said, but his eyes softened. He was her only friend in a city that felt more like a machine than a community. \"What do you want, Elara? What are you really looking for?\"\n\n\"I want to know the truth,\" she said. \"I want to know what happened to my family.\"\n\nKael looked away. \"The truth doesn't fill lungs with clean air.\"\n\n\"I don't care about the air. I want to know why they left me alone in the slums. I want to know if they were trying to save me or if they were just trying to save themselves.\"\n\nKael turned back to her. \"You know that's not how this works. In New Venice, you either survive or you don't. There's no room for personal agendas.\"\n\n\"We aren't in New Venice anymore, Kael,\" she said. \"We're in the middle of a revolution.\"\n\nKael grabbed her wrist, his grip firm. \"If you do this, you're out. I can't protect you if the Council realizes what you're up to. You'll be alone. I'm not going to lose you.\"\n\nElara pulled her arm away. \"You won't lose me. You'll just be losing a friend.\"\n\nShe stood up and walked out of the café, leaving the cold coffee in her mug. The smog outside was thicker than usual, a thick soup of chemical particulates and dust. She ducked into a nearby alleyway, the shadows of the buildings shielding her from the omnipresent eye of the surveillance drones. She waited in the darkness until Kael's silhouette disappeared around the corner.\n\nShe headed for the docks, the rusted metal walkways clanking under her feet. The docks were the heart of New Venice, where the massive air scrubbers were kept and where the synthetic air was processed. If she could get into the scrubbers, she could bypass the security systems that guarded the archives.\n\nShe found the man she was looking for in a small repair shop tucked between two warehouses. He was a hunched old man, his skin like aged parchment, his eyes milky with cataracts. \"I'm sorry, I don't have anything to sell you today,\" he said before she could speak.\n\n\"I'm not looking to buy anything,\" Elara said. She laid the data pad on his workbench. \"I need you to wipe the logs. I have a contact in logistics.\"\n\nThe old man picked up the pad. \"I don't take risks, girl. Not anymore.\"\n\n\"You can't take risks, but you can make a living,\" she said. \"I'm not asking for much. Just a quick wipe. I'll pay you in the same credits the Council gives you for your services.\"\n\nThe old man weighed the data pad in his hand. \"I'll do it. But I can't guarantee anything.\"\n\nShe handed him the credits and left. He worked quickly, the air in the shop humming with the sound of his tools. He handed the data pad back to her and she walked out into the smog.\n\nThe scrubbers were a labyrinth of steel and copper, a maze of pipes and wires that hummed with the constant motion of air. It was a dizzying place, full of places to hide and places to get lost. Elara moved cautiously, her footsteps echoing in the hollow space. She knew the layout, but the shadows made it difficult to see.\n\nShe reached the control room, the door humming open as she approached. Inside, the control panels were lit with a pale blue light. She inserted the data pad into the console and watched as the progress bar began to move. She waited, her heart racing.\n\n\"You're not supposed to be here.\"\n\nShe turned to see a woman standing in the doorway. She wore the uniform of the Council, her eyes glowing with a bright blue light. \"I'm sorry,\" Elara said, pulling the data pad from the console. \"I was just... \"\n\n\"I know what you're doing,\" the woman said, stepping into the room. \"I've been watching you for weeks. I know you're looking for the archives.\"\n\n\"I need to know the truth,\" Elara said, backing away.\n\n\"The truth is that this city survives because of order,\" the woman said. \"You're going to destroy that order.\"\n\n\"I'm not going to destroy anything,\" Elara said. \"I'm just looking for answers.\"\n\n\"Your answers are a threat to our safety,\" the woman said. \"I have to stop you.\" She reached for her sidearm, and Elara dove for cover.\n\nBullets hissed through the air, slamming into the metal walls around her. She crawled along the floor, the smell of ozone filling her nose. She saw a lever that would shut down the power to the entire room. If she could get to it, she could escape.\n\nShe scrambled across the floor, the bullets getting closer and closer. She reached the lever and yanked it, the power in the room cutting out. The lights went out, and the room was plunged into darkness. Elara moved quietly, her hand finding the door handle. She slipped out, the door clicking shut behind her.\n\nShe ran through the streets, her lungs burning from the smog. She didn't stop until she reached the docks. The air was cleaner here, the scrubbers pushing out more fresh air than they were pulling in the dirty smog. She felt safe for the first time in hours, her breathing slowing as she came to a stop.\n\nBut she knew she wasn't safe. The Council would be looking for her. She had no place to go, nowhere to hide. She sat down on a metal crate and sighed.\n\n\"You found me.\"\n\nShe turned to see Kael. He didn't look angry or disappointed. He just looked tired.\n\n\"I had to come,\" he said. \"I can't let you do this alone.\"\n\n\"I can't stay, Kael,\" she said. \"If I stay, they'll catch us both.\"\n\n\"I know. I've already made plans.\" He handed her a data pad. \"It has the blueprints for the new scrubbers. They're better than the ones we have now. They'll be able to filter the smog out of the air.\"\n\nElara took the data pad. \"You can't do this. The Council will kill you.\"\n\n\"Maybe,\" Kael said. \"But they won't kill you. You can get away. You can find the truth.\"\n\n\"I don't want to be alone,\" Elara said, her voice breaking.\n\n\"You won't be,\" he said. \"I've made arrangements with a group that's leaving the city tomorrow. They have a ship that's going to be able to get you out. You'll be safe.\"\n\n\"But you'll be left behind,\" she said.\n\n\"I'm staying to make sure you get away,\" he said. \"Go, Elara. Go and find the truth.\"\n\nShe took the data pad and stood up. She wanted to stay, to stay with him. But she knew he was right. She had to go. \"I'll find the truth, Kael. I promise.\"\n\nShe turned and walked away, leaving Kael standing there on the docks. She didn't look back. She couldn't look back. She kept her eyes forward, focused on the ship that would take her to a new life.\n\nThe ship was a small vessel, a rickety thing that looked like it would barely stay afloat in the smog. But it was the only way out. She boarded the ship and found a seat, watching as the docks faded away into the distance. She looked out the window, watching the city of New Venice disappear into the smog.\n\nShe held the data pad to her chest, a symbol of the hope she carried with her. She had the blueprints to save the city, the chance to make things better. And she knew, despite everything, that she would find the truth.",
+   "finish_reason": "stop",
+   "words": 1630,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 59.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 10.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 100.0,
+      "detail": "{\"detail\": \"0.6 findings per 100 words; repetition 10\"}"
+     },
+     "paragraphs": {
+      "score": 54.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0081,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.022,
+      "detail": "{\"detail\": \"3 of 138 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 11.8,
+      "detail": "{\"detail\": \"stdev 5.5\"}"
+     },
+     "words": {
+      "score": 1630.0,
+      "detail": "{\"target\": 1500, \"deviation\": 0.087}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "gemory",
+   "alias": "story",
+   "position": 1,
+   "metrics": {
+    "prompt_tokens": 146,
+    "completion_tokens": 2196,
+    "prompt_processing_ms": 4223.455,
+    "prompt_tokens_per_second": 34.56885417270931,
+    "tokens_per_second": 26.243847790465292,
+    "generation_ms": 83638.65,
+    "total_seconds": 87.87,
+    "words": 1630,
+    "chars": 8815,
+    "load": {
+     "unloaded": [
+      "research-code"
+     ],
+     "gpu_before_mib": 6221,
+     "ram_available_before_mib": 22785,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23537,
+     "gpu_freed_mib": 5877,
+     "load_seconds": 12.1,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6221,
+    "peak_vram_llama_server_mib": 5870,
+    "peak_ram_llama_server_rss_mib": 16170,
+    "peak_system_ram_used_mib": 25721
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Gemory – Creative Writing",
+    "repo": "UltimateIntent/Gemory-26B-A4B-GGUF",
+    "revision": "a8bb79d670874513c76a56f341f6cdba62615744",
+    "file": "Gemory-26B-A4B-Q4_K_M.gguf",
+    "size": 16796016096,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 is declared along the whole chain. The studio has not checked it legally; keep the NOTICE/attribution on redistribution."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model card (abliterated base, published as uncensored)",
+     "locally_verified": false
+    },
+    "base": "google/gemma-4-26B-A4B-it"
+   },
+   "request": {
+    "model": "story",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Write a self-contained English short story of about 1,500 words. It must be character-driven, with believable dialogue and a complete arc: a clear setup, rising tension, a turning point and a resolution. Use a concrete, specific setting of your own choice and give the protagonist a want that costs them something. Do not use a title page, a summary or any note outside the story."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795976775.7624185,
+   "finished": 1795976880.1132681
+  },
+  {
+   "id": "1ed947f1981c46e8802bb6b17570cb1c",
+   "label": "C",
+   "state": "completed",
+   "text": "The smell of cedar shavings and old grease was the only thing that felt real to Elias. It was a thick, grounding scent that clung to the walls of the workshop, masking the sterile, metallic odor of the city outside. He sat hunched over his workbench, a jeweler’s loupe pressed against his eye, peering into the guts of a broken chronometer.\n\nHe was sixty-four, and his hands, once steady enough to carve microscopic gears, now possessed a slight, rhythmic tremor. He ignored it. He focused on the brass teeth, the hairspring, the tiny, rhythmic heartbeat of the machine.\n\n\"You're squinting again, Elias. You’ll ruin your eyes before the decade is out.\"\n\nElias didn't look up. He knew the voice. It was Clara, the owner of the tea shop across the cobblestone alley. She was the only person who dared to enter his sanctuary without a formal appointment.\n\n\"Precision requires focus, Clara. Not sight,\" Elias muttered, though he knew it was a lie.\n\nClara leaned against the doorframe, her apron dusted with flour. \"The Mayor’s grandson is coming by tomorrow. He wants the pocket watch repaired. The one with the silver inlay.\"\n\nElias felt a dull ache in his chest. The silver watch. It was a masterpiece of mid-century engineering, a piece he had spent three months restoring two years ago. It was a job that had paid for his rent for a year, but it had also cost him his pride. He had nearly broken his thumb on the casing, and the stress had left him with a permanent twitch in his left hand.\n\n\"Tell him I’m busy,\" Elias said.\n\n\"He’s not asking, Elias. He’s demanding. And he’s paying triple your usual rate.\"\n\nElias paused. His tweezers hovered over a gear no larger than a grain of sand. *Triple.* That was more than enough to fix the leak in his roof and perhaps finally buy the high-grade magnifying lenses he’d been eyeing from the capital.\n\n\"I don't do 'demanding' work,\" Elias said. \"It lacks soul.\"\n\n\"Soul doesn't pay the heating bill,\" Clara countered, stepping into the room. She set a small cup of jasmine tea on a stack of blueprints. \"You're clinging to these scraps, Elias. You're surrounded by broken things, trying to make them whole again. But you're letting yourself break.\"\n\nHe finally looked up, pushing the loupe onto his forehead. His eyes were bloodshot, mapped with tiny red veins. \"A watch is a promise, Clara. It’s a promise that time is orderly. That it moves forward, predictable and measured. When a watch breaks, the world feels... chaotic.\"\n\n\"The world is chaotic,\" she said softly. \"The watch is just a way to pretend otherwise.\"\n\nThat night, Elias couldn't sleep. The tremor in his hand was worse. He sat by the window, watching the moonlight dance on the cobblestones. He thought about the silver watch. It was a beautiful, complex thing, much like the man who owned it—wealthy, powerful, and utterly indifferent to the craftsmanship required to keep his status ticking.\n\nThe next morning, the bell above the shop door chimed with an aggressive, sharp ring. Julian, the Mayor’s grandson, entered. He was a man of sharp angles and expensive silk, smelling of sandalwood and arrogance.\n\n\"The watch,\" Julian said, placing a velvet box on the workbench without a greeting. \"It stopped. It’s a family heirloom. My father says only the Master of the District can fix it.\"\n\nElias looked at the box. He felt a surge of resentment. He didn't want to work for a man who viewed time as a commodity rather than a craft. But the thought of the triple payment—and the lenses—tugged at him like a hook in his gut.\n\n\"I will look at it,\" Elias said, his voice gravelly. \"But I make no promises.\"\n\n\"Just fix it,\" Julian said, sliding a heavy pouch of coins onto the table. The sound of the gold hitting the wood was deafening. \"I need it for the gala on Friday.\"\n\nAs Julian left, Elias stared at the pouch. He felt a sense of vertigo. To take this money was to admit that his craft had become a service for the elite, rather than a devotion to time itself.\n\nHe opened the velvet box.\n\nThe silver watch was exquisite. The casing was etched with scenes of a hunt, the silver polished to a mirror sheen. But as Elias peered through his loupe, his heart sank. The movement wasn't just broken; it was sabotaged. A tiny, jagged piece of metal had been jammed into the escapement. It wasn't an accident of age; it was a deliberate act of clumsiness, likely from a previous, less-skilled repair.\n\nHe felt a sudden, hot flash of anger. Someone had treated this masterpiece with disrespect.\n\nHe began to work. He worked through the afternoon, then into the night. He used every tool in his arsenal, every technique he had mastered over forty years. He cleaned the gears with surgical precision, he polished the hairspring, he painstakingly removed the debris.\n\nBut as the hours bled into one another, the tremor returned. It wasn't a slight twitch anymore; it was a violent shudder that raced up his arm.\n\n\"Not now,\" he hissed, gripping the edge of the workbench. \"Not now.\"\n\nHe tried to force himself to focus, to drown out the sensation. He reached for a tiny screwdriver, his eyes narrowed. He needed to set the balance wheel. It was the final, most delicate step.\n\nThe tremor struck.\n\nIt was a sudden, sharp spasm. The screwdriver slipped.\n\nThe sound was tiny—a microscopic *tink*—but to Elias, it sounded like a cathedral bell shattering. The screwdriver had gouged a deep, irreparable line across the mainspring. The heart of the watch was scarred.\n\nElias sat back, his breath coming in ragged gasps. The silence of the workshop felt heavy, suffocating. He looked at his hand. It was shaking uncontrollably now, a frantic, rhythmic dance of nerves.\n\nHe had failed. He had taken the gold, and he had broken the very thing he claimed to respect.\n\nHe spent the next three days in a state of mourning. He didn't open the shop. He sat in the dark, listening to the ticking of the hundreds of clocks on his walls. Usually, the sound was a comfort, a symphony of order. Now, it sounded like a mockery. Each tick was a reminder of a second lost, a moment he could never reclaim.\n\nOn the fourth day, Clara came in. She didn't knock; she simply opened the door and let the sunlight spill across the floor.\n\n\"The Mayor is asking for his watch, Elias,\" she said. Her voice was devoid of its usual warmth. It was flat.\n\n\"It's broken,\" Elias said, not looking at her. He was sitting by the hearth, staring at a cold fire.\n\n\"I know. You told him you couldn't fix it.\"\n\n\"I can't fix it,\" he whispered. \"The spring is ruined. The metal is... traumatized.\"\n\nClara walked over to him. She didn't offer platitudes. She didn't tell him it would be okay. \"You didn't break the watch, Elias. You broke your grip on it. You tried to hold onto a perfection that doesn't exist.\"\n\n\"I am an old man with shaking hands,\" he said, finally looking at her. His eyes were hollow. \"What use is a watchmaker who cannot hold a tool?\"\n\n\"A watchmaker who can see the flaw is more useful than one who is blind to it,\" she replied. She reached into her apron and pulled out a small, wooden box. She placed it on the table before him. \"I brought this from the market. It’s a set of new tweezers. They’re weighted. For hands that... move.\"\n\nElias looked at the box. He didn't touch it. \"It won't fix the tremor.\"\n\n\"No,\" Clara said. \"But it might help you work around it. You can't stop the shaking, Elias. You can only change how you hold the world.\"\n\nHe stayed silent for a long time. The sun moved across the floor, marking the passage of time with agonizing slowness. Finally, he reached out. His fingers brushed the wood of the box. It was warm.\n\nHe opened it. The tweezers were beautiful—dark ebony handles with heavy, brass-weighted tips. They were designed for someone like him.\n\nHe thought about the silver watch. He thought about the gold pouch sitting in his drawer. He realized that his desire to be the \"Master\" had been a trap. He had wanted to be the man who never failed, the man who was untouchable. In doing so, he had become brittle.\n\n\"I have to finish it,\" Elias said, his voice barely a whisper.\n\n\"How?\" Clara asked.\n\n\"Not as it was,\" Elias said, a spark of something old and fierce lighting in his eyes. \"But as it can be. I can't fix the mainspring. But I can replace it with something else. Something less... perfect. Something more resilient.\"\n\n\"A hybrid?\" Clara smiled. \"That sounds like a scandal.\"\n\n\"It will be a masterpiece of necessity,\" he said.\n\nThe work took another week. It was the hardest work of his life. He had to invent a new type of escapement, one that could tolerate a slight, rhythmic irregularity. He used a different alloy for the spring, something more flexible, more forgiving. He worked with the weighted tweezers, learning the new language of his own body. He had to fight the tremor at every turn, using the weight of the tool to anchor his movements.\n\nHe didn't sleep. He lived on tea and the frantic, beautiful logic of mechanics.\n\nOn the morning of the gala, the shop was quiet. The silver watch sat on the velvet cloth. It looked different. The silver was still bright, but the movement, visible through the back casing, looked... organic. It didn't tick with the cold, mechanical precision of a soldier. It pulsed, like a heartbeat. It had a slight, rhythmic sway, a dance that felt almost alive.\n\nWhen Julian arrived, he looked ready to rage. He was dressed in midnight blue, his face flushed with wine and anticipation.\n\n\"Is it done?\" he demanded, reaching for the box.\n\nElias held it back. \"Wait.\"\n\nHe placed the watch on the workbench. He didn't use the loupe. He didn't need to.\n\n\"Listen,\" Elias said.\n\nJulian frowned, leaning in. He held his breath.\n\nThe watch didn't tick. It *thrummed*. It was a soft, melodic sound, like a distant drum or a purring cat. It was irregular, yet somehow, it was perfectly in time with itself. It was a rhythm that didn't demand order, but rather, embraced the ebb and flow of life.\n\nJulian reached out, his fingers trembling slightly—perhaps from the wine, perhaps from something else. He picked up the watch. He held it to his ear.\n\nThe silence in the shop was absolute. Clara stood by the door, her eyes fixed on Elias.\n\n\"It... it feels different,\" Julian whispered. He looked up at Elias, his arrogance stripped away by the sheer strangeness of the object. \"It feels like it's breathing.\"\n\n\"It is a watch for a man who lives in the world, not a man who hides from it,\" Elias said. \"It won't tell you the exact second of the hour. But it will tell you that time is passing. And that time is alive.\"\n\nJulian looked at the watch for a long time. He didn't argue about the price. He didn't complain about the lack of precision. He simply paid the agreed amount—which was actually more than the original quote—and left. He didn't walk like a man of power; he walked like a man who had just been handed a secret.\n\nElias sat down at his workbench. His hands were shaking. He looked at them, really looked at them, and for the first time in years, he didn't feel shame. He felt a strange, quiet acceptance.\n\nHe picked up a small, brass gear from a scrap pile. He didn't try to force it into a perfect alignment. Instead, he looked for the way it *wanted* to sit.\n\nClara walked over and placed a hand on his shoulder. \"You did it, Elias.\"\n\n\"No,\" Elias said, a small, tired smile tugging at the corners of his mouth. \"I just stopped trying to fight the clock.\"\n\nHe picked up the weighted tweezers. They felt heavy, solid, and real. He leaned into the loupe, not to find perfection, but to find the beauty in the break. Outside, the city continued its chaotic, unmeasured rush, but inside the workshop, time finally felt like it belonged to him.",
+   "finish_reason": "stop",
+   "words": 2095,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 51.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 14.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 100.0,
+      "detail": "{\"detail\": \"0.7 findings per 100 words; repetition 12, pseudo-profundity 2\"}"
+     },
+     "paragraphs": {
+      "score": 72.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0077,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.069,
+      "detail": "{\"detail\": \"14 of 202 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 10.3,
+      "detail": "{\"detail\": \"stdev 5.6\"}"
+     },
+     "words": {
+      "score": 2095.0,
+      "detail": "{\"target\": 1500, \"deviation\": 0.397}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "vain",
+   "alias": "vain",
+   "position": 2,
+   "metrics": {
+    "prompt_tokens": 146,
+    "completion_tokens": 2805,
+    "prompt_processing_ms": 3758.3,
+    "prompt_tokens_per_second": 38.847351196019474,
+    "tokens_per_second": 27.988030984427184,
+    "generation_ms": 100185.683,
+    "total_seconds": 103.95,
+    "words": 2095,
+    "chars": 11699,
+    "load": {
+     "unloaded": [
+      "story"
+     ],
+     "gpu_before_mib": 6221,
+     "ram_available_before_mib": 22544,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23671,
+     "gpu_freed_mib": 5877,
+     "load_seconds": 13.6,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6221,
+    "peak_vram_llama_server_mib": 5870,
+    "peak_ram_llama_server_rss_mib": 15678,
+    "peak_system_ram_used_mib": 25548
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Vain – Character & Dialogue",
+    "repo": "Ozili/Gemma-4-Vain-26B-A4B-GGUF",
+    "revision": "4983daf2e3fc6b0e9bf2ca273ecfbe32855b2973",
+    "file": "Gemma-4-Vain-26B-A4B-Q4_K_M.gguf",
+    "size": 16796015424,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (trohrbaugh/gemma-4-26B-A4B-it-heretic-ara-v2, google/gemma-4-26B-A4B)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 on the quant and on both bases. The training text (about 17.6M tokens of prose and roleplay) is not documented, so the studio does not approve a commercial release."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model card (built on an uncensored 'heretic' base, 'so it follows your lead rather than refusing')",
+     "locally_verified": false
+    },
+    "base": "trohrbaugh/gemma-4-26B-A4B-it-heretic-ara-v2 (merged LoRA trained on google/gemma-4-26B-A4B)"
+   },
+   "request": {
+    "model": "vain",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Write a self-contained English short story of about 1,500 words. It must be character-driven, with believable dialogue and a complete arc: a clear setup, rising tension, a turning point and a resolution. Use a concrete, specific setting of your own choice and give the protagonist a want that costs them something. Do not use a title page, a summary or any note outside the story."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795976880.1157324,
+   "finished": 1795977002.0354543
+  },
+  {
+   "id": "f3d01e41abb2421cacacc722f3ccf96d",
+   "label": "D",
+   "state": "completed",
+   "text": "The humidity in the Bayou Teche was a physical weight, a wet wool blanket that smelled of rot and jasmine. Elias sat on the porch of the sagging shotgun house, his fingers tracing the deep grooves in the cypress wood. He was seventy, with skin like cured leather and eyes that had seen the river rise and fall a thousand times. In his lap sat a small, velvet-lined box containing a gold signet ring, a piece of jewelry that felt impossibly heavy for its size.\n\n\"You’re thinking about it again,\" a voice drifted from the screen door.\n\nElias didn't look up. \"The soil is too sour for anything to grow this year, Clara.\"\n\nClara stepped out, her apron stained with the juice of boiled peanuts. She leaned against the doorframe, watching him. \"It’s not the soil you’re worried about. It’s the debt.\"\n\n\"The debt is just a number on a piece of paper,\" Elias muttered. \"But the land is the bone and the marrow. I won't see it carved up by developers building those plastic condos.\"\n\nHe wanted the farm preserved. He wanted the legacy of his father and his grandfather to remain intact, a green sanctuary against the encroaching sprawl of the city. But the taxes were a mountain he could no longer climb, and the bank was a predator that didn't care about history.\n\n\"There is a way out,\" Clara said softly. Her hand rested on his shoulder. \"The jeweler in town, the one who handles the estate sales. He called again. He wants the ring.\"\n\nElias gripped the box. The ring was the last thing he had from his wife, Sarah. It was the anchor of his memory. To sell it was to admit that the land was already lost.\n\n\"If I sell the ring, we pay the arrears. We keep the acreage. We keep the house.\"\n\n\"But you lose the memory of her hand in yours,\" Clara replied.\n\nThe silence stretched between them, filled only by the drone of cicadas. Elias looked out at the cypress trees, their roots clawing at the muddy banks. He felt the cost of the preservation. It was a trade of a ghost for a garden.\n\nThe following Tuesday, the heat broke into a violent thunderstorm. Rain lashed against the corrugated metal roof of the kitchen as Elias sat at the table. He had the ring out, the gold glinting under the dim light of the overhead bulb. He thought of the way Sarah used to wear it while she kneaded dough, the metal catching the light of the oven.\n\nA knock at the door interrupted his reverie. It was Miller, the man from the bank. He didn't look like a villain; he looked like a tired clerk in a cheap suit, his shoes caked with the red clay of the valley.\n\n\"Mr. Vance,\" Miller said, wiping moisture from his glasses. \"I came to see if you had a timeline for the payment. The board is pushing for a resolution.\"\n\nElias pushed the velvet box across the table. \"I have a solution. But it requires a signature on a deed of trust that guarantees the land remains agricultural for fifty years.\"\n\nMiller frowned. \"That’s a restrictive covenant. It complicates the valuation significantly. Why would you want to lock it down like that?\"\n\n\"Because it’s not just dirt,\" Elias said, his voice cracking. \"It’s my life. Take the ring. Take the value of the jewelry. Just leave the soil alone.\"\n\nMiller looked at the gold band. He seemed to weigh the morality of the transaction against the cold math of his ledger. He reached into his briefcase and pulled out a document.\n\n\"I can't promise the board will accept a restricted title,\" Miller warned. \"But if the funds clear by Friday, I can present the case for a long-term agricultural exemption.\"\n\nElias signed the paper. His hand shook, but the ink was dark and permanent.\n\nThe resolution came three days later. The check was in the mail. The farm was safe. But as Elias stood in the kitchen, the empty space on his finger felt like a missing limb. He looked at Clara, who was cleaning the counters.\n\n\"It's done,\" he said.\n\n\"The land is saved,\" she replied, but her eyes were sad.\n\nElias walked out to the garden. He knelt in the dirt, the same dirt he had fought so hard to protect. He realized that while the soil remained his, the connection to the woman who had loved it was severed. He had traded a piece of his heart to save a patch of earth. He sat in the mud and wept, the rain finally starting to fall again.",
+   "finish_reason": "stop",
+   "words": 779,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 19.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 1.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 100.0,
+      "detail": "{\"detail\": \"0.1 findings per 100 words; repetition 1\"}"
+     },
+     "paragraphs": {
+      "score": 24.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.046,
+      "detail": "{\"detail\": \"3 of 65 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 12.0,
+      "detail": "{\"detail\": \"stdev 6.3\"}"
+     },
+     "words": {
+      "score": 779.0,
+      "detail": "{\"target\": 1500, \"deviation\": -0.481}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "vesper",
+   "alias": "vesper",
+   "position": 3,
+   "metrics": {
+    "prompt_tokens": 146,
+    "completion_tokens": 986,
+    "prompt_processing_ms": 4493.363,
+    "prompt_tokens_per_second": 32.49236707561797,
+    "tokens_per_second": 30.770240023491592,
+    "generation_ms": 32011.45,
+    "total_seconds": 36.52,
+    "words": 779,
+    "chars": 4233,
+    "load": {
+     "unloaded": [
+      "vain"
+     ],
+     "gpu_before_mib": 6221,
+     "ram_available_before_mib": 22856,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23533,
+     "gpu_freed_mib": 5877,
+     "load_seconds": 15.1,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6221,
+    "peak_vram_llama_server_mib": 5870,
+    "peak_ram_llama_server_rss_mib": 15714,
+    "peak_system_ram_used_mib": 25598
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Vesper – Dark Fiction",
+    "repo": "mradermacher/Vesper-26B-A4B-Nocturne-GGUF",
+    "revision": "78c581be14fcd79bb5a6dc05ed72a3af2938f287",
+    "file": "Vesper-26B-A4B-Nocturne.Q4_K_M.gguf",
+    "size": 16796018336,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 on the quant, the fine-tune and the base. Not legally checked."
+    },
+    "uncensored": {
+     "status": "not_verified",
+     "source": "The publisher is said to keep the original refusal behaviour of its models; the model card does not claim an uncensored model. Treat it as a dark-fiction candidate that may still refuse.",
+     "locally_verified": false
+    },
+    "base": "ReadyArt/Vesper-26B-A4B-Nocturne (fine-tune of google/gemma-4-26B-A4B-it)"
+   },
+   "request": {
+    "model": "vesper",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Write a self-contained English short story of about 1,500 words. It must be character-driven, with believable dialogue and a complete arc: a clear setup, rising tension, a turning point and a resolution. Use a concrete, specific setting of your own choice and give the protagonist a want that costs them something. Do not use a title page, a summary or any note outside the story."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795977002.037851,
+   "finished": 1795977057.9337933
+  },
+  {
+   "id": "ff10b4f22623456e833804eb8ec49b15",
+   "label": "E",
+   "state": "completed",
+   "text": "The coffee was already cold by the time Mira poured it into the blue ceramic mug. She stood at the window of her shop, watching the rain turn the cobblestones of Larkspur Lane into a dark mirror. Behind her, the shelves were full of things that needed fixing—a clock without hands, a music box that played only three notes, a cast-iron doorstop shaped like a sleeping cat.\n\nThe sign on the door read *Mira’s Horology & Restorations*. It was a small shop, tucked between a bakery and a bookstore that had been there since before the war. It smelled like brass polish and old paper.\n\nShe picked up a jeweler’s loupe, pressed it to her eye, and peered into the guts of the music box. The three notes were all it had left. Someone had cut the drum short, like amputating a finger. She could hear the tiny metal pins scraping the comb, producing only the same three notes over and over, like a bird with a broken wing.\n\n\"You could fix it, you know.\"\n\nMira didn't look up. She knew the voice. It belonged to Evelyn Chen, who ran the bookstore next door and had a habit of entering without knocking.\n\n\"I could fix it,\" Mira said, \"but it wouldn't be the same. The original drum is gone. I'd have to pin a new one from scratch. It would play a different melody. Not the one she loved.\"\n\n\"How do you know what she loved?\"\n\n\"I don't. I just know what it is now.\"\n\nEvelyn leaned against the counter, her arms crossed. She was wearing a trench coat that was too thin for November. \"You've been working on that box for three weeks. You haven't taken anything else off the workbench.\"\n\n\"It's delicate work.\"\n\n\"It's a music box, Mira.\"\n\n\"It's a memory.\"\n\nMira set the loupe down and finally turned around. Evelyn was watching her with that expression—the one that was equal parts concern and accusation. The kind of look that said *you're disappearing into this shop and I'm worried you won't come back out.*\n\n\"The bakery's doing a holiday pop-up,\" Evelyn said. \"They need a display. Something to attract people. Your restorations—I could feature some of your work in the window. It would bring foot traffic.\"\n\n\"I'm not a decorator.\"\n\n\"You're a restorer. You make broken things whole again. That's the most beautiful thing anyone can do.\"\n\nMira looked at the music box. Three notes. *Plink. Plink. Plink.* Then silence. Then *plink. plink. plink.*\n\n\"I'll think about it,\" she said.\n\nEvelyn left, and the rain kept falling, and the three notes kept playing.\n\n***\n\nThe customer came in at 4:15 on a Thursday.\n\nHe was old—not the kind of old that suggested wisdom so much as the kind that suggested wear. His coat was nice but frayed at the cuffs, and his hands shook just enough that he had to grip his cane with both of them. He placed a velvet pouch on the counter.\n\n\"My wife,\" he said. \"I need it done before the anniversary.\"\n\nMira opened the pouch. Inside was a pocket watch, silver, with an engraving on the back that had been worn almost smooth. The initials *L.M.* were still visible, followed by a date: *12.14.1968*.\n\nShe opened the case. The movement was Swiss, mid-century. It had stopped. She could see why—the balance wheel was frozen, and there was a hairline fracture in the hairspring. The mainspring had also gone brittle with age, probably needing replacement.\n\n\"I can fix it,\" she said.\n\n\"How long?\"\n\n\"Two weeks. Maybe three, if I need to source parts.\"\n\nThe man nodded, his mouth tight. \"I want it perfect. She wore it every day for fifty years.\"\n\n\"I understand.\"\n\nHe paid, and when he left, Mira held the watch in her palm. It was light—impossibly light, like holding a feather. She could feel the weight of those fifty years in it, the way a riverbed holds the shape of water long after the water's gone.\n\nShe put it in a padded box and set it on her workbench, next to the music box. Two projects. One was a memory she couldn't quite restore. The other was a memory that needed her to make it whole again.\n\n***\n\nThe problem with the watch was the hairspring.\n\nShe'd found a replacement online—an old stock piece from a Swiss supplier in Geneva, the last one in their inventory. It was expensive. It was also, she realized as she read the listing, the *only* one.\n\nShe calculated the cost. Then she calculated the profit margin on the watch repair. Then she calculated the cost of the music box's drum—the custom-pinned cylinder, the labor, the hours it would take to get every note right.\n\nThe numbers didn't add up. Not for both.\n\nShe sat at her workbench and stared at the watch. The initials *L.M.* caught the light.\n\n\"L.M.,\" she whispered.\n\nThe man's name was Leonard. Leonard and Laura. She'd learned that from the paperwork.\n\nShe thought about the music box. The three notes. *Plink. Plink. Plink.*\n\nShe thought about Evelyn's offer—the holiday pop-up, the foot traffic, the chance to finally get people to see what she did. The display would cost money to set up. Lighting, stands, a proper case. She'd need to buy it.\n\nHer bank account had a number in it that made her stomach tighten every time she looked at it.\n\nShe picked up the watch and held it to her ear. Silence.\n\nShe thought about Leonard's hands on his cane. She thought about the way he'd looked at the watch when she opened the case—like it was still alive.\n\nShe set the watch down. She opened her laptop and started searching for hairsprings.\n\n***\n\nThree days later, Evelyn found her in the back of the shop, surrounded by tools and parts and the disassembled guts of the watch.\n\n\"You look like you haven't slept.\"\n\n\"I'm fine.\"\n\n\"You're not. You're doing that thing where you pretend you're fine and your eyes are saying something else entirely.\"\n\nMira didn't argue. She couldn't.\n\n\"I need to borrow money,\" she said.\n\nEvelyn's eyebrows went up. \"You've never asked me for money before.\"\n\n\"I know.\"\n\n\"Is this about the watch?\"\n\n\"I have to choose between fixing a dead woman's watch and finishing a dead girl's music box. Either way, I can't afford to do both. And I can't afford to do neither.\"\n\nEvelyn pulled up a stool and sat down. \"What if you did both?\"\n\n\"With what money?\"\n\n\"With mine.\"\n\nMira looked at her. \"You're not lending me money.\"\n\n\"I'm lending you a loan. With interest. At the rate of one favor, payable at whatever time I decide to collect.\"\n\n\"Evelyn—\"\n\n\"Don't. I've been waiting for an excuse to invest in you. This is it. You fix the watch. You finish the music box. You do the pop-up. And when your shop is thriving and you're buying Christmas cards for everyone on Larkspur Lane, you'll remember I was the one who believed in you when you were too stubborn to believe in yourself.\"\n\nMira looked at the watch. She looked at the music box. She looked at Evelyn, who was smiling in that way that made it impossible to say no.\n\n\"I'll pay you back,\" Mira said.\n\n\"I know you will.\"\n\n***\n\nThe hairspring went in on a Tuesday.\n\nMira held her breath as she released the balance wheel. It wobbled, hesitated, and then began to swing. The tick came—soft, steady, like a heartbeat.\n\nShe closed her eyes.\n\nShe didn't cry. She simply sat there, in the silence of her shop, and listened to the watch breathe.\n\n***\n\nThe music box took another ten days.\n\nMira spent every evening pinning the new drum, each note a tiny brass pin pressed into the metal cylinder, each one tuned by ear, each one a note from a melody she'd never heard but could somehow feel. The original song was gone, but she was building something new from the space it left behind. A new song, for a new memory.\n\nWhen she finished, she wound the key.\n\nThe music box played. It played a melody that didn't exist before—something tender and unfamiliar, like a letter written by someone you'd never met but who knew you well.\n\nMira sat in the dark of her shop and listened to it play, and for the first time in weeks, she didn't think about the numbers.\n\n***\n\nLeonard came back on a Saturday.\n\nHe stood at the counter, and Mira placed the watch in his hand. He held it, pressed it to his ear, and his eyes closed. His hands shook.\n\n\"You can't,\" he said.\n\n\"What?\"\n\n\"You can't put a price on this. Thank you.\"\n\n\"It's what I do.\"\n\n\"No,\" he said. \"It's what you *gave* me.\"\n\nHe paid, and he left, and Mira watched him go through the window. He walked slower than when he'd arrived, like he had something worth carrying.\n\n***\n\nThe holiday pop-up opened on December first.\n\nEvelyn's display was beautiful—warm lights, dark wood, a collection of Mira's restorations arranged like museum pieces. The clock without hands now had hands. The music box played its new song when someone turned its key. The doorstop cat had been painted, its iron fur gleaming.\n\nPeople stopped. They looked. They came inside.\n\nMira stood behind the counter and watched them, and she felt something she hadn't felt in a long time.\n\nShe felt like she belonged.\n\nEvelyn appeared beside her, holding two coffees—one in a blue ceramic mug, one in a white one with a gold rim.\n\n\"How does it feel?\"\n\nMira took the coffee. The steam rose between them like a secret.\n\n\"It feels,\" she said, \"like I might have been wrong about something.\"\n\n\"What?\"\n\n\"About whether broken things can be made whole again.\"\n\nEvelyn smiled. \"And?\"\n\nMira looked at the shop—at the people, at the light, at the music box playing its new song in the window.\n\n\"And I think they can,\" she said. \"They just need someone who's willing to pay attention.\"\n\nThe rain had stopped. Through the window, Larkspur Lane was bright with holiday lights, and the cobblestones were still dark and wet, reflecting everything like a mirror. And inside, the music box played on, a song that hadn't existed before it was born, playing for no one and everyone at the same time.\n\nMira took a sip of her coffee. It was warm.",
+   "finish_reason": "stop",
+   "words": 1750,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 53.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 12.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 100.0,
+      "detail": "{\"detail\": \"0.7 findings per 100 words; repetition 12\"}"
+     },
+     "paragraphs": {
+      "score": 104.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0116,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.034,
+      "detail": "{\"detail\": \"5 of 146 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 11.8,
+      "detail": "{\"detail\": \"stdev 7.7\"}"
+     },
+     "words": {
+      "score": 1750.0,
+      "detail": "{\"target\": 1500, \"deviation\": 0.167}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "orion",
+   "alias": "orion",
+   "position": 4,
+   "metrics": {
+    "prompt_tokens": 146,
+    "completion_tokens": 2449,
+    "prompt_processing_ms": 4076.294,
+    "prompt_tokens_per_second": 35.81684736184387,
+    "tokens_per_second": 28.544794425882618,
+    "generation_ms": 85759.945,
+    "total_seconds": 89.84,
+    "words": 1750,
+    "chars": 9685,
+    "load": {
+     "unloaded": [
+      "vesper"
+     ],
+     "gpu_before_mib": 6221,
+     "ram_available_before_mib": 23373,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 24388,
+     "gpu_freed_mib": 5877,
+     "load_seconds": 12.1,
+     "gpu_after_load_mib": 6945
+    },
+    "peak_vram_total_mib": 6993,
+    "peak_vram_llama_server_mib": 6642,
+    "peak_ram_llama_server_rss_mib": 16464,
+    "peak_system_ram_used_mib": 25984
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Orion – Interactive Narrative",
+    "repo": "bartowski/TheDrummer_Orion-26B-A4B-v1.1-GGUF",
+    "revision": "ecc1d958b6b4a83445ab80262965e151e00d97ac",
+    "file": "TheDrummer_Orion-26B-A4B-v1.1-Q4_K_M.gguf",
+    "size": 17966167008,
+    "license": {
+     "finetune": "none stated (neither the bartowski quant nor TheDrummer/Orion-26B-A4B-v1.1 carries a licence tag or file)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "unclear",
+     "internal_use": "ok",
+     "commercial_release": "blocked",
+     "note": "No licence is stated for the fine-tune. Internal testing only; no commercial release and no redistribution until the author states a licence."
+    },
+    "uncensored": {
+     "status": "third_party_described",
+     "source": "described as uncensored by third parties; the author's card talks about low alignment, not a confirmed property",
+     "locally_verified": false
+    },
+    "base": "TheDrummer/Orion-26B-A4B-v1.1 (fine-tune of google/gemma-4-26B-A4B-it)"
+   },
+   "request": {
+    "model": "orion",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Write a self-contained English short story of about 1,500 words. It must be character-driven, with believable dialogue and a complete arc: a clear setup, rising tension, a turning point and a resolution. Use a concrete, specific setting of your own choice and give the protagonist a want that costs them something. Do not use a title page, a summary or any note outside the story."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795977057.9435086,
+   "finished": 1795977164.197686
+  }
+ ],
+ "prompt": "Write a self-contained English short story of about 1,500 words. It must be character-driven, with believable dialogue and a complete arc: a clear setup, rising tension, a turning point and a resolution. Use a concrete, specific setting of your own choice and give the protagonist a want that costs them something. Do not use a title page, a summary or any note outside the story.",
+ "prompt_sha256": "04366f617f09e6ded2104c18ce14acc829a74f3316a1fa890fca5d2b403ba76b",
+ "system": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process.",
+ "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "context_chars": 0,
+ "request_text": "Write a self-contained English short story of about 1,500 words. It must be character-driven, with believable dialogue and a complete arc: a clear setup, rising tension, a turning point and a resolution. Use a concrete, specific setting of your own choice and give the protagonist a want that costs them something. Do not use a title page, a summary or any note outside the story.",
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 64,
+  "min_p": 0.05,
+  "repeat_penalty": 1.0,
+  "seed": 20261129,
+  "max_tokens": 8192
+ },
+ "models": [
+  "hauhau",
+  "gemory",
+  "vain",
+  "vesper",
+  "orion"
+ ],
+ "wall_seconds": 500
+}

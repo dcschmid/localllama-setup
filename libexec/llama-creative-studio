@@ -698,6 +698,15 @@ REFUSALS = {
 }
 
 
+def _purge_image_versions(conn, groups):
+    """A chat deleted for good takes the versions of its pictures with it, so no version without a chat stays behind.
+    The files follow in imageedit.sweep as soon as no version uses them any more."""
+    conn.executemany("DELETE FROM image_versions WHERE session_id=?", ((identifier,) for identifier in groups["chat"]))
+
+
+organizer.PURGE_HOOKS.append(_purge_image_versions)
+
+
 def migrate() -> None:
     conn = db()
     conn.execute("CREATE TABLE IF NOT EXISTS schema_version(v INTEGER)")
@@ -2420,6 +2429,16 @@ def http_json(url, method="GET", body=None, headers=None, timeout=30):
 MODELS_DIR = Path(os.environ.get("CREATIVE_STUDIO_MODELS", str(Path.home() / "models" / "gguf")))
 MODEL_FILES = cmodels.Files(MODELS_DIR, DATA / "model-checks.json")
 compare_worker: "cmodels.Worker | None" = None
+DEFAULT_MODEL_FILE = CONF / "default-model.json"
+
+
+def default_model():
+    """The favourite model new chats start with, or None (automatic). Stored next to the studio settings, never inside a chat."""
+    try:
+        value = json.loads(DEFAULT_MODEL_FILE.read_text(encoding="utf-8")).get("model_id")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return value if value in cmodels.BY_ID else None
 
 
 def compare_resources(alias):
@@ -2442,6 +2461,12 @@ def compare_resources(alias):
             raise production.WaitForResource() from None
         if not isinstance(slots, list) or any(not isinstance(slot, dict) or slot.get("is_processing", True) for slot in slots):
             raise production.WaitForResource()
+
+
+def comparison_active():
+    """Whether a comparison is queued or running. The chat refuses new messages from the moment one is queued, not only once its worker picks it up."""
+    with _lock:
+        return bool(db().execute("SELECT 1 FROM comparisons WHERE state IN ('queued','running','cancelling') LIMIT 1").fetchone())
 
 
 def comparison_context(session_id, prompt):
@@ -2564,7 +2589,7 @@ class Handler(BaseHTTPRequestHandler):
         return {**payload, "messages": [*fixed, {"role": "system", "content": marker}, *keep]}
 
     def _comparison_busy(self):
-        if compare_worker is not None and compare_worker.active():
+        if comparison_active():
             self._json({"error": "comparison_running"}, 409)
             return True
         return False
@@ -2637,8 +2662,8 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ["models"]:
             state = cmodels.router_state(http_json, ROUTER)
             return self._json({"models": cmodels.public_models(MODEL_FILES, state, cmodels.LONG_CONTEXT), "context": cmodels.CONTEXT,
-                               "sampling": cmodels.SAMPLING, "router_reachable": bool(state),
-                               "comparison_running": bool(compare_worker and compare_worker.active())})
+                               "sampling": cmodels.SAMPLING, "router_reachable": bool(state), "default": default_model(),
+                               "comparison_running": comparison_active()})
         if parts == ["comparison-tests"]:
             return self._json({"tests": [{key: item[key] for key in ("id", "version", "kind", "title", "words", "prompt")} | {"criteria": cmodels.CRITERIA[item["criteria"]]}
                                          for item in cmodels.TESTS]})
@@ -2665,6 +2690,15 @@ class Handler(BaseHTTPRequestHandler):
                     organizer.require(conn, "chat", parts[1])
                     conn.execute("UPDATE sessions SET writer_model=? WHERE id=?", (model_id, parts[1]))
                 return self._json({"id": parts[1], "model_id": model_id})
+            if parts == ["models", "default"]:
+                model_id = body.get("model_id")
+                if model_id is not None and model_id not in cmodels.BY_ID:
+                    return self._json({"error": "model_unknown"}, 400)
+                DEFAULT_MODEL_FILE.parent.mkdir(parents=True, exist_ok=True)
+                temporary = DEFAULT_MODEL_FILE.with_suffix(".tmp")
+                temporary.write_text(json.dumps({"model_id": model_id}), encoding="utf-8")
+                os.replace(temporary, DEFAULT_MODEL_FILE)
+                return self._json({"model_id": model_id})
             if len(parts) == 3 and parts[0] == "models" and parts[2] == "verify" and parts[1] in cmodels.BY_ID:
                 return self._json(MODEL_FILES.verify(cmodels.BY_ID[parts[1]]))
             if parts == ["comparisons"]:
@@ -2750,7 +2784,7 @@ class Handler(BaseHTTPRequestHandler):
         if action in ("audit", "revision"):
             if run["state"] != "completed" or not run["text"].strip():
                 raise cmodels.ModelError("run_not_completed", 409)
-            if compare_worker is not None and compare_worker.active():
+            if comparison_active():
                 raise cmodels.ModelError("comparison_running", 409)
             original = run["text"]
             if action == "audit":
@@ -3341,8 +3375,8 @@ class Handler(BaseHTTPRequestHandler):
             organizer.validate_scope(conn, project_id=body.get("project_id"))
             folder = organizer.folder_destination(conn, body.get("folder_id"))
             title = organizer.name_value(body["title"]) if body.get("title") else ""
-            conn.execute("INSERT INTO sessions(id,project_id,title,model,created,updated,folder_id) VALUES(?,?,?,?,?,?,?)",
-                         (sid, body.get("project_id"), title, body.get("model"), now(), now(), folder))
+            conn.execute("INSERT INTO sessions(id,project_id,title,model,created,updated,folder_id,writer_model) VALUES(?,?,?,?,?,?,?,?)",
+                         (sid, body.get("project_id"), title, body.get("model"), now(), now(), folder, default_model()))
             conn.commit()
             return self._json({"id": sid}, 201)
         if parts[:1] == ["sessions"] and len(parts) in (2, 3):

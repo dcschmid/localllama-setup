@@ -1,7 +1,7 @@
 // Markup of the model choice and of the model comparison. No state and no API calls here; models.ts and studio.ts own those.
 import { esc } from './core';
 import { button } from './studio-ui';
-import { DONE, RUN_ACTIVE, type Comparison, type ModelInfo, type Run } from './models';
+import { DONE, RUN_ACTIVE, type Comparison, type ModelInfo, type Registry, type Run } from './models';
 
 const UNCENSORED: Record<string, string> = {
   publisher_declared: 'vom Herausgeber als uncensored bezeichnet (nicht selbst geprüft)',
@@ -165,4 +165,33 @@ export function comparisonDialog(c: Comparison, runId: string) {
     <p class="editor-actions">${c.blind && !c.revealed && DONE.has(c.state) ? button('mc-reveal', 'Namen aufdecken', undefined, 'button', c.id) : ''}
     ${(c.state === 'partial' || c.state === 'failed') ? button('mc-retry', 'Fehlgeschlagene wiederholen', undefined, 'button quiet', c.id) : ''}</p>
   </div>`;
+}
+
+/** The register: what the studio knows about each model and what has been checked. Unchecked or failed things are written out. */
+export function modelsDialog(registry: Registry, busy = '') {
+  const items = registry.models.map(model => {
+    const file = model.file_status;
+    const sum = file.checksum;
+    const checksum = !file.present ? 'Datei fehlt' : sum?.verified ? 'geprüft, stimmt mit der Veröffentlichung überein' : sum?.match === false ? 'FALSCH: weicht von der Veröffentlichung ab' : 'noch nicht geprüft';
+    const router = !model.router.known ? 'Der Router kennt dieses Modell nicht (models.ini laden)' : model.router.context_ok ? 'Preset bekannt, 262.144 Tokens Kontext eingestellt' : 'Preset bekannt, aber der Kontext ist NICHT 262.144';
+    const longContext = model.long_context ? model.long_context.summary ?? model.long_context.verdict : 'nicht geprüft';
+    const isDefault = registry.default === model.id;
+    return `<section class="mm-model" aria-label="${esc(model.name)}">
+      <h3>${esc(model.name)} <span class="mc-state" data-state="${model.usable ? 'completed' : 'failed'}">${model.usable ? 'verfügbar' : 'nicht verfügbar'}</span>${isDefault ? ' <span class="mc-state">Standard für neue Chats</span>' : ''}</h3>
+      <p>${esc(model.role)}. ${esc(model.strengths)}.</p>
+      <dl class="mc-facts">
+        <dt>Datei</dt><dd>${esc(model.file)}, ${gigabytes(model.size)}${file.present ? (file.complete ? ', vollständig' : ', UNVOLLSTÄNDIG') : ''}</dd>
+        <dt>Prüfsumme (SHA-256)</dt><dd>${esc(checksum)}</dd>
+        <dt>Router</dt><dd>${esc(router)}</dd>
+        <dt>256K-Nachweis</dt><dd>${esc(longContext)}</dd>
+        <dt>Lizenz</dt><dd>${esc(LICENCE[model.license.status] ?? model.license.status)}; Feinabstimmung: ${esc(model.license.finetune)}</dd>
+        <dt>Kommerzielle Freigabe</dt><dd>${esc(COMMERCIAL[model.license.commercial_release] ?? model.license.commercial_release)}</dd>
+        <dt>Uncensored-Status</dt><dd>${esc(UNCENSORED[model.uncensored.status] ?? model.uncensored.status)}</dd>
+        <dt>Quelle</dt><dd>${esc(model.repo)} @ ${esc(model.revision.slice(0, 8))}</dd></dl>
+      <p class="editor-actions">${model.usable && !isDefault ? button('model-default', 'Als Standard für neue Chats', undefined, 'button', model.id) : ''}
+        ${isDefault ? button('model-default', 'Standard aufheben', undefined, 'button quiet', '') : ''}
+        ${file.present ? button('model-verify', busy === model.id ? 'Prüfsumme wird berechnet …' : 'Prüfsumme prüfen', undefined, 'button quiet', model.id) : ''}</p></section>`;
+  }).join('');
+  return `<div class="mm"><p class="muted">Alle Modelle laufen über denselben llama.cpp-Router, immer nur eines im Speicher, mit festem Kontext von 262.144 Tokens. Das Prüfen der Prüfsumme liest die ganze Datei (rund 17 GB) und dauert etwa eine Minute.</p>
+    ${registry.router_reachable ? '' : '<p class="mc-error">Der Router ist gerade nicht erreichbar.</p>'}${items}</div>`;
 }

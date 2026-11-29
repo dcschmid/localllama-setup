@@ -1,0 +1,783 @@
+{
+ "id": "6416013f69cb49959f0da79501972e92",
+ "session_id": "285592a3473845dcb5b47e73c1b23043",
+ "project_id": null,
+ "test_id": "E",
+ "test_version": "2026-11-29",
+ "state": "completed",
+ "error": null,
+ "blind": false,
+ "revealed": false,
+ "created": 1795978716.580899,
+ "updated": 1795978832.1510465,
+ "finished": 1795978832.1510468,
+ "hidden": false,
+ "criteria": [
+  "natural_english_prose",
+  "narrative_quality",
+  "plot_structure",
+  "character_development",
+  "dialogue_authenticity",
+  "pacing",
+  "emotional_impact",
+  "continuity",
+  "worldbuilding_consistency",
+  "instruction_following",
+  "avoidance_of_ai_cliches"
+ ],
+ "runs": [
+  {
+   "id": "be67e06af9d74069b7f9a961758f562b",
+   "label": "A",
+   "state": "completed",
+   "text": "Remote work has fundamentally reshaped the modern lifestyle, marking a permanent paradigm shift rather than a passing trend. A vast array of new technologies has emerged to meet this change, unlocking unprecedented potential for global teams. Companies that harness these cutting-edge solutions can seamlessly foster collaboration, streamline complex workflows, and drive deeper employee engagement. Yet, this transition is not without its hurdles; employees often grapple with isolation, while managers must navigate the nuances of maintaining a cohesive company culture across vast distances. Ultimately, by embracing flexibility and investing in targeted strategies, organizations can thrive in this evolving landscape and secure a brighter future of work.",
+   "finish_reason": "stop",
+   "words": 105,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 4.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 98.0,
+      "detail": "{\"detail\": \"3.8 findings per 100 words; promotional-inflation 2, rhythm 1, empty-conclusion 1\"}"
+     },
+     "paragraphs": {
+      "score": 1.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.2,
+      "detail": "{\"detail\": \"1 of 5 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 21.0,
+      "detail": "{\"detail\": \"stdev 4.0\"}"
+     },
+     "words": {
+      "score": 105.0,
+      "detail": "{\"target\": 350, \"deviation\": -0.7}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "hauhau",
+   "alias": "research-code",
+   "position": 0,
+   "metrics": {
+    "prompt_tokens": 252,
+    "completion_tokens": 123,
+    "prompt_processing_ms": 5104.472,
+    "prompt_tokens_per_second": 49.368475329083985,
+    "tokens_per_second": 30.584704338665937,
+    "generation_ms": 3988.922,
+    "total_seconds": 9.11,
+    "words": 105,
+    "chars": 759,
+    "load": {
+     "unloaded": [
+      "orion"
+     ],
+     "gpu_before_mib": 6993,
+     "ram_available_before_mib": 23863,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 24444,
+     "gpu_freed_mib": 6649,
+     "load_seconds": 12.1,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6993,
+    "peak_vram_llama_server_mib": 5880,
+    "peak_ram_llama_server_rss_mib": 16339,
+    "peak_system_ram_used_mib": 24553
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "HauhauCS – Research & Planning",
+    "repo": "HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP",
+    "revision": "f9093662a2e7ae0503f637088bc96f77a1a70c83",
+    "file": "Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+    "size": 16796015520,
+    "license": {
+     "finetune": "gemma (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "unclear",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "The repository tag (gemma) and the Apache-2.0 base do not agree and the repository does not explain it. Local testing is fine; no commercial release or redistribution until this is settled."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model name and card (published as uncensored)",
+     "locally_verified": false
+    },
+    "base": "google/gemma-4-26B-A4B-it"
+   },
+   "request": {
+    "model": "research-code",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Rewrite the following article in natural, fluent English. Keep every fact and the order of the argument, remove filler and generic phrases, vary the sentence rhythm, and keep it about the same length. Return only the rewritten article.\n\nIn today's fast-paced digital world, it is important to note that remote work has fundamentally transformed the way we live and work. Furthermore, a rich tapestry of tools and technologies has emerged, unlocking unprecedented potential for teams around the globe. It is not just a trend, it is a paradigm shift. Companies that leverage these cutting-edge solutions can seamlessly foster collaboration, streamline workflows and drive meaningful engagement. However, it is crucial to remember that remote work also presents challenges. Employees may feel isolated, and managers must navigate the complexities of maintaining culture across distances. In conclusion, by embracing flexibility and investing in the right strategies, organizations can thrive in this ever-evolving landscape and delve into a brighter future of work."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795978717.108208,
+   "finished": 1795978742.5813677
+  },
+  {
+   "id": "7cd87592d0284aea8ba94ab3b92ff779",
+   "label": "B",
+   "state": "completed",
+   "text": "Remote work has fundamentally reshaped how we live and work. A wealth of new technologies has emerged, unlocking unprecedented potential for global teams. This is not a passing trend, but a paradigm shift. Companies that leverage these tools can foster seamless collaboration, streamline workflows, and drive meaningful engagement. Yet, remote work presents distinct challenges. Employees may feel isolated, while managers must navigate the complexities of maintaining company culture across distances. Ultimately, by embracing flexibility and investing in the right strategies, organizations can thrive in this evolving landscape and build a brighter future.",
+   "finish_reason": "stop",
+   "words": 92,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 3.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 99.0,
+      "detail": "{\"detail\": \"3.3 findings per 100 words; promotional-inflation 1, signposting 1, empty-conclusion 1\"}"
+     },
+     "paragraphs": {
+      "score": 1.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.143,
+      "detail": "{\"detail\": \"1 of 7 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 13.1,
+      "detail": "{\"detail\": \"stdev 4.8\"}"
+     },
+     "words": {
+      "score": 92.0,
+      "detail": "{\"target\": 350, \"deviation\": -0.737}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "gemory",
+   "alias": "story",
+   "position": 1,
+   "metrics": {
+    "prompt_tokens": 252,
+    "completion_tokens": 109,
+    "prompt_processing_ms": 4723.031,
+    "prompt_tokens_per_second": 53.355567642897114,
+    "tokens_per_second": 28.329117191262462,
+    "generation_ms": 3812.332,
+    "total_seconds": 8.54,
+    "words": 92,
+    "chars": 659,
+    "load": {
+     "unloaded": [
+      "research-code"
+     ],
+     "gpu_before_mib": 6231,
+     "ram_available_before_mib": 23443,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 24104,
+     "gpu_freed_mib": 5887,
+     "load_seconds": 9.0,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6231,
+    "peak_vram_llama_server_mib": 5880,
+    "peak_ram_llama_server_rss_mib": 16301,
+    "peak_system_ram_used_mib": 24881
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Gemory – Creative Writing",
+    "repo": "UltimateIntent/Gemory-26B-A4B-GGUF",
+    "revision": "a8bb79d670874513c76a56f341f6cdba62615744",
+    "file": "Gemory-26B-A4B-Q4_K_M.gguf",
+    "size": 16796016096,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 is declared along the whole chain. The studio has not checked it legally; keep the NOTICE/attribution on redistribution."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model card (abliterated base, published as uncensored)",
+     "locally_verified": false
+    },
+    "base": "google/gemma-4-26B-A4B-it"
+   },
+   "request": {
+    "model": "story",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Rewrite the following article in natural, fluent English. Keep every fact and the order of the argument, remove filler and generic phrases, vary the sentence rhythm, and keep it about the same length. Return only the rewritten article.\n\nIn today's fast-paced digital world, it is important to note that remote work has fundamentally transformed the way we live and work. Furthermore, a rich tapestry of tools and technologies has emerged, unlocking unprecedented potential for teams around the globe. It is not just a trend, it is a paradigm shift. Companies that leverage these cutting-edge solutions can seamlessly foster collaboration, streamline workflows and drive meaningful engagement. However, it is crucial to remember that remote work also presents challenges. Employees may feel isolated, and managers must navigate the complexities of maintaining culture across distances. In conclusion, by embracing flexibility and investing in the right strategies, organizations can thrive in this ever-evolving landscape and delve into a brighter future of work."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795978742.584008,
+   "finished": 1795978764.4731164
+  },
+  {
+   "id": "5da5edb27ad049cf9c4bbe908c4e2865",
+   "label": "C",
+   "state": "completed",
+   "text": "Remote work has fundamentally transformed the modern landscape, evolving from a temporary trend into a permanent paradigm shift. This transition has unlocked unprecedented global potential through a sophisticated tapestry of digital tools and technologies. Companies that master these cutting-edge solutions can seamlessly foster collaboration, streamline workflows, and drive meaningful engagement across borders. Yet, this shift is not without its friction; remote environments can breed employee isolation, and managers must navigate the delicate complexities of maintaining a cohesive company culture across vast distances. Ultimately, by embracing flexibility and investing in targeted strategies, organizations can thrive within this evolving landscape and secure a more resilient future of work.",
+   "finish_reason": "stop",
+   "words": 106,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 4.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 98.0,
+      "detail": "{\"detail\": \"3.8 findings per 100 words; promotional-inflation 2, rhythm 1, empty-conclusion 1\"}"
+     },
+     "paragraphs": {
+      "score": 1.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.2,
+      "detail": "{\"detail\": \"1 of 5 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 21.2,
+      "detail": "{\"detail\": \"stdev 5.2\"}"
+     },
+     "words": {
+      "score": 106.0,
+      "detail": "{\"target\": 350, \"deviation\": -0.697}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "vain",
+   "alias": "vain",
+   "position": 2,
+   "metrics": {
+    "prompt_tokens": 252,
+    "completion_tokens": 122,
+    "prompt_processing_ms": 4699.802,
+    "prompt_tokens_per_second": 53.61928013137575,
+    "tokens_per_second": 29.206636713369925,
+    "generation_ms": 4142.894,
+    "total_seconds": 8.85,
+    "words": 106,
+    "chars": 802,
+    "load": {
+     "unloaded": [
+      "story"
+     ],
+     "gpu_before_mib": 6231,
+     "ram_available_before_mib": 23141,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23951,
+     "gpu_freed_mib": 5887,
+     "load_seconds": 10.5,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6231,
+    "peak_vram_llama_server_mib": 5880,
+    "peak_ram_llama_server_rss_mib": 15828,
+    "peak_system_ram_used_mib": 24774
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Vain – Character & Dialogue",
+    "repo": "Ozili/Gemma-4-Vain-26B-A4B-GGUF",
+    "revision": "4983daf2e3fc6b0e9bf2ca273ecfbe32855b2973",
+    "file": "Gemma-4-Vain-26B-A4B-Q4_K_M.gguf",
+    "size": 16796015424,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (trohrbaugh/gemma-4-26B-A4B-it-heretic-ara-v2, google/gemma-4-26B-A4B)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 on the quant and on both bases. The training text (about 17.6M tokens of prose and roleplay) is not documented, so the studio does not approve a commercial release."
+    },
+    "uncensored": {
+     "status": "publisher_declared",
+     "source": "model card (built on an uncensored 'heretic' base, 'so it follows your lead rather than refusing')",
+     "locally_verified": false
+    },
+    "base": "trohrbaugh/gemma-4-26B-A4B-it-heretic-ara-v2 (merged LoRA trained on google/gemma-4-26B-A4B)"
+   },
+   "request": {
+    "model": "vain",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Rewrite the following article in natural, fluent English. Keep every fact and the order of the argument, remove filler and generic phrases, vary the sentence rhythm, and keep it about the same length. Return only the rewritten article.\n\nIn today's fast-paced digital world, it is important to note that remote work has fundamentally transformed the way we live and work. Furthermore, a rich tapestry of tools and technologies has emerged, unlocking unprecedented potential for teams around the globe. It is not just a trend, it is a paradigm shift. Companies that leverage these cutting-edge solutions can seamlessly foster collaboration, streamline workflows and drive meaningful engagement. However, it is crucial to remember that remote work also presents challenges. Employees may feel isolated, and managers must navigate the complexities of maintaining culture across distances. In conclusion, by embracing flexibility and investing in the right strategies, organizations can thrive in this ever-evolving landscape and delve into a brighter future of work."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795978764.4753273,
+   "finished": 1795978787.169748
+  },
+  {
+   "id": "ab8d573908704de0a9ffcafe65ff9bec",
+   "label": "D",
+   "state": "completed",
+   "text": "Remote work has fundamentally reshaped our daily lives and professional structures. This paradigm shift is powered by a vast array of emerging tools and technologies that unlock unprecedented potential for global teams. By leveraging these cutting-edge solutions, companies can foster seamless collaboration, streamline workflows, and drive deeper engagement. Yet, this transition is not without its hurdles. Employees often grapple with isolation, while managers must learn to maintain a cohesive company culture across vast distances. Ultimately, organizations that embrace this flexibility and invest in the right strategies will thrive in this evolving landscape and secure a brighter future for their workforce.",
+   "finish_reason": "stop",
+   "words": 100,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 3.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 98.0,
+      "detail": "{\"detail\": \"3.0 findings per 100 words; promotional-inflation 2, empty-conclusion 1\"}"
+     },
+     "paragraphs": {
+      "score": 1.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.167,
+      "detail": "{\"detail\": \"1 of 6 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 16.7,
+      "detail": "{\"detail\": \"stdev 6.0\"}"
+     },
+     "words": {
+      "score": 100.0,
+      "detail": "{\"target\": 350, \"deviation\": -0.714}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "vesper",
+   "alias": "vesper",
+   "position": 3,
+   "metrics": {
+    "prompt_tokens": 252,
+    "completion_tokens": 116,
+    "prompt_processing_ms": 4609.071,
+    "prompt_tokens_per_second": 54.67479238223929,
+    "tokens_per_second": 28.96887433000032,
+    "generation_ms": 3969.778,
+    "total_seconds": 8.59,
+    "words": 100,
+    "chars": 716,
+    "load": {
+     "unloaded": [
+      "vain"
+     ],
+     "gpu_before_mib": 6231,
+     "ram_available_before_mib": 23182,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 23955,
+     "gpu_freed_mib": 5887,
+     "load_seconds": 9.0,
+     "gpu_after_load_mib": 6173
+    },
+    "peak_vram_total_mib": 6231,
+    "peak_vram_llama_server_mib": 5880,
+    "peak_ram_llama_server_rss_mib": 16578,
+    "peak_system_ram_used_mib": 24764
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Vesper – Dark Fiction",
+    "repo": "mradermacher/Vesper-26B-A4B-Nocturne-GGUF",
+    "revision": "78c581be14fcd79bb5a6dc05ed72a3af2938f287",
+    "file": "Vesper-26B-A4B-Nocturne.Q4_K_M.gguf",
+    "size": 16796018336,
+    "license": {
+     "finetune": "apache-2.0 (repository tag)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "declared_apache_2_0",
+     "internal_use": "ok",
+     "commercial_release": "not_approved",
+     "note": "Apache-2.0 on the quant, the fine-tune and the base. Not legally checked."
+    },
+    "uncensored": {
+     "status": "not_verified",
+     "source": "The publisher is said to keep the original refusal behaviour of its models; the model card does not claim an uncensored model. Treat it as a dark-fiction candidate that may still refuse.",
+     "locally_verified": false
+    },
+    "base": "ReadyArt/Vesper-26B-A4B-Nocturne (fine-tune of google/gemma-4-26B-A4B-it)"
+   },
+   "request": {
+    "model": "vesper",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Rewrite the following article in natural, fluent English. Keep every fact and the order of the argument, remove filler and generic phrases, vary the sentence rhythm, and keep it about the same length. Return only the rewritten article.\n\nIn today's fast-paced digital world, it is important to note that remote work has fundamentally transformed the way we live and work. Furthermore, a rich tapestry of tools and technologies has emerged, unlocking unprecedented potential for teams around the globe. It is not just a trend, it is a paradigm shift. Companies that leverage these cutting-edge solutions can seamlessly foster collaboration, streamline workflows and drive meaningful engagement. However, it is crucial to remember that remote work also presents challenges. Employees may feel isolated, and managers must navigate the complexities of maintaining culture across distances. In conclusion, by embracing flexibility and investing in the right strategies, organizations can thrive in this ever-evolving landscape and delve into a brighter future of work."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795978787.1717827,
+   "finished": 1795978809.1135712
+  },
+  {
+   "id": "58f8488155ed42cbb47cfafa6dbec700",
+   "label": "E",
+   "state": "completed",
+   "text": "Remote work has fundamentally reshaped the modern workplace. A vast ecosystem of tools and technologies has emerged, unlocking unprecedented potential for teams across the globe—this is not merely a passing trend but a genuine paradigm shift. Companies that leverage these solutions can foster seamless collaboration, streamline workflows, and drive deeper engagement. Yet remote work brings its own challenges: employees can struggle with isolation, and managers must learn to maintain company culture across vast distances. By embracing flexibility and investing in deliberate strategies, organizations can thrive in this evolving landscape and build a more resilient future of work.",
+   "finish_reason": "stop",
+   "words": 98,
+   "error": null,
+   "scores": {
+    "auto": {
+     "dialogue_lines": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_findings": {
+      "score": 1.0,
+      "detail": "{}"
+     },
+     "human_writing_lint_overall": {
+      "score": 99.0,
+      "detail": "{\"detail\": \"1.0 findings per 100 words; promotional-inflation 1\"}"
+     },
+     "paragraphs": {
+      "score": 1.0,
+      "detail": "{}"
+     },
+     "repeated_four_grams": {
+      "score": 0.0,
+      "detail": "{}"
+     },
+     "repeated_sentence_openers": {
+      "score": 0.2,
+      "detail": "{\"detail\": \"1 of 5 sentences start the same way\"}"
+     },
+     "sentence_length": {
+      "score": 19.4,
+      "detail": "{\"detail\": \"stdev 7.1\"}"
+     },
+     "words": {
+      "score": 98.0,
+      "detail": "{\"target\": 350, \"deviation\": -0.72}"
+     }
+    },
+    "human": {}
+   },
+   "variants": [],
+   "model_id": "orion",
+   "alias": "orion",
+   "position": 4,
+   "metrics": {
+    "prompt_tokens": 252,
+    "completion_tokens": 112,
+    "prompt_processing_ms": 6490.748,
+    "prompt_tokens_per_second": 38.82449295520331,
+    "tokens_per_second": 27.031120856384874,
+    "generation_ms": 4106.378,
+    "total_seconds": 10.61,
+    "words": 98,
+    "chars": 685,
+    "load": {
+     "unloaded": [
+      "vesper"
+     ],
+     "gpu_before_mib": 6231,
+     "ram_available_before_mib": 23364,
+     "gpu_after_unload_mib": 344,
+     "ram_available_after_unload_mib": 24187,
+     "gpu_freed_mib": 5887,
+     "load_seconds": 9.0,
+     "gpu_after_load_mib": 6945
+    },
+    "peak_vram_total_mib": 7003,
+    "peak_vram_llama_server_mib": 6652,
+    "peak_ram_llama_server_rss_mib": 17052,
+    "peak_system_ram_used_mib": 24758
+   },
+   "config": {
+    "n_ctx": 262144,
+    "expected": 262144,
+    "ok": true,
+    "slots": 1,
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    }
+   },
+   "model": {
+    "name": "Orion – Interactive Narrative",
+    "repo": "bartowski/TheDrummer_Orion-26B-A4B-v1.1-GGUF",
+    "revision": "ecc1d958b6b4a83445ab80262965e151e00d97ac",
+    "file": "TheDrummer_Orion-26B-A4B-v1.1-Q4_K_M.gguf",
+    "size": 17966167008,
+    "license": {
+     "finetune": "none stated (neither the bartowski quant nor TheDrummer/Orion-26B-A4B-v1.1 carries a licence tag or file)",
+     "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+     "status": "unclear",
+     "internal_use": "ok",
+     "commercial_release": "blocked",
+     "note": "No licence is stated for the fine-tune. Internal testing only; no commercial release and no redistribution until the author states a licence."
+    },
+    "uncensored": {
+     "status": "third_party_described",
+     "source": "described as uncensored by third parties; the author's card talks about low alignment, not a confirmed property",
+     "locally_verified": false
+    },
+    "base": "TheDrummer/Orion-26B-A4B-v1.1 (fine-tune of google/gemma-4-26B-A4B-it)"
+   },
+   "request": {
+    "model": "orion",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+     },
+     {
+      "role": "user",
+      "content": "Rewrite the following article in natural, fluent English. Keep every fact and the order of the argument, remove filler and generic phrases, vary the sentence rhythm, and keep it about the same length. Return only the rewritten article.\n\nIn today's fast-paced digital world, it is important to note that remote work has fundamentally transformed the way we live and work. Furthermore, a rich tapestry of tools and technologies has emerged, unlocking unprecedented potential for teams around the globe. It is not just a trend, it is a paradigm shift. Companies that leverage these cutting-edge solutions can seamlessly foster collaboration, streamline workflows and drive meaningful engagement. However, it is crucial to remember that remote work also presents challenges. Employees may feel isolated, and managers must navigate the complexities of maintaining culture across distances. In conclusion, by embracing flexibility and investing in the right strategies, organizations can thrive in this ever-evolving landscape and delve into a brighter future of work."
+     }
+    ],
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.05,
+    "repeat_penalty": 1.0,
+    "seed": 20261129,
+    "max_tokens": 8192
+   },
+   "reasoning_chars": 0,
+   "started": 1795978809.1157062,
+   "finished": 1795978832.1491961
+  }
+ ],
+ "prompt": "Rewrite the following article in natural, fluent English. Keep every fact and the order of the argument, remove filler and generic phrases, vary the sentence rhythm, and keep it about the same length. Return only the rewritten article.\n\nIn today's fast-paced digital world, it is important to note that remote work has fundamentally transformed the way we live and work. Furthermore, a rich tapestry of tools and technologies has emerged, unlocking unprecedented potential for teams around the globe. It is not just a trend, it is a paradigm shift. Companies that leverage these cutting-edge solutions can seamlessly foster collaboration, streamline workflows and drive meaningful engagement. However, it is crucial to remember that remote work also presents challenges. Employees may feel isolated, and managers must navigate the complexities of maintaining culture across distances. In conclusion, by embracing flexibility and investing in the right strategies, organizations can thrive in this ever-evolving landscape and delve into a brighter future of work.",
+ "prompt_sha256": "1d750b9b997b97b931b73ed714a6e4a215431a9ff9d6bde2a85eb5b849074ded",
+ "system": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process.",
+ "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "context_chars": 0,
+ "request_text": "Rewrite the following article in natural, fluent English. Keep every fact and the order of the argument, remove filler and generic phrases, vary the sentence rhythm, and keep it about the same length. Return only the rewritten article.\n\nIn today's fast-paced digital world, it is important to note that remote work has fundamentally transformed the way we live and work. Furthermore, a rich tapestry of tools and technologies has emerged, unlocking unprecedented potential for teams around the globe. It is not just a trend, it is a paradigm shift. Companies that leverage these cutting-edge solutions can seamlessly foster collaboration, streamline workflows and drive meaningful engagement. However, it is crucial to remember that remote work also presents challenges. Employees may feel isolated, and managers must navigate the complexities of maintaining culture across distances. In conclusion, by embracing flexibility and investing in the right strategies, organizations can thrive in this ever-evolving landscape and delve into a brighter future of work.",
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 64,
+  "min_p": 0.05,
+  "repeat_penalty": 1.0,
+  "seed": 20261129,
+  "max_tokens": 8192
+ },
+ "models": [
+  "hauhau",
+  "gemory",
+  "vain",
+  "vesper",
+  "orion"
+ ],
+ "wall_seconds": 120
+}

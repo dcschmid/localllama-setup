@@ -17,6 +17,7 @@ import os
 import runpy
 import socket
 import stat
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -1277,6 +1278,23 @@ class LocalEditing(IntegrationBase):
         self.assertEqual(self.picture(first).size, (1200, 800))
         for version in (first, second, third):
             self.assertTrue(version["instruction"] and version["job_id"] and version["params"]["report"] and version["created"])
+
+    def test_a_chat_deleted_for_good_takes_its_picture_versions_with_it(self):
+        session, other = self.studio.chat(), self.studio.chat()
+        source = self.source()
+        _, kept = self.run_edit(other, "Färbe das T-Shirt rot.", source, mask={"data": b64(box_mask(1200, 800, SHIRT))})
+        _, gone = self.run_edit(session, "Färbe das T-Shirt rot.", source, mask={"data": b64(box_mask(1200, 800, SHIRT))})
+        self.assertTrue(self.studio.versions(session))
+        entries = [{"kind": "chat", "id": session}]
+        for operation in ("trash", "purge"):
+            preview = self.studio.ok("POST", "/organizer/preview", {"entries": entries, "operation": operation})
+            self.studio.ok("POST", f"/organizer/{operation}", {"entries": entries, "token": preview["token"]})
+        with sqlite3.connect(self.data / "studio.sqlite3") as conn:
+            self.assertEqual(conn.execute("SELECT count(*) FROM image_versions WHERE session_id=?", (session,)).fetchone()[0], 0)
+            self.assertGreater(conn.execute("SELECT count(*) FROM image_versions WHERE session_id=?", (other,)).fetchone()[0], 0)
+        self.assertEqual(self.stored(kept["file_id"])[:4], b"\x89PNG")                  # the other chat keeps its pictures
+        self.assertTrue(any(v["id"] == kept["id"] for v in self.studio.versions(other)))
+        self.assertNotIn(gone["id"], [v["id"] for v in self.studio.versions(other)])
 
     def test_the_wished_colour_comes_from_the_sentence_or_from_a_manual_choice(self):
         session, source = self.studio.chat(), self.source()

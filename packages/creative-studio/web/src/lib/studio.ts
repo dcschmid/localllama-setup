@@ -20,7 +20,7 @@ import { TERMINAL, errorResolvers, mountTray, statusInfo, store as taskStore, ta
 import { projectTitle, routeIntent, suggestions, tools, type Intent, type Mode, type Tool } from './intent';
 import * as ie from './image-edit';
 import * as md from './models';
-import { comparisonCard, comparisonDialog, pickerMarkup } from './models-ui';
+import { comparisonCard, comparisonDialog, modelsDialog, pickerMarkup } from './models-ui';
 import { advancedFields, compareMarkup, composerTray, editCard, needsColorMarkup, needsMaskMarkup, userImages } from './image-edit-ui';
 import { openMaskEditor } from './mask-editor';
 import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, imageUrl, main, mark, markdown, plainTitle, safeImageId, showDialog, sourceLink, visualErrors } from './studio-ui';
@@ -1087,7 +1087,7 @@ function galleryPage(offset = 0) {
 }
 
 /** The model chosen for this chat (or for the chat about to start). Null keeps the studio's own role models. */
-const chosenModel = () => session ? session.writer_model ?? null : md.pending.model;
+const chosenModel = () => session ? session.writer_model ?? null : md.pending.model === undefined ? md.registry.value?.default ?? null : md.pending.model;
 const chatAlias = (fallback: Alias) => md.aliasOf(chosenModel()) ?? fallback;
 
 async function chooseModel(id: string | null) {
@@ -1111,8 +1111,13 @@ async function ensureSession(text: string) {
   const title = projectTitle(text, 'Unterhaltung');
   const { id } = await api.createSession({ title, project_id: project?.id });
   if (epoch !== revision) throw new DOMException('Navigation', 'AbortError');
-  session = { id, title, project_id: project?.id ?? null, model: null, writer_model: md.pending.model };
-  if (md.pending.model) await md.setChatModel(id, md.pending.model).catch(() => { if (session?.id === id) session.writer_model = null; });
+  const inherited = md.registry.value?.default ?? null;                      // the backend gives a new chat the favourite
+  session = { id, title, project_id: project?.id ?? null, model: null, writer_model: inherited };
+  if (md.pending.model !== undefined && md.pending.model !== inherited) {
+    const wanted = md.pending.model;
+    await md.setChatModel(id, wanted).then(() => { if (session?.id === id) session.writer_model = wanted; }).catch(() => {});
+  }
+  md.pending.model = undefined;
   if (route.view === 'home') route = { view: 'chat' };
   keepLocation(editor.doc?.id);
   return session;
@@ -1152,7 +1157,8 @@ function openTools() {
     ${storyProject(project) ? button('visual-profile', 'Bildstil', 'picture', 'button', project?.id)
       : button('image-options', 'Bildoptionen', 'picture', 'button')}
     ${button('research-options', 'Rechercheoptionen', 'research', 'button')}
-    ${project?.kind === 'game' ? button('game-role', 'Rolle ändern', 'game', 'button') : ''}</div>`);
+    ${project?.kind === 'game' ? button('game-role', 'Rolle ändern', 'game', 'button') : ''}
+    ${button('models-open', 'Modelle', 'settings', 'button')}</div>`);
 }
 
 function toolsOptions(kind: 'image' | 'research') {
@@ -2093,6 +2099,34 @@ function renderComparisonDialog(id: string, run?: string, focus?: string) {
   } else showDialog('Modellvergleich', markup, true);
 }
 
+async function modelsAction(action: string, value: string) {
+  const show = (busy = '') => {
+    const registry = md.registry.value;
+    if (!registry) return;
+    const holder = $('.mm', details);
+    if (holder && details.open) holder.outerHTML = modelsDialog(registry, busy);
+    else showDialog('Modelle', modelsDialog(registry, busy), true);
+  };
+  try {
+    if (action === 'models-open') { await md.loadRegistry(); show(); return; }
+    if (action === 'model-default') {
+      await md.setDefaultModel(value || null);
+      show();
+      render('prompt');
+      announce(value ? `${md.modelOf(value)?.name ?? value} ist jetzt der Standard für neue Chats.` : 'Neue Chats nutzen wieder die automatische Modellwahl.');
+      return;
+    }
+    show(value);
+    announce('Die Prüfsumme wird berechnet. Das dauert etwa eine Minute.');
+    const result = await md.verifyModel(value);
+    show();
+    announce(result.match ? 'Die Prüfsumme stimmt mit der Veröffentlichung überein.' : 'Die Prüfsumme weicht ab. Die Datei ist beschädigt oder unvollständig.');
+  } catch (error) {
+    show();
+    announce(md.describeModelError(error, 'Das hat nicht geklappt.'));
+  }
+}
+
 async function comparisonAction(action: string, value: string) {
   const id = comparisonView?.id && action !== 'mc-open' && action !== 'mc-cancel' && action !== 'mc-retry' ? comparisonView.id : value;
   try {
@@ -2781,6 +2815,7 @@ async function handle(action: string, value: string) {
     case 'mc-open': case 'mc-cancel': case 'mc-retry': case 'mc-run': case 'mc-reveal': case 'mc-rate': case 'mc-audit': case 'mc-revise':
       void comparisonAction(action, value);
       break;
+    case 'models-open': case 'model-default': case 'model-verify': void modelsAction(action, value); break;
     case 'research-options': toolsOptions('research'); break;
     case 'image-options': toolsOptions('image'); break;
     case 'game-role':
@@ -3170,8 +3205,9 @@ main.addEventListener('focusin', event => {
 
 // The model register is read once at start. Where the composer is already on screen and still empty it gets the model choice afterwards.
 void md.loadRegistry().then(() => {
-  const prompt = $<HTMLTextAreaElement>('#prompt');
-  if (md.registry.value && prompt && !prompt.value && !$('#chat-model', main) && !busy) render('prompt');
+  // Only the choice itself is added: a full redraw here could race the first load of the current view.
+  const activity = $('#chat-activity', main);
+  if (md.registry.value && activity && !$('#chat-model', main)) activity.insertAdjacentHTML('afterend', pickerMarkup(md.registry.value.models, chosenModel()));
 });
 setInterval(refreshJobs, 1800);
 setInterval(() => {

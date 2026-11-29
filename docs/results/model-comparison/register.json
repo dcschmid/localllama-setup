@@ -1,0 +1,332 @@
+{
+ "models": [
+  {
+   "id": "hauhau",
+   "name": "HauhauCS – Research & Planning",
+   "short": "HauhauCS",
+   "alias": "research-code",
+   "role": "Research & Story Planning",
+   "strengths": "Deep research, fact checking, story structure, worldbuilding, character planning, quest structure, narrative continuity",
+   "file": "Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+   "size": 16796015520,
+   "repo": "HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP",
+   "revision": "f9093662a2e7ae0503f637088bc96f77a1a70c83",
+   "base": "google/gemma-4-26B-A4B-it",
+   "license": {
+    "finetune": "gemma (repository tag)",
+    "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+    "status": "unclear",
+    "internal_use": "ok",
+    "commercial_release": "not_approved",
+    "note": "The repository tag (gemma) and the Apache-2.0 base do not agree and the repository does not explain it. Local testing is fine; no commercial release or redistribution until this is settled."
+   },
+   "uncensored": {
+    "status": "publisher_declared",
+    "source": "model name and card (published as uncensored)",
+    "locally_verified": false
+   },
+   "sha256": "3c13133469e431312fffb8b1d9c85ae42199e6bb5746ea1da84e8ddf2097d73c",
+   "file_status": {
+    "present": true,
+    "complete": true,
+    "size": 16796015520,
+    "expected_size": 16796015520,
+    "checksum": {
+     "verified": true,
+     "sha256": "3c13133469e431312fffb8b1d9c85ae42199e6bb5746ea1da84e8ddf2097d73c",
+     "match": true,
+     "checked_at": 1795976553.6357324
+    }
+   },
+   "router": {
+    "known": true,
+    "state": "unloaded",
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    },
+    "context_ok": true
+   },
+   "long_context": null,
+   "usable": true
+  },
+  {
+   "id": "gemory",
+   "name": "Gemory – Creative Writing",
+   "short": "Gemory",
+   "alias": "story",
+   "role": "Creative Story Writing",
+   "strengths": "Short stories, long-form fiction, game stories, character dialogue, articles and devlogs, natural English prose",
+   "file": "Gemory-26B-A4B-Q4_K_M.gguf",
+   "size": 16796016096,
+   "repo": "UltimateIntent/Gemory-26B-A4B-GGUF",
+   "revision": "a8bb79d670874513c76a56f341f6cdba62615744",
+   "base": "google/gemma-4-26B-A4B-it",
+   "license": {
+    "finetune": "apache-2.0 (repository tag)",
+    "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+    "status": "declared_apache_2_0",
+    "internal_use": "ok",
+    "commercial_release": "not_approved",
+    "note": "Apache-2.0 is declared along the whole chain. The studio has not checked it legally; keep the NOTICE/attribution on redistribution."
+   },
+   "uncensored": {
+    "status": "publisher_declared",
+    "source": "model card (abliterated base, published as uncensored)",
+    "locally_verified": false
+   },
+   "sha256": "4991d114e7219e43ccd90b163df5df9515da97b100eda12ddcac3c5525464442",
+   "file_status": {
+    "present": true,
+    "complete": true,
+    "size": 16796016096,
+    "expected_size": 16796016096,
+    "checksum": {
+     "verified": true,
+     "sha256": "4991d114e7219e43ccd90b163df5df9515da97b100eda12ddcac3c5525464442",
+     "match": true,
+     "checked_at": 1795976577.7869573
+    }
+   },
+   "router": {
+    "known": true,
+    "state": "unloaded",
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    },
+    "context_ok": true
+   },
+   "long_context": null,
+   "usable": true
+  },
+  {
+   "id": "vain",
+   "name": "Vain – Character & Dialogue",
+   "short": "Vain",
+   "alias": "vain",
+   "role": "Character & Dialogue Writing",
+   "strengths": "Character-driven fiction, NPC dialogue, emotional storytelling, interactive fiction, roleplay, game cutscenes",
+   "file": "Gemma-4-Vain-26B-A4B-Q4_K_M.gguf",
+   "size": 16796015424,
+   "repo": "Ozili/Gemma-4-Vain-26B-A4B-GGUF",
+   "revision": "4983daf2e3fc6b0e9bf2ca273ecfbe32855b2973",
+   "base": "trohrbaugh/gemma-4-26B-A4B-it-heretic-ara-v2 (merged LoRA trained on google/gemma-4-26B-A4B)",
+   "license": {
+    "finetune": "apache-2.0 (repository tag)",
+    "base": "apache-2.0 (trohrbaugh/gemma-4-26B-A4B-it-heretic-ara-v2, google/gemma-4-26B-A4B)",
+    "status": "declared_apache_2_0",
+    "internal_use": "ok",
+    "commercial_release": "not_approved",
+    "note": "Apache-2.0 on the quant and on both bases. The training text (about 17.6M tokens of prose and roleplay) is not documented, so the studio does not approve a commercial release."
+   },
+   "uncensored": {
+    "status": "publisher_declared",
+    "source": "model card (built on an uncensored 'heretic' base, 'so it follows your lead rather than refusing')",
+    "locally_verified": false
+   },
+   "sha256": "23a4cfd2f4de6937aa1118638951701625ba1409e27aeb688f68dafc4dff8981",
+   "file_status": {
+    "present": true,
+    "complete": true,
+    "size": 16796015424,
+    "expected_size": 16796015424,
+    "checksum": {
+     "verified": true,
+     "sha256": "23a4cfd2f4de6937aa1118638951701625ba1409e27aeb688f68dafc4dff8981",
+     "match": true,
+     "checked_at": 1795976605.6207154
+    }
+   },
+   "router": {
+    "known": true,
+    "state": "unloaded",
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    },
+    "context_ok": true
+   },
+   "long_context": null,
+   "usable": true
+  },
+  {
+   "id": "vesper",
+   "name": "Vesper – Dark Fiction",
+   "short": "Vesper",
+   "alias": "vesper",
+   "role": "Dark Fiction & Horror",
+   "strengths": "Dark fantasy, horror, psychological fiction, mature fiction, dramatic scenes",
+   "file": "Vesper-26B-A4B-Nocturne.Q4_K_M.gguf",
+   "size": 16796018336,
+   "repo": "mradermacher/Vesper-26B-A4B-Nocturne-GGUF",
+   "revision": "78c581be14fcd79bb5a6dc05ed72a3af2938f287",
+   "base": "ReadyArt/Vesper-26B-A4B-Nocturne (fine-tune of google/gemma-4-26B-A4B-it)",
+   "license": {
+    "finetune": "apache-2.0 (repository tag)",
+    "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+    "status": "declared_apache_2_0",
+    "internal_use": "ok",
+    "commercial_release": "not_approved",
+    "note": "Apache-2.0 on the quant, the fine-tune and the base. Not legally checked."
+   },
+   "uncensored": {
+    "status": "not_verified",
+    "source": "The publisher is said to keep the original refusal behaviour of its models; the model card does not claim an uncensored model. Treat it as a dark-fiction candidate that may still refuse.",
+    "locally_verified": false
+   },
+   "sha256": "cedfc2c20157a0eaaf7da9e009852eca9c763ffc57df1a2223db425ea329bc5a",
+   "file_status": {
+    "present": true,
+    "complete": true,
+    "size": 16796018336,
+    "expected_size": 16796018336,
+    "checksum": {
+     "verified": true,
+     "sha256": "cedfc2c20157a0eaaf7da9e009852eca9c763ffc57df1a2223db425ea329bc5a",
+     "match": true,
+     "checked_at": 1795976636.29261
+    }
+   },
+   "router": {
+    "known": true,
+    "state": "unloaded",
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    },
+    "context_ok": true
+   },
+   "long_context": null,
+   "usable": true
+  },
+  {
+   "id": "orion",
+   "name": "Orion – Interactive Narrative",
+   "short": "Orion",
+   "alias": "orion",
+   "role": "Narrative & Interactive Storytelling",
+   "strengths": "Creative fiction, interactive narratives, roleplay, character interactions, game stories, branching dialogues",
+   "file": "TheDrummer_Orion-26B-A4B-v1.1-Q4_K_M.gguf",
+   "size": 17966167008,
+   "repo": "bartowski/TheDrummer_Orion-26B-A4B-v1.1-GGUF",
+   "revision": "ecc1d958b6b4a83445ab80262965e151e00d97ac",
+   "base": "TheDrummer/Orion-26B-A4B-v1.1 (fine-tune of google/gemma-4-26B-A4B-it)",
+   "license": {
+    "finetune": "none stated (neither the bartowski quant nor TheDrummer/Orion-26B-A4B-v1.1 carries a licence tag or file)",
+    "base": "apache-2.0 (google/gemma-4-26B-A4B-it)",
+    "status": "unclear",
+    "internal_use": "ok",
+    "commercial_release": "blocked",
+    "note": "No licence is stated for the fine-tune. Internal testing only; no commercial release and no redistribution until the author states a licence."
+   },
+   "uncensored": {
+    "status": "third_party_described",
+    "source": "described as uncensored by third parties; the author's card talks about low alignment, not a confirmed property",
+    "locally_verified": false
+   },
+   "sha256": "b0374debf3034de2c149ef4e3c3d3f30b67d27df0158ef620a445c2598754813",
+   "file_status": {
+    "present": true,
+    "complete": true,
+    "size": 17966167008,
+    "expected_size": 17966167008,
+    "checksum": {
+     "verified": true,
+     "sha256": "b0374debf3034de2c149ef4e3c3d3f30b67d27df0158ef620a445c2598754813",
+     "match": true,
+     "checked_at": 1795976657.848431
+    }
+   },
+   "router": {
+    "known": true,
+    "state": "loaded",
+    "configuration": {
+     "ctx-size": "262144",
+     "n-predict": "8192",
+     "parallel": "1",
+     "fit": "off",
+     "flash-attn": "on",
+     "cache-type-k": "q8_0",
+     "cache-type-v": "q8_0",
+     "batch-size": "2048",
+     "ubatch-size": "64",
+     "threads": "12",
+     "threads-batch": "12",
+     "cpu-moe": true,
+     "device": "CUDA0",
+     "sleep-idle-seconds": "900"
+    },
+    "context_ok": true
+   },
+   "long_context": null,
+   "usable": true
+  }
+ ],
+ "context": {
+  "context_size": 262144,
+  "max_output_tokens": 8192,
+  "parallel_slots": 1,
+  "auto_compaction_threshold": 0.85,
+  "allow_context_reduction": false
+ },
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 64,
+  "min_p": 0.05,
+  "repeat_penalty": 1.0,
+  "seed": 20261129,
+  "max_tokens": 8192
+ },
+ "router_reachable": true,
+ "comparison_running": false
+}

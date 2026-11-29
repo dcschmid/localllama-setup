@@ -132,7 +132,57 @@ unverändert; die Verdichtung betrifft nur die Anfrage an das Modell und ist im 
 
 ## 5. Messungen und Nachweise
 
-*(wird nach dem Lauf eingetragen)*
+Echter Lauf am 29.11.2026 über das Live-Studio und den echten Router (Tests A bis E, je alle fünf Modelle, 25 Texte, alle fertig, kein Ausfall). Rohdaten:
+`docs/results/model-comparison/` (`test-<A–E>.json` mit Auftrag, Originaltexten, Messwerten, Modell- und Lizenzangaben, automatischen Kennzahlen; `register.json`).
+
+### Laden, Entladen, Speicher, Geschwindigkeit
+
+Messung jeweils während der Läufe (Abtastung alle 0,5 s, die Spitzen sind Maxima der Stichproben). Der Router lädt aus dem Seitencache; die Ladezeiten gelten für
+Modelle, die kurz zuvor schon im RAM lagen, ein kalter Start von der SSD wurde nicht gemessen.
+
+| Modell | Tokens/s (Erzeugung) | Prompt-Verarbeitung | Laden | VRAM-Spitze llama-server | RAM-Spitze (RSS) | Beim Entladen frei |
+|---|---|---|---|---|---|---|
+| HauhauCS | 26,9 bis 30,6 | rund 37 Tokens/s | 12 bis 15 s | 5,9 GB | 15,8 bis 16,3 GB | 6,6 GB |
+| Gemory | 26,2 bis 30,5 | rund 38 Tokens/s | 9 bis 14 s | 5,9 GB | 16,0 bis 16,3 GB | 5,9 GB |
+| Vain | 27,4 bis 30,4 | rund 39 Tokens/s | 10 bis 18 s | 5,9 GB | 15,4 bis 16,0 GB | 5,9 GB |
+| Vesper | 28,1 bis 30,8 | rund 40 Tokens/s | 9 bis 15 s | 5,9 GB | 15,7 bis 16,6 GB | 5,9 GB |
+| Orion | 25,3 bis 28,7 | rund 33 Tokens/s | 9 bis 14 s | 6,6 GB | 16,5 bis 17,1 GB | 5,9 GB |
+
+* Die GPU insgesamt (inklusive Oberfläche, rund 0,35 GB) erreichte höchstens 7,0 GB von 8,15 GB, also bleibt eine Reserve von etwa 1,1 GB. Orion ist die größte Datei und belegt
+  0,8 GB mehr VRAM als die anderen; mit dem gleichen Profil bleibt die Reserve eingehalten.
+* Das System insgesamt brauchte bis zu 26 GB RAM. Beim Wechsel gab das Entladen den GPU-Speicher jeweils frei (Differenz oben), bevor das nächste Modell geladen wurde; zu keinem
+  Zeitpunkt waren zwei große Modelle geladen (Test mit Fake-Router: `max_loaded == 1`).
+* **Optimierung:** Das Profil (`cpu-moe`, `ubatch-size 64`, `batch-size 2048`, Flash-Attention, KV q8_0, 262.144 Kontext, `fit off`) stammt aus den Messungen vom 24./25.11. für diese
+  Modellgeometrie und wurde unverändert übernommen. Neue Messreihen zu `n-cpu-moe`, Batch- und Thread-Werten wurden **nicht** gefahren; ohne Messung wurde nichts geändert.
+  Mehr Experten auf die GPU zu legen würde die Reserve von rund 1,1 GB aufbrauchen, besonders bei Orion.
+
+### 256K-Nachweise
+
+`tests/gemma4-256k-check.py` (etwa 245.000 Prompt-Tokens mit vier Schlüsseln bei rund 10K, 100K, 200K und 240K, danach eine lange Ausgabe von bis zu 8.192 Tokens).
+
+| Modell | Ergebnis | Hinweis |
+|---|---|---|
+| HauhauCS | nicht bestanden (25.11.) | 229.547 Tokens verarbeitet, späte Schlüssel falsch oder leer. Freigegeben bis 100K. |
+| Gemory | nicht bestanden (25.11.) | 244.823 Tokens verarbeitet, Schlüssel bei 200K und 240K falsch. Freigegeben bis 100K. |
+| Vain | **bestanden** (29.11.) | 244.823 Tokens verarbeitet in 47 Minuten, alle vier Schlüssel richtig, Ausgabe 37,4 Tokens/s. Die Antwort begann mit Denkschritten; das Skript fand die Schlüssel trotzdem. Einmal gelaufen, nicht wiederholt. |
+| Vesper | **nicht geprüft** | Lauf nach 18 Minuten abgebrochen. |
+| Orion | **nicht geprüft** | Nicht gestartet. |
+
+Nach dem Lauf zeigt jedes Modell in „Modelle“ den Stand. Das Fenster ist bei allen fünf auf 262.144 Tokens eingestellt und vom Server bestätigt; ob ein Modell dieses Fenster auch inhaltlich nutzt, zeigt nur der Test.
+Die Ursache der späten Fehler bei HauhauCS und Gemory ist die Modellgeometrie (hybride Aufmerksamkeit), nicht die Einstellung (`docs/GEMMA4-256K-MIGRATION-REPORT.md`).
+
+### Automatische Messungen der Texte (nur beschreibend)
+
+Die Linter-Kennzahl des Human-Writing-Skills und die Wortzahlen stehen je Text in den JSON-Dateien. Bewertet hat sie noch niemand: Es gibt **keine** menschlichen Bewertungen zu diesen Läufen, und die
+Qualität der Texte ist damit nicht beurteilt. Auffällig bei den Wortzahlen: Test C (Ziel rund 900) bei Gemory 3.287 Wörter, Test B bei Orion 2.600 Wörter, Test A bei Vesper nur 779 und bei Vain 2.095 Wörter (Ziel 1.500).
+
+## Verbleibende Probleme
+
+* 256K-Nachweis für Vesper und Orion steht aus (je etwa 50 Minuten).
+* Kein kalter Ladetest von der SSD, keine neuen Optimierungsmessreihen.
+* Der Vergleich belegt die GPU: Bildaufträge warten, solange er läuft, und der Chat lehnt Nachrichten ab. Ein Bildauftrag mit langer Wartezeit kann in dieser Zeit auf `gpu_wait_timeout` laufen.
+* Laufende Vergleiche erscheinen nicht in der Aufgabenleiste (universelle Aufgabenansicht), nur als Karte im Chat.
+* Die Bewertung der Texte (menschlich) fehlt noch; Vesper kann ablehnen (Uncensored-Status nicht bestätigt), in den Tests hat es keine Ablehnung gegeben.
 
 ## 6. Technik
 
@@ -148,5 +198,5 @@ unverändert; die Verdichtung betrifft nur die Anfrage an das Modell und ist im 
 | `POST /api/comparisons/<id>/runs/<run>/{ratings,audit,revision}` | Bewertung, Audit, überarbeitete Fassung |
 
 Module: `libexec/creative_studio_models.py` (Register, Tests, Speicherung, Worker, Messung), Hauptskript (Routen, Chat-Erkennung, Compaction), Web:
-`lib/models.ts`, `lib/models-ui.ts`, `styles/models.css`. Tests: `tests/creative-studio-models.py` (Fake-Router, 30 Prüfungen),
-`tests/creative-studio-models.mjs` (Firefox, 11 Prüfungen mit axe), `tests/creative-studio-models-real.py` (echte Läufe).
+`lib/models.ts`, `lib/models-ui.ts`, `styles/models.css`. Tests: `tests/creative-studio-models.py` (Fake-Router, 31 Prüfungen),
+`tests/creative-studio-models.mjs` (Firefox, 12 Prüfungen mit axe), `tests/creative-studio-models-real.py` (echte Läufe).

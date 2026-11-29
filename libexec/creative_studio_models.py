@@ -176,7 +176,13 @@ CREATE TABLE comparison_variants(id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFER
 
 
 # Verdicts of the real long-context runs per model, filled in from docs/results once they exist (see docs/creative-studio/MODEL_COMPARISON.md).
-LONG_CONTEXT: dict = {}
+LONG_CONTEXT: dict = {
+    "hauhau": {"verdict": "blocked", "summary": "Nicht bestanden (25.11.): 229.547 Tokens verarbeitet, späte Schlüssel falsch oder leer; Abruf verlässlich nur bis etwa 40K, freigegeben bis 100K."},
+    "gemory": {"verdict": "blocked", "summary": "Nicht bestanden (25.11.): 244.823 Tokens verarbeitet, Schlüssel bei 200K und 240K falsch; freigegeben bis 100K."},
+    "vain": {"verdict": "pass", "summary": "Bestanden (29.11.): 244.823 Tokens verarbeitet, alle vier Schlüssel (10K, 100K, 200K, 240K) richtig, 262.144 Kontext bestätigt."},
+    "vesper": {"verdict": "not_tested", "summary": "Nicht geprüft: Der Lauf wurde am 29.11. nach 18 Minuten vom Nutzer abgebrochen."},
+    "orion": {"verdict": "not_tested", "summary": "Nicht geprüft: noch nicht gelaufen."},
+}
 
 
 class ModelError(Exception):

@@ -474,7 +474,13 @@ def orphan_image(conn, identifier):
     return True
 
 
+# Other modules register what has to go with a chat that is deleted for good. A hook runs inside the same transaction.
+PURGE_HOOKS = []
+
+
 def purge(conn, keys, groups, preserved):
+    for hook in PURGE_HOOKS:
+        hook(conn, groups)
     image_keys = {identifier for kind, identifier in keys if kind == "image"}
     for identifier, pid in preserved.items():
         doc = require(conn, "document", identifier, live=False)
