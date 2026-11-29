@@ -12,7 +12,8 @@
   und Diagnose bleiben, kein stiller zweiter Versuch).
 - Geändert: Der Audit eines Modellvergleichs läuft nur mit Regeln (kein Modell, keine GPU) und die überarbeitete Fassung nutzt die Pipeline; beides liegt als Variante neben dem unveränderten Original. Der Prüfer ist wählbar
   (`CREATIVE_STUDIO_AUDITOR`, Parameter `auditor`). Die Chat-Karte zeigt Prüfbericht, „Original ansehen“ und „Unterschiede“.
-- Dokumentation: `docs/creative-studio/QUALITY_PIPELINE.md` (englische Redaktionsprüfung). Tests: `creative-studio-editorial-en.py` (16), Skill `tests/test_repetition_fidelity.py` (34), `creative-studio-editorial-real.py` (echte Läufe).
+- Geändert: Die Gegenprüfung vergleicht mit dem Originaltext des Laufs (nicht mit dem Zwischenstand): zwei Durchläufe dürfen zusammen nicht mehr als 25 % kürzen (Ziel 10 %); Orion-Test-E vorher −44 %, jetzt Durchlauf 2 abgelehnt.
+- Dokumentation: `docs/creative-studio/QUALITY_PIPELINE.md` (englische Redaktionsprüfung, Ergebnisse der echten Läufe: 15 Texte, zwei Prüfer, beide 15/15). Tests: `creative-studio-editorial-en.py` (17), Skill `tests/test_repetition_fidelity.py` (34), `creative-studio-editorial-real.py` (echte Läufe, Rohdaten in `docs/results/editorial-quality/`).
 ## 2026.11-model-comparison - Fünf Gemma-4-Modelle wählbar, Modellvergleich im Chat
 
 - Neu: Drei weitere Gemma-4-26B-A4B-Modelle (Vain, Vesper, Orion; zusammen 51,6 GB, Revision, Größe und SHA-256 gegen Hugging Face geprüft) neben HauhauCS und Gemory.

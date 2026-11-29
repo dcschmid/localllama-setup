@@ -65,7 +65,7 @@ def call(base, path, body=None, timeout=3600):
 def judge(name, tag, original, final, receipt):
     """Acceptance criteria that do not depend on a model's opinion. Returns the list of failed criteria."""
     failed = []
-    fid = hw_fidelity.compare(original, final, lang="en", max_length_deviation=None) if final != original else None
+    fid = hw_fidelity.compare(original, final, lang="en", max_length_deviation=0.10 if len(original.split()) >= 80 else None) if final != original else None
     if tag == "collapse":
         if final != original:
             failed.append("a collapsed text was edited")

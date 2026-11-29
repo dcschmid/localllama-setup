@@ -379,6 +379,7 @@ class Pipeline:
         self.max_passes = max(0, min(MAX_PASSES, max_passes))
         self.calls, self.limits, self.cache = [], [], {}
         self.generation = None
+        self.original = None
 
     # ---- model transport -----------------------------------------------------
     def ask(self, role, prompt, schema, tokens):
@@ -831,7 +832,11 @@ class Pipeline:
         if any(new[name] > old[name] for name in SEAMS):
             return False, "seam_damaged"
         if self.tools.fidelity is not None and self.lang == "en":
-            judged = self.tools.fidelity.compare(before, after, lang=self.lang, max_length_deviation=None,
+            # Judged against the text the run started with, not only against the previous pass: two modest passes must not add up to a rewrite.
+            # The length target (10 %) applies to texts long enough to lose a filler sentence without losing a third of themselves.
+            base = self.original or before
+            long_enough = len(self.tools.language.words(base)) >= 80
+            judged = self.tools.fidelity.compare(base, after, lang=self.lang, max_length_deviation=0.10 if long_enough else None,
                                                   strict_quotes=True, strict_names=True)
             if judged["verdict"] == "reject":
                 return False, "fidelity_" + judged["hard_failures"][0]["check"]
@@ -845,6 +850,7 @@ class Pipeline:
 
     def run(self, text):
         original, current = text, text
+        self.original = text
         started = time.time()
         self.progress("validating")
         self.generation = self.tools.repetition.analyse(text) if self.tools.repetition is not None else None

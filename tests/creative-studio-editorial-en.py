@@ -114,6 +114,19 @@ class Revision(unittest.TestCase):
         self.assertEqual(result["receipt"]["final"]["sha256_before"], quality.digest(before))
 
 
+class Budget(unittest.TestCase):
+    def test_two_passes_may_not_add_up_to_a_rewrite(self):
+        # The real run on the Orion rewrite of Test E: a second pass deleted the closing sentence and the text lost 44 % of its words.
+        text = stored("E", "Orion")
+        closing = text[text.index("By embracing"):]
+        middle = text[text.index("A vast ecosystem"):text.index("Yet remote work")]
+        editor = Editor([("unprecedented potential", "", "Generic phrasing.", "repetition", "rewrite"), ("By embracing flexibility", "", "Empty conclusion.", "repetition", "rewrite")],
+                        fixes={"unprecedented potential": (middle, "Tools have emerged. "), "By embracing flexibility": (closing, "")})
+        result = run(text, "en", "general", editor)
+        self.assertGreaterEqual(len(result["text"].split()), 0.74 * len(text.split()))        # never more than a quarter of the words gone
+        self.assertIn("fidelity_length", " ".join(str(p["reason"]) for p in result["receipt"]["passes"]))
+
+
 class GoodText(unittest.TestCase):
     def test_a_good_story_stays_exactly_as_it_is(self):
         editor = Editor()

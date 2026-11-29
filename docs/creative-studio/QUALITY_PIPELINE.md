@@ -162,6 +162,33 @@ sofern Zahlen, Namen und Zitate gleich bleiben. Die Pipeline erfindet nie Erfahr
 * **Qualitätsprüfung:** ein kollabierter Text wird nicht bearbeitet und kostet keinen Modellaufruf; das Receipt hat `status: generation_failed`.
 * Code in Markdown-Blöcken und Szenentrenner (`***`) zählen nicht als Wiederholung.
 
+### Ergebnisse der echten Läufe (2026-11-29)
+
+`tests/creative-studio-editorial-real.py` schickt 15 Texte durch den echten Endpunkt (isolierte Studio-Instanz, echter Router, ein Modell geladen, 256K-Kontext): die sechs Test-E-Fassungen
+(Original und die Ausgaben der fünf Modelle), eine Kurzgeschichte, eine Romanpassage, NPC-Dialog, Dark Fantasy, einen Devlog voller Floskeln, einen technischen Artikel mit Code, einen guten Devlog,
+eine gute Geschichte und den kollabierten Gemory-Text aus Test C. Beurteilt wird mit `hw_fidelity` und `hw_repetition`, nicht mit der Meinung des Modells. Rohdaten:
+`docs/results/editorial-quality/human-audit.json` und `research-code.json` (Text vorher und nachher, Receipt, Befunde).
+
+| | Prüfer `human-audit` (Gemory) | Prüfer `research-code` (HauhauCS) |
+|---|---|---|
+| Kriterien erfüllt | 15 von 15 | 15 von 15 |
+| Gesamtdauer | 36 Min. | 41 Min. |
+| Musterlast der sechs Test-E-Texte (Summe vorher → nachher) | 99 → 24 | 99 → 47 |
+| Kollabierter Text | erkannt, kein Modellaufruf (2,7 s), unverändert | ebenso |
+| Erzähltext, Dialog, Dark Fantasy | unverändert (0 bestätigte Korrekturen) | Kurzgeschichte: 2 Korrekturen, Wortzahl 2086 → 2084, wörtliche Rede unverändert |
+| Bereits guter Text | unverändert | unverändert (der Devlog bekam 6 Befunde, keiner bestätigt, keiner angewendet) |
+| Technischer Artikel | 7 bestätigt, keine anwendbare Änderung (strenger Patch-Vertrag), Code unverändert | 4 Korrekturen, −8 % Länge, Codeblock unverändert |
+| Devlog mit Floskeln | 14 → 2, Länge −3 % | 14 → 2, Länge −6 % |
+
+* **Test E:** Die Korrektur streicht Füllwörter, deshalb werden die Texte kürzer (−15 % bis −24 %, in `human-audit`). Das ist eine Warnung („about the same length“ heißt Ziel 10 %), kein Fehler.
+  Zwei zweite Durchläufe (HauhauCS-Text und Orion-Text) wurden wegen `fidelity_length` abgelehnt: Das Budget gilt für beide Durchläufe zusammen und gegen den Originaltext. Vorher hatte
+  Orion in zwei Durchläufen 44 % gekürzt.
+* **Verworfene Korrekturen:** `research-code` hat bei Vain (zweiter Durchlauf) und Vesper (erster Durchlauf) Fehler eingeführt; die Gegenprüfung (`introduced_defect`) hat sie verworfen. Beim Vesper-Text
+  blieb deshalb alles beim Original (Last 17 → 17). Das ist das gewünschte Verhalten, zeigt aber, dass dieser Prüfer die engere Aufsicht der Pipeline braucht.
+* **Empfehlung:** `human-audit` (Gemory) bleibt Standardprüfer: gleiche Treue, größere Wirkung auf Test E, keine eingeführten Fehler (zwei zweite Durchläufe wegen Länge verworfen, bei `research-code` zwei Durchläufe wegen eingeführter Fehler und einer ohne Verbesserung). HauhauCS ist als zweiter Prüfer brauchbar (mehr Rohbefunde bei
+  Erzähltext, die Pipeline bestätigt davon wenige) und wird nur auf Wunsch gewählt.
+* **Zeit:** Ein Durchlauf kostet je nach Text 15 Sekunden (guter Text) bis 8,5 Minuten (Kurzgeschichte mit 2.000 Wörtern); Test-E-Texte brauchen 70 bis 270 Sekunden. Die Pipeline läuft als Auftrag, nicht im Chat-Takt.
+
 ### Bericht
 
 `result.quality.report`: `overall` (Zahl aus dem Durchschnitt der gemessenen Dimensionen, begrenzt durch die Dichte der Regelbefunde; dazu die absolute Befundsumme vor
