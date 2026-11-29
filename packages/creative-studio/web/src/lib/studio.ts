@@ -18,6 +18,9 @@ import { currentVersion, earlierJobs, groupOf, jobOf, jobsFrom, nextRevision, pr
 import { applyLibraryFilter, attachmentsView, bindLibrary, docsView, galleryView, imageDialogMarkup, imageCaption, resetLibraryFilter, sourcesMarkup, thumbGrid, type LibChat } from './library-ui';
 import { TERMINAL, errorResolvers, mountTray, statusInfo, store as taskStore, taskHost, trayButton, typeLabel, type TaskRecord } from './tasks';
 import { projectTitle, routeIntent, suggestions, tools, type Intent, type Mode, type Tool } from './intent';
+import * as ie from './image-edit';
+import { advancedFields, compareMarkup, composerTray, editCard, needsMaskMarkup, userImages } from './image-edit-ui';
+import { openMaskEditor } from './mask-editor';
 import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, imageUrl, main, mark, markdown, plainTitle, safeImageId, showDialog, sourceLink, visualErrors } from './studio-ui';
 
 type DocSummary = Pick<Document, 'id' | 'title' | 'kind' | 'status' | 'updated' | 'version' | 'folder_id' | 'story_number'> & { project_id?: string };
@@ -279,17 +282,34 @@ function header() {
   $('#header-actions')!.innerHTML = trayButton() + iconButton('theme', dark ? 'Helles Erscheinungsbild verwenden' : 'Dunkles Erscheinungsbild verwenden', dark ? 'sun' : 'moon');
 }
 
+const trayMarkup = () => composerTray(ie.state.attached, ie.state.options,
+  { preset: ie.state.preset, mask: ie.state.mask, status: ie.state.status, error: ie.state.error, scope: ie.state.scope, advanced: ie.state.advanced });
+
 function composer() {
+  const attached = ie.state.attached;
+  const placeholder = attached ? 'Was soll am Bild geändert werden?' : route.view === 'home' ? 'Womit möchtest du anfangen?' : 'Nachricht schreiben …';
   return `<form class="composer" id="composer"><label for="prompt" class="sr-only">Nachricht</label>
-    <textarea id="prompt" name="prompt" required rows="2" maxlength="12000" placeholder="${route.view === 'home' ? 'Womit möchtest du anfangen?' : 'Nachricht schreiben …'}">${esc(draft)}</textarea>
+    <div id="attach-host">${trayMarkup()}</div>
+    <textarea id="prompt" name="prompt" required rows="2" maxlength="12000" placeholder="${placeholder}">${esc(draft)}</textarea>
     <div class="composer-actions"><div class="composer-tools"><label for="chat-activity" class="sr-only">Tätigkeit</label>
     <select id="chat-activity" class="field chat-activity">${Object.entries(activities).filter(([key]) => key !== 'chat')
       .map(([key, label]) => option(key, label, key === mode || (key === 'auto' && mode === 'chat'))).join('')}</select>
+    ${ie.state.options?.available === false ? '' : iconButton('attach-image', 'Bild anhängen', 'paperclip')}
+    <input type="file" id="image-file" accept="${ie.ACCEPT}" hidden tabindex="-1">
     ${iconButton('tools', 'Werkzeugoptionen', 'settings')}
     ${mode === 'story' && !storyProject(project) ? button('production-propose', 'Geschichte planen', 'book') : ''}
     ${project?.kind === 'game' ? button('game-role', roles[gameRole], 'game', 'button quiet tool-label') : ''}</div>
     ${sendControl()}
     </div></form>${composerHint(busy)}`;
+}
+
+/** Draws only the picture area of the composer again: the text and the caret stay where they are. */
+function renderTray() {
+  const host = $('#attach-host', main);
+  if (!host) { render('prompt'); return; }
+  host.innerHTML = trayMarkup();
+  const prompt = $<HTMLTextAreaElement>('#prompt', main);
+  if (prompt) prompt.placeholder = ie.state.attached ? 'Was soll am Bild geändert werden?' : route.view === 'home' ? 'Womit möchtest du anfangen?' : 'Nachricht schreiben …';
 }
 
 const sendControl = () => busy ? `<button class="button stop" type="button" data-action="stop" aria-label="Stopp: Antwort stoppen">${icon('stop')}<span>Stopp</span></button>`
@@ -334,6 +354,7 @@ function imageMedia(id: string, alt: string, actions = true) {
     <img src="${imageUrl(id)}" alt="${esc(alt.slice(0, 180))}" loading="${actions ? 'eager' : 'lazy'}"></button>
     ${actions ? `<figcaption class="editor-actions">${button('regen', 'Erneut generieren', undefined, 'button quiet', id)}
       ${button('variant', 'Variante erstellen', undefined, 'button quiet', id)}
+      ${button('edit-image', 'Bild bearbeiten', 'pencil', 'button quiet', id)}
       ${button('save-image', 'Zum Chat hinzufügen', undefined, 'button quiet', id)}
       ${button('insert-image', editor.doc ? 'In Dokument übernehmen' : 'In Dokument einfügen', undefined, 'button quiet', id)}</figcaption>` : ''}
     </figure>`;
@@ -456,6 +477,7 @@ function taskContent(id: string) {
 }
 
 function jobContent(kind: string, id: string) {
+  if (kind === 'image-edit') return editCard(ie.versionOfJob(session?.id, id), ie.versions.get(session?.id ?? '') ?? [], taskHost(id));
   if (kind === 'story-job') return storyJobMarkup(storyJobs.get(id));
   if (kind === 'production-job') return productionCard(productionJobs.get(id), productionDocuments, imageMedia, linkFor(id));
   if (kind === 'chat-task') return taskContent(id);
@@ -500,7 +522,7 @@ function regenState(m: Msg, list: Msg[], reading: boolean): { blocked?: string }
   if (!promptOf(list, m.id)) return undefined;
   const job = jobOf(m);
   if (!job) return String(m.meta?.kind ?? '') === '' && hasText(m) ? {} : undefined;
-  if (job.kind === 'story-job') return undefined;
+  if (job.kind === 'story-job' || job.kind === 'image-edit') return undefined;
   if (earlierActive(groupOf(m))) return { blocked: 'Für diese Antwort läuft noch ein Auftrag einer früheren Version. Er wird nicht abgebrochen.' };
   const task = taskStore.get(job.id);
   if (!task) return {};
@@ -533,8 +555,8 @@ function transcript() {
     const isUser = m.role === 'user';
     const meta = m.meta ?? {};
     const kind = meta.kind;
-    const attachment = (kind === 'image' || kind === 'research' || kind === 'chat-task' || kind === 'story-job' || kind === 'production-job') && validId(meta.job_id)
-      ? `<section class="research-card job-card" aria-label="${kind === 'image' ? 'Bildauftrag' : kind === 'chat-task' ? 'Kreativauftrag' : kind === 'production-job' ? 'Story-Produktion' : 'Rechercheauftrag'}" data-job="${meta.job_id}" data-kind="${kind}">${jobContent(kind, meta.job_id)}</section>`
+    const attachment = (kind === 'image' || kind === 'image-edit' || kind === 'research' || kind === 'chat-task' || kind === 'story-job' || kind === 'production-job') && validId(meta.job_id)
+      ? `<section class="research-card job-card" aria-label="${kind === 'image' ? 'Bildauftrag' : kind === 'image-edit' ? 'Bildbearbeitung' : kind === 'chat-task' ? 'Kreativauftrag' : kind === 'production-job' ? 'Story-Produktion' : 'Rechercheauftrag'}" data-job="${meta.job_id}" data-kind="${kind}">${jobContent(kind, meta.job_id)}</section>`
       : (kind === 'document' && validId(meta.document_id) ? button('open-doc', 'Entwurf öffnen', 'text', 'button', meta.document_id) :
         (kind === 'draft-option' && validId(meta.document_id) ? button('replace-draft', 'Vorschlag übernehmen', 'text', 'button', m.id) :
           kind === 'editorial-run' && validId(meta.document_id) && validId(meta.run_id)
@@ -546,7 +568,8 @@ function transcript() {
       ${earlier ? `<div class="version-banner"><span>${isUser ? 'Antworten und Aufträge unter dieser Nachricht gehören zu dieser Fassung. Neue Nachrichten gehören zur aktuellen Fassung.'
         : 'Frühere Version dieser Antwort. Die Nachrichten darunter gehören zu dieser Version, nicht zu der neuen. Neue Nachrichten gehören zur aktuellen Version.'}</span>
         ${editing ? '' : button('version-latest', isUser ? 'Zur aktuellen Fassung' : 'Zur aktuellen Version', undefined, 'button quiet', version!.group)}</div>` : ''}
-      ${m.content && !['image', 'research', 'chat-task'].includes(String(kind)) ? `<div class="prose"${kind === 'production-job' && validId(meta.job_id) ? ` data-job-label="${meta.job_id}"` : ''}>${isUser ? '<p class="user-text">' + esc(m.content) + '</p>' : markdown(m.content, !meta.model, true)}</div>` : ''}
+      ${m.content && !['image', 'image-edit', 'research', 'chat-task'].includes(String(kind)) ? `<div class="prose"${kind === 'production-job' && validId(meta.job_id) ? ` data-job-label="${meta.job_id}"` : ''}>${isUser ? '<p class="user-text">' + esc(m.content) + '</p>' : markdown(m.content, !meta.model, true)}</div>` : ''}
+      ${isUser ? userImages(meta, ie.versions.get(session?.id ?? '')) : ''}
       ${meta.unverified_production ? `<p>In diesem Chat stehen Platzhalter aus Modellantworten. Für diese Antworten gibt es keinen belegten Produktionsabschluss.
         ${meta.saved_chapters === 0 ? 'Die Texte stehen im Chatverlauf. Es sind keine Kapitel als Dokumente gespeichert.' : ''}</p>` : ''}
       ${attachment}${regen?.id === m.id ? (regen.failed ? regenerationFailureMarkup(m.id, regen.failed) : regenerationMarkup()) : ''}${regenChoice?.id === m.id ? regenerationChoiceMarkup(m.id, regenChoice.info) : ''}
@@ -928,6 +951,7 @@ async function loadRoute(focus = false) {
   const epoch = ++revision;
   closeNav();
   route = currentRoute();
+  if (route.view !== 'home') ie.reset();
   organizer.reset(isManaged(route.view) ? route.view : undefined);
   status = ''; clarify = ''; draft = ''; busy = false; controller = undefined;
   editing = undefined; viewing.clear(); revising = undefined;
@@ -964,6 +988,8 @@ async function loadRoute(focus = false) {
       await loadStory(nextProject).catch(() => {});
       if (epoch !== revision) return;
       restoreViews();
+      if (session) await ie.loadVersions(session.id).catch(() => []);
+      if (epoch !== revision) return;
       render(focus ? nextDocument ? 'editor' : 'main' : undefined);
       restoreDraft();
       navigation();
@@ -1177,6 +1203,7 @@ function plainIntent(answer: Msg, text: string): 'story' | 'article' | 'game' | 
 
 async function submit(text: string, selection?: Intent, chosen?: { context_id?: string; chapter_id?: string }, regenerating?: Regenerating): Promise<Outcome> {
   if (busy || !text.trim()) return 'busy';
+  if (ie.state.attached && !regenerating) return submitEdit(text);
   let intent = selection ?? (regenerating?.plain ? plainIntent(regenerating.message, text) : routeIntent(text, 'auto', chatDraftContext ?? typeOf(project?.kind)));
   const epoch = revision;
   // An edited message is sent with the name of the message it revises; any other text sent meanwhile is an ordinary message.
@@ -1289,6 +1316,160 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
     }
   }
   return outcome;
+}
+
+// ---- editing pictures ---------------------------------------------------------------------------------------------------
+let pendingEdit: { key: string; id: string } | undefined;      // the request id stays the same while the same input is sent again
+let needMask: { text: string } | undefined;
+type Compare = { root: string; left: string; right: string; mode: 'side' | 'slider'; zoomed: string };
+let cmpView: Compare | undefined;
+const newId = () => crypto.randomUUID().replaceAll('-', '');
+
+async function submitEdit(text: string): Promise<Outcome> {
+  const epoch = revision;
+  const source = ie.state.attached!;
+  let outcome: Outcome = 'sent';
+  busy = true; draft = ''; status = '';
+  ie.state.error = '';
+  ie.state.status = 'Vorlage wird geprüft und der Auftrag eingereiht …';
+  renderTray(); refreshComposerState();
+  try {
+    await ensureSession(text);
+    if (epoch !== revision) return outcome;
+    const sid = session!.id;
+    // The same input always carries the same request id: a second click or a retry after a timeout never starts a second job.
+    const key = JSON.stringify([sid, text, source.id, source.version_id, ie.state.preset, ie.state.mask?.data.length, ie.state.scope, ie.state.advanced]);
+    if (pendingEdit?.key !== key) pendingEdit = { key, id: newId() };
+    const result = await ie.sendEdit(sid, pendingEdit.id, text);
+    if (epoch !== revision) return outcome;
+    if (result.needs === 'mask' && result.source) {
+      draft = text; outcome = 'pending'; needMask = { text };
+      showDialog('Fläche markieren?', needsMaskMarkup(result.source, result.operation));
+      return outcome;
+    }
+    pendingEdit = undefined;
+    ie.reset();
+    messages = await api.messages(sid);
+    await ie.loadVersions(sid).catch(() => []);
+    await refreshChatContext(sid, epoch);
+    announce(result.refused ? 'Die Anfrage wurde nicht ausgeführt. Die Begründung steht im Chat.' : 'Die Bildbearbeitung wurde gestartet.');
+  } catch (error) {
+    if (epoch === revision) {
+      outcome = 'failed';
+      draft = text;                                              // text and picture stay: nothing was lost
+      ie.state.error = ie.describeEdit(error);
+    }
+  } finally {
+    ie.state.status = '';
+    if (epoch === revision) {
+      busy = false;
+      render(outcome === 'pending' ? undefined : 'prompt');
+      refreshJobs();
+      void loadNavigation().catch(() => {});
+    }
+  }
+  return outcome;
+}
+
+async function attachChosen(file: File) {
+  if (!$('#composer', main)) return;
+  await ie.loadOptions();
+  ie.state.error = '';
+  ie.state.status = 'Bild wird hochgeladen …';
+  renderTray();
+  announce('Bild wird hochgeladen.');
+  try {
+    await ie.attachFile(file);
+    announce('Bild angehängt. Beschreibe, was geändert werden soll.');
+    renderTray();
+    $('#prompt')?.focus();
+  } catch (error) {
+    ie.state.error = error instanceof ApiError ? ie.describeEdit(error, 'Das Bild konnte nicht angehängt werden.') : error instanceof Error ? error.message : 'Das Bild konnte nicht angehängt werden.';
+    ie.state.status = '';
+    renderTray();
+  }
+}
+
+/** A picture the studio already has becomes the source of the next edit, in the composer of this chat or a new one. */
+async function startImageEdit(source: { atelier_image_id?: string; version_id?: string }) {
+  await ie.loadOptions();
+  await ie.attachExisting(source);
+  if (details.open) details.close();
+  if ($('#composer', main)) {
+    renderTray();
+    $('#prompt')?.focus();
+  } else go('#');
+  announce('Bild als Vorlage übernommen. Beschreibe, was geändert werden soll.');
+}
+
+async function drawMask(start: boolean) {
+  const source = ie.state.attached;
+  if (!source) return;
+  const result = await openMaskEditor({ url: source.url, width: source.width, height: source.height, name: source.name ?? undefined,
+    initial: ie.state.mask?.strokes as never, confirm: start ? 'Markierung übernehmen und Bearbeitung starten' : undefined });
+  if (!result) { needMask = undefined; if (!start) $('[data-action="edit-mask"]')?.focus(); return; }
+  ie.state.mask = result;
+  ie.state.error = '';
+  renderTray();
+  announce(`Fläche markiert (${(result.share * 100).toFixed(0)} Prozent des Bildes).`);
+  if (start && needMask) {
+    const text = needMask.text;
+    needMask = undefined;
+    await submitEdit(text);
+  } else $('[data-action="edit-mask"]')?.focus();
+}
+
+function advancedDialog() {
+  dialogForm('Erweiterte Einstellungen', advancedFields(ie.state.options, ie.state.advanced), 'Übernehmen', async data => {
+    const next: ie.Advanced = {};
+    const read = (name: string) => String(data.get(name) ?? '').trim();
+    if (read('model')) next.model = read('model');
+    for (const name of ['strength', 'feather', 'seed'] as const) {
+      if (!read(name)) continue;
+      const value = Number(read(name));
+      if (!Number.isFinite(value)) throw new ApiError(400, 'edit_advanced_invalid');
+      next[name] = name === 'strength' ? value : Math.round(value);
+    }
+    if (read('prompt')) next.prompt = read('prompt');
+    ie.state.advanced = next;
+    renderTray();
+  });
+}
+
+function openCompare(id: string, original = false) {
+  const list = ie.versions.get(session?.id ?? '') ?? [];
+  const version = list.find(item => item.id === id);
+  if (!version) return;
+  const root = ie.rootOf(list, version);
+  const shown = ie.treeOf(list, root.id).filter(ie.hasPicture);
+  const others = shown.filter(item => item.id !== root.id);
+  const right = original ? others.at(-1) : version.id === root.id ? others[0] : version;
+  cmpView = { root: root.id, left: root.id, right: (right ?? root).id, mode: 'side', zoomed: '' };
+  renderCompare();
+}
+
+function renderCompare(focus?: string) {
+  if (!cmpView) return;
+  const markup = compareMarkup(ie.versions.get(session?.id ?? '') ?? [], cmpView.root, cmpView);
+  const holder = $('.cmp', details);
+  if (holder && details.open) {
+    holder.outerHTML = markup;
+    if (focus) $<HTMLElement>(focus, details)?.focus();
+  } else showDialog('Bildvergleich', markup, true);
+}
+
+/** Repeats an edit. `stronger` keeps the seed and raises the strength by 0.2, so the reader sees what the setting does. */
+async function retryEdit(id: string, stronger = false) {
+  const sid = session?.id;
+  if (!sid) return;
+  const strength = ie.versionOf(sid, id)?.params.strength;
+  await post('/api/images/edit', { session_id: sid, request_id: newId(), retry_of: id, reseed: !stronger,
+    ...(stronger && typeof strength === 'number' ? { advanced: { strength: Math.min(1, Math.round((strength + 0.2) * 100) / 100) } } : {}) });
+  messages = await api.messages(sid);
+  await ie.loadVersions(sid);
+  renderTranscript();
+  refreshJobs();
+  announce('Ein neuer Versuch mit anderem Seed wurde gestartet.');
 }
 
 async function enqueue(kind: 'research' | 'image', text: string, retry?: { id: string; variant: boolean }) {
@@ -1772,6 +1953,7 @@ const streamFresh = (id: string) => Date.now() - (productionStreams.get(id)?.las
 
 async function poll(kind: string, id: string, force = false) {
   if (polling.has(id)) return;
+  if (kind === 'image-edit') { await pollEdit(id, force); return; }
   const previous = kind === 'image' ? imageJobs.get(id) : kind === 'chat-task' ? chatTasks.get(id) :
     kind === 'story-job' ? storyJobs.get(id) : kind === 'production-job' ? productionJobs.get(id) : researchJobs.get(id);
   if (previous && ended(previous.status) && !force) return;
@@ -1842,6 +2024,28 @@ async function poll(kind: string, id: string, force = false) {
     const card = main.querySelector(`[data-job="${id}"]`);
     if (!previous && card) card.textContent = 'Auftragsstatus vorübergehend nicht erreichbar. Das Studio versucht es erneut.';
   } finally { polling.delete(id); }
+}
+
+/** One edit card: the versions of the chat are read again; the card is drawn again only when its own version changed. */
+async function pollEdit(id: string, force: boolean) {
+  const sid = session?.id;
+  if (!sid) return;
+  const previous = ie.versionOfJob(sid, id);
+  if (previous && ['completed', 'failed', 'cancelled'].includes(previous.state) && !force) return;
+  polling.add(id);
+  try {
+    const list = await ie.loadVersions(sid);
+    if (session?.id !== sid) return;
+    const next = list.find(item => item.job_id === id);
+    if (JSON.stringify(next) !== JSON.stringify(previous)) {
+      updateJobCard(id, 'image-edit');
+      if (cmpView && details.open && list.some(item => item.root_id === cmpView!.root)) renderCompare();
+    }
+    if (next && previous?.state !== next.state) {
+      if (next.state === 'completed') announce('Die Bildbearbeitung ist fertig.');
+      else if (next.state === 'failed') announce('Die Bildbearbeitung ist fehlgeschlagen.');
+    }
+  } catch { /* the card keeps what it shows; the next round asks again */ } finally { polling.delete(id); }
 }
 
 function closeNav() {
@@ -2597,6 +2801,47 @@ async function handle(action: string, value: string) {
         announce(command === 'pause' ? 'Recherche pausiert.' : command === 'cancel' ? 'Recherche abgebrochen.' : 'Recherche wird fortgesetzt.');
       }
       break;
+    case 'attach-image': {
+      if (ie.state.options?.available === false) { setStatus(ie.state.options.reason ?? 'Die Bildbearbeitung ist nicht verfügbar.'); break; }
+      $<HTMLInputElement>('#image-file', main)?.click();
+      break;
+    }
+    case 'remove-attachment': ie.reset(); renderTray(); announce('Bild entfernt.'); $('#prompt')?.focus(); break;
+    case 'edit-mask': await drawMask(false); break;
+    case 'edit-mask-clear': ie.state.mask = undefined; renderTray(); announce('Markierung entfernt.'); $('[data-action="edit-mask"]')?.focus(); break;
+    case 'edit-advanced': advancedDialog(); break;
+    case 'edit-image': await startImageEdit({ atelier_image_id: value }); break;
+    case 'edit-from': await startImageEdit({ version_id: value }); break;
+    case 'cmp-open': openCompare(value); break;
+    case 'cmp-original': openCompare(value, true); break;
+    case 'cmp-mode': if (cmpView && (value === 'side' || value === 'slider')) { cmpView.mode = value; renderCompare(`[data-action="cmp-mode"][data-value="${value}"]`); } break;
+    case 'cmp-zoom': if (cmpView) { cmpView.zoomed = cmpView.zoomed === value ? '' : value; renderCompare(`[data-action="cmp-zoom"][data-value="${value}"]`); } break;
+    case 'cmp-set-left': if (cmpView) { cmpView.left = value; renderCompare('#cmp-left'); } break;
+    case 'cmp-set-right': if (cmpView) { cmpView.right = value; renderCompare('#cmp-right'); } break;
+    case 'edit-with-mask': {
+      // The whole picture was edited for a local instruction: offer the exact way, the same text on the same source with a marked area.
+      const list = ie.versions.get(session?.id ?? '') ?? [];
+      const version = list.find(item => item.id === value), parent = list.find(item => item.id === version?.parent_id);
+      if (!version || !parent) break;
+      await startImageEdit({ version_id: parent.id });
+      draft = version.instruction;
+      const prompt = $<HTMLTextAreaElement>('#prompt', main);
+      if (prompt) prompt.value = draft;
+      await drawMask(false);
+      break;
+    }
+    case 'retry-edit': await retryEdit(value); break;
+    case 'retry-stronger': await retryEdit(value, true); break;
+    case 'needs-mask-draw': details.close(); await drawMask(true); break;
+    case 'needs-mask-global': {
+      const text = needMask?.text;
+      needMask = undefined;
+      ie.state.scope = 'global';
+      details.close();
+      if (text) await submitEdit(text);
+      break;
+    }
+    case 'needs-mask-cancel': needMask = undefined; details.close(); $('#prompt')?.focus(); break;
     case 'services': {
       const available = await api.status();
       const upstream = available.upstream as Array<{ service: string; ok: boolean }>;
@@ -2666,6 +2911,14 @@ main.addEventListener('select', event => {
 });
 main.addEventListener('change', event => {
   const field = event.target as HTMLSelectElement;
+  if (field.id === 'edit-preset') { ie.state.preset = field.value; renderTray(); $('#edit-preset')?.focus(); return; }
+  if (field.id === 'image-file') {
+    const input = field as unknown as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) void attachChosen(file);
+    return;
+  }
   if (field.id === 'chat-activity' && field.value in activities) {
     mode = field.value as Mode;
     if (session) chatModes.set(session.id, mode);
@@ -2752,6 +3005,54 @@ $('.skip')?.addEventListener('click', event => {
 window.addEventListener('beforeunload', event => {
   if (editor.dirty || (editing && editChanged(editing) && !editing.saved)) event.preventDefault();
 });
+// ---- pictures dropped or pasted into the composer, and the controls of the comparison ----------------------------------------
+const hasFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types ?? []).includes('Files');
+document.addEventListener('dragover', event => {
+  if (!hasFiles(event) || !$('#composer', main)) return;
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+  main.classList.add('drop-active');
+});
+document.addEventListener('dragleave', event => {
+  if (!event.relatedTarget || !main.contains(event.relatedTarget as Node)) main.classList.remove('drop-active');
+});
+document.addEventListener('drop', event => {
+  if (!hasFiles(event) || !$('#composer', main)) return;
+  event.preventDefault();
+  main.classList.remove('drop-active');
+  const files = ie.imageFiles(event.dataTransfer);
+  if (!files.length) { ie.state.error = 'Das ist kein Bild. Verwende PNG, JPEG oder WebP.'; renderTray(); return; }
+  if (files.length > 1) announce('Nur das erste Bild wird als Vorlage verwendet.');
+  void attachChosen(files[0]!);
+});
+document.addEventListener('paste', event => {
+  if (!$('#composer', main) || details.open) return;
+  const target = event.target as HTMLElement;
+  if (target.closest('input, textarea, select') && target.id !== 'prompt') return;
+  if (event.clipboardData?.getData('text/plain')) return;       // text is pasted as text
+  const files = ie.imageFiles(event.clipboardData);
+  if (!files.length) return;
+  event.preventDefault();
+  void attachChosen(files[0]!);
+});
+details.addEventListener('change', event => {
+  const field = event.target as HTMLSelectElement;
+  if (cmpView && field.dataset?.cmp && (field.dataset.cmp === 'left' || field.dataset.cmp === 'right')) {
+    cmpView[field.dataset.cmp] = field.value;
+    renderCompare(`#cmp-${field.dataset.cmp}`);
+  }
+});
+details.addEventListener('input', event => {
+  const field = event.target as HTMLInputElement;
+  if (field.id === 'cmp-range') $<HTMLElement>('#cmp-over', details)!.style.clipPath = `inset(0 ${100 - Number(field.value)}% 0 0)`;
+});
+details.addEventListener('close', () => { cmpView = undefined; });
+// The editing options are read when the composer is first used, not at start-up: an extra request while the lists load only moves their timing.
+main.addEventListener('focusin', event => {
+  if (ie.state.options || !(event.target as Element).closest?.('#composer')) return;
+  void ie.loadOptions().then(options => { if (options?.available === false) $('[data-action="attach-image"]', main)?.remove(); });
+});
+
 setInterval(refreshJobs, 1800);
 setInterval(() => {
   for (const card of main.querySelectorAll<HTMLElement>('[data-kind="production-job"]')) refreshTimes(card, linkFor(card.dataset.job ?? ''));

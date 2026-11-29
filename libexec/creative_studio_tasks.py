@@ -213,10 +213,10 @@ def from_chat_task(row, image_child=None):
 
 # ---------------------------------------------------------------------------------------------------------------- image
 IMAGE_STATUS = {"queued": "queued", "pending": "queued", "waiting_gpu": "waiting_for_resources", "submitting": "starting",
-                "loading": "starting", "generating": "running", "running": "running", "completed": "completed",
-                "failed": "failed", "cancelled": "cancelled"}
+                "loading": "starting", "generating": "running", "running": "running", "validating": "validating",
+                "completed": "completed", "failed": "failed", "cancelled": "cancelled"}
 IMAGE_STEP = {"queued": "queue", "pending": "queue", "waiting_gpu": "resource_wait", "submitting": "submit", "loading": "model_load",
-              "generating": "generate", "running": "generate"}
+              "generating": "generate", "running": "generate", "validating": "validate"}
 
 
 def from_image(row):

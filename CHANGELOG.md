@@ -1,4 +1,22 @@
 # Changelog
+## 2026.11-image-edit - Bilder im Chat bearbeiten
+
+- Neu: Bilder anhängen (Dateiauswahl, Drag-and-drop, Zwischenablage; PNG, JPEG, WebP), per Freitext bearbeiten und das Ergebnis im Chat sehen. Echte `img2img`-
+  und `inpaint`-Aufträge im lokalen Bilddienst über dessen Studio-API (Upload, Katalog, Warteschlange, Idempotency-Key). Es gibt keine zweite Engine und keine Änderung
+  am Bilddienst. Ein Preset (Atelier-Stil oder Visual Profile) ist freiwillig, „Kein Preset“ ist die Vorgabe.
+- Nur Modi mit lokalem Verifikationsbeleg werden benutzt. Ein Preset behauptet nie, bearbeiten zu können, wenn sein Modell es nicht kann. Transparenz und Bildbeschreibung
+  werden begründet abgelehnt, lokale Änderungen ohne Markierung fragen nach einer Fläche.
+- Masken-Editor (Pinsel, Radierer, Größe, Rückgängig/Wiederholen, Löschen, Zurücksetzen, Zoom, Verschieben, Vorschau, Tastaturbedienung). Die Maske wird mit demselben
+  Zuschnitt wie das Bild auf die Auftragsgröße abgebildet.
+- Originale bleiben unverändert (privater Speicher, Modus 0600). Jede Bearbeitung ist eine Version im Baum mit Eltern, Anweisung, Preset, Modell, Modus, Größe, Seed und
+  Parametern. Vergleich nebeneinander oder als Schieberegler, Download je Version, „Erneut bearbeiten“, „Stärker ändern“, „In Bibliothek öffnen“.
+- Prüfungen des Ergebnisses (Datei, Größe, nicht leer, Modus, Vorlage, bei Inpainting: Pixel außerhalb der Maske unverändert). Keine Anatomie- oder Qualitätsprüfung.
+- Sicherheit: Typ aus dem Inhalt, Größen- und Pixelgrenzen, Schutz vor Dekompressionsbomben, EXIF-Ausrichtung und Entfernen aller Metadaten, keine Dateinamen als Pfade.
+- Neu: `libexec/creative_studio_imageedit.py`, Migration (Tabellen `image_files`, `image_versions`), Routen `/api/chat-images`, `/api/images/edit`, `/api/images/edit-options`,
+  `/api/sessions/<id>/image-versions`. Der Bildstatus kennt den Zustand `validating`.
+- Tests: `creative-studio-imageedit.{py,mjs}`, `creative_studio_atelier_fake.py`, `creative-studio-imageedit-real.mjs` (echte GPU). Dokumentation:
+  `docs/creative-studio/{IMAGE_EDITING,IMAGE_EDITING_ACCEPTANCE}.md`.
+
 ## 2026.11-ui - Einheitlicher Auftragsstatus und überarbeitete Oberfläche
 
 - Neu: `libexec/creative_studio_tasks.py` bildet Story-Produktionen, Inhalts-

@@ -50,7 +50,7 @@ const contentSteps: Record<string, string> = { project: 'Projekt wird angelegt',
 const contentNext: Record<string, string> = { project: 'Projekt anlegen', writing: 'Text schreiben', document: 'Dokument speichern', review: 'Text prüfen',
   export: 'Exportdatei erstellen', image: 'Bild erstellen' };
 const imageSteps: Record<string, string> = { queue: 'Wartet in der Bildwarteschlange', resource_wait: 'Wartet auf den Bilddienst',
-  submit: 'Wird an den Bilddienst übergeben', model_load: 'Das Bildmodell wird geladen', generate: 'Das Bild wird erzeugt' };
+  submit: 'Wird an den Bilddienst übergeben', model_load: 'Das Bildmodell wird geladen', generate: 'Das Bild wird erzeugt', validate: 'Das Ergebnis wird geprüft' };
 const researchSteps: Record<string, string> = { plan: 'Teilfragen werden geplant', search: 'Quellen werden gesucht', read: 'Quellen werden ausgewertet',
   verify: 'Fakten und offene Fragen werden geprüft', synthesize: 'Das Dossier wird geschrieben' };
 const researchNext: Record<string, string> = { plan: 'Teilfragen planen', search: 'Weitere Quellen suchen', read: 'Quellen auswerten',

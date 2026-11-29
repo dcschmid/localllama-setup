@@ -163,6 +163,7 @@ export function imageDialogMarkup(item: GalleryItem, context: DialogContext) {
       ${item.trashed ? '' : `<div class="imgd-actions"><p class="imgd-label" id="imgd-use">Weiterverwenden</p><div class="imgd-group" role="group" aria-labelledby="imgd-use">
         ${button('save-image', 'Zum Chat hinzufügen', undefined, 'button', id)}${button('insert-image', 'In Dokument einfügen', undefined, 'button', id)}
         ${context.storyProject ? button('cover-image', 'Als Titelbild verwenden', undefined, 'button', id) : ''}</div>
+        <p class="imgd-label" id="imgd-edit">Bearbeiten</p><div class="imgd-group" role="group" aria-labelledby="imgd-edit">${button('edit-image', 'Bild bearbeiten', 'pencil', 'button', id)}</div>
         <p class="imgd-label" id="imgd-new">Neu erzeugen</p><div class="imgd-group" role="group" aria-labelledby="imgd-new">
         ${button('regen', 'Erneut generieren', undefined, 'button quiet', id)}${button('variant', 'Variante erstellen', undefined, 'button quiet', id)}${context.menu}</div></div>`}
       ${context.chat ? `<p class="imgd-chat">Aus dem Chat <a href="#chat/${esc(context.chat.id)}" data-close-dialog>${esc(context.chat.title)}</a></p>` : ''}

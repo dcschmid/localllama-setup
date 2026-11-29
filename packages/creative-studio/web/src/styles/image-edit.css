@@ -1,0 +1,98 @@
+/* Editing pictures in the chat: the picture in the composer, the result card, the comparison and the mask editor.
+   Colors, spacing and radii come from the design system tokens; nothing here needs a color alone to be understood. */
+
+/* ---- the picture in the composer ---------------------------------------------------------------------------------------- */
+.attach { display: grid; gap: var(--space-2); padding: var(--space-2); margin: 0 0 var(--space-1); border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
+.attach-main { display: flex; align-items: flex-start; gap: var(--space-2); }
+.attach-chip { display: flex; align-items: center; gap: var(--space-2); margin: 0; min-inline-size: 0; flex: 1 1 auto; }
+.attach-chip img { inline-size: 4.5rem; block-size: 4.5rem; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); }
+.attach-chip figcaption { display: grid; gap: .15rem; min-inline-size: 0; font-size: var(--text-sm); }
+.attach-chip figcaption strong { overflow-wrap: anywhere; }
+.attach-chip figcaption span { color: var(--muted); }
+.attach-remove { flex: none; }
+.attach-controls { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); }
+.attach-preset { display: grid; gap: .2rem; font-size: var(--text-sm); color: var(--muted); }
+.attach-preset .field { inline-size: min(100%, 17rem); color: var(--ink); }
+.attach-mask { display: inline-flex; align-items: center; gap: .35rem; min-block-size: var(--hit); font-size: var(--text-sm); color: var(--state-ok); font-weight: 600; }
+.attach-mask .icon { inline-size: 1.1rem; block-size: 1.1rem; }
+.attach-note, .attach-status, .attach-error { margin: 0; font-size: var(--text-xs); color: var(--muted); }
+.attach-status { color: var(--ink); }
+.attach-error { color: var(--state-bad); font-size: var(--text-sm); font-weight: 600; }
+.attach-error::before { content: "Fehler: "; }
+main.drop-active .composer { outline: 2px dashed var(--accent); outline-offset: 3px; background: var(--accent-wash); }
+main.drop-active .composer::after { content: "Bild hier ablegen"; display: block; padding: .4rem .6rem; font-weight: 600; color: var(--accent); }
+
+/* ---- pictures in sent messages and the result card ---------------------------------------------------------------------- */
+.msg-images { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-2); }
+.msg-image { margin: 0; inline-size: min(100%, 15rem); }
+.msg-image .image-button { display: block; inline-size: 100%; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--soft); cursor: zoom-in; }
+.msg-image img { display: block; inline-size: 100%; block-size: auto; max-block-size: 14rem; object-fit: contain; }
+.msg-image figcaption, .edit-result figcaption { padding-block-start: .3rem; font-size: var(--text-xs); color: var(--muted); }
+.msg-image-wait { font-size: var(--text-sm); color: var(--muted); }
+.edit-card { display: grid; gap: var(--space-2); }
+.edit-result { max-inline-size: 30rem; }
+.edit-result .image-button { cursor: zoom-in; }
+.edit-summary { margin: 0; font-size: var(--text-sm); color: var(--muted); }
+.edit-notes { margin: 0; padding-inline-start: 1.1rem; font-size: var(--text-sm); color: var(--muted); }
+.edit-checks ul { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .3rem; }
+.edit-checks li { display: flex; gap: .5rem; align-items: baseline; font-size: var(--text-sm); }
+.check-mark { flex: none; inline-size: 1.25rem; block-size: 1.25rem; display: inline-grid; place-items: center; border-radius: 50%; font-size: .75rem; font-weight: 700; color: var(--on-accent); background: var(--muted); }
+.edit-checks li[data-state="ok"] .check-mark { background: var(--state-ok); }
+.edit-checks li[data-state="warn"] .check-mark { background: var(--state-warn); }
+.edit-checks li[data-state="fail"] .check-mark { background: var(--state-bad); }
+.edit-limits { margin: .5rem 0 0; font-size: var(--text-xs); color: var(--muted); }
+.needs-mask p { margin-block: 0 var(--space-2); }
+.field-hint { margin: .2rem 0 var(--space-2); font-size: var(--text-xs); color: var(--muted); }
+
+/* ---- the comparison ------------------------------------------------------------------------------------------------------ */
+.cmp { display: grid; gap: var(--space-3); }
+.cmp-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
+.cmp-pick { display: grid; gap: .2rem; font-size: var(--text-sm); min-inline-size: 0; flex: 1 1 14rem; }
+.cmp-pick .field { inline-size: 100%; }
+.mask-group { display: inline-flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
+.mask-group .button[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.cmp-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.cmp-side[data-zoomed="left"] { grid-template-columns: minmax(0, 1fr); }
+.cmp-side[data-zoomed="left"] .cmp-figure:nth-child(2), .cmp-side[data-zoomed="right"] .cmp-figure:nth-child(1) { display: none; }
+.cmp-side[data-zoomed="right"] { grid-template-columns: minmax(0, 1fr); }
+.cmp-figure { margin: 0; min-inline-size: 0; }
+.cmp-figure figcaption { padding-block-end: .3rem; font-size: var(--text-sm); font-weight: 600; overflow-wrap: anywhere; }
+.cmp-zoom { display: block; inline-size: 100%; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: auto; background: var(--soft); cursor: zoom-in; max-block-size: 70vh; }
+.cmp-zoom[aria-pressed="true"] { cursor: zoom-out; }
+.cmp-zoom img { display: block; inline-size: 100%; block-size: auto; }
+.cmp-slider { position: relative; inline-size: 100%; max-inline-size: 48rem; margin-inline: auto; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--soft); }
+.cmp-slider img { display: block; inline-size: 100%; block-size: auto; }
+.cmp-slider .cmp-over { position: absolute; inset: 0; }
+.cmp-slider input[type="range"] { position: absolute; inset-inline: .5rem; inset-block-end: .5rem; inline-size: calc(100% - 1rem); accent-color: var(--accent); }
+.cmp-heading { margin: var(--space-2) 0 0; font: 500 var(--text-md)/var(--leading-snug) var(--reading); }
+.cmp-tree { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.cmp-tree li { margin-inline-start: calc(var(--depth, 0) * 1.1rem); padding-inline-start: .6rem; border-inline-start: 2px solid var(--line); }
+.cmp-tree li[data-state="failed"], .cmp-tree li[data-state="cancelled"] { opacity: .75; }
+.cmp-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+.cmp-name { display: grid; gap: .1rem; min-inline-size: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.cmp-name small { color: var(--muted); }
+.cmp-buttons { display: flex; flex-wrap: wrap; gap: .25rem; }
+.cmp-foot { margin-block-start: var(--space-1); }
+@media (max-width: 38rem) { .cmp-side { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- the mask editor ------------------------------------------------------------------------------------------------------ */
+.mask-editor { display: grid; gap: var(--space-2); }
+.mask-intro { margin: 0; font-size: var(--text-sm); color: var(--muted); }
+.mask-bar { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: end; }
+.mask-size { display: grid; gap: .2rem; font-size: var(--text-sm); min-inline-size: 10rem; }
+.mask-size output { color: var(--muted); }
+.mask-size input { inline-size: 100%; accent-color: var(--accent); }
+.mask-stage { position: relative; inline-size: 100%; margin-inline: auto; overflow: hidden; border: 1px solid var(--control-line); border-radius: var(--radius); background: repeating-conic-gradient(var(--soft) 0 25%, var(--surface) 0 50%) 0 0 / 1.2rem 1.2rem; touch-action: none; cursor: crosshair; }
+.mask-stage[data-tool="pan"] { cursor: grab; }
+.mask-stage:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mask-world { position: relative; inline-size: 100%; block-size: 100%; transform-origin: 0 0; }
+.mask-world img, .mask-world canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; user-select: none; -webkit-user-drag: none; }
+.mask-stage[data-preview="true"] .mask-world img { visibility: hidden; }
+.mask-world canvas { pointer-events: none; }
+.mask-cursor { position: absolute; pointer-events: none; inline-size: var(--size, 2rem); block-size: var(--size, 2rem); translate: -50% -50%; border-radius: 50%; border: 2px solid #fff; outline: 2px solid #000; mix-blend-mode: normal; }
+.mask-share { margin: 0; font-size: var(--text-sm); font-weight: 600; }
+.mask-actions { position: sticky; inset-block-end: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); border-block-start: 1px solid var(--line); background: var(--surface); }
+.mask-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-inline-start: auto; }
+@media (max-width: 30rem) { .composer-tools > .chat-activity { max-inline-size: 9.5rem; } }
+@media (prefers-reduced-motion: reduce) { .cmp-zoom, .mask-stage { transition: none; scroll-behavior: auto; } }
+@media (forced-colors: active) { .attach, .mask-stage, .cmp-zoom, .cmp-slider { border: 1px solid CanvasText; } .mask-cursor { border-color: Highlight; outline-color: CanvasText; } }
