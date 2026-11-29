@@ -9,7 +9,7 @@ import { span } from './production-monitor';
 import { hasMarkdown } from './copy';
 import type { VersionInfo } from './revisions';
 
-const JOB_KINDS = new Set(['image', 'image-edit', 'research', 'chat-task', 'story-job', 'production-job', 'document', 'draft-option', 'editorial-run', 'chapter-unwritten']);
+const JOB_KINDS = new Set(['image', 'image-edit', 'research', 'chat-task', 'story-job', 'production-job', 'comparison', 'document', 'draft-option', 'editorial-run', 'chapter-unwritten']);
 export type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; meta?: Record<string, unknown> };
 
 /** Messages that carry text of their own. Job cards, document links and similar markers have their own buttons. */

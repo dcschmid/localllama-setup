@@ -10,7 +10,7 @@ export type Revision = { group: string; n: number; replaces: string };
 export type VersionInfo = { group: string; position: number; total: number; ids: string[] };
 export type JobRef = { kind: string; id: string };
 
-const JOB_KINDS = new Set(['image', 'image-edit', 'research', 'chat-task', 'story-job', 'production-job']);
+const JOB_KINDS = new Set(['image', 'image-edit', 'research', 'chat-task', 'story-job', 'production-job', 'comparison']);
 const validId = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{32}$/u.test(value);
 
 export function revisionOf(message: Msg): Revision | undefined {

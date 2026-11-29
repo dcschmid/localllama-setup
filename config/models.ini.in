@@ -1,6 +1,6 @@
 version = 1
 
-# Final production layout (2026-11-24 update): exactly two models.
+# Final production layout (2026-11-24 update): two production models; since 2026-11-29 three comparison candidates (vain, vesper, orion) follow below.
 #   research-code  -> Gemma 4 26B-A4B QAT HauhauCS Balanced (coding/research/Pi)
 #   story          -> UltimateIntent Gemory 26B-A4B (story, articles, human writing)
 # Every preset pins the full 262144-token window with 8192 output tokens and
@@ -238,6 +238,58 @@ reasoning = off
 chat-template-file = @HOME@/.cache/llama.cpp/writing/gemma4-human-writing.jinja
 chat-template-kwargs = {"writing_mode":"audit","writing_genre":"editorial"}
 temperature = 0.2
+top-p = 0.95
+top-k = 64
+
+# ---------------------------------------------------------------------------
+# Comparison candidates (2026-11-29): three more Gemma-4-26B-A4B fine-tunes next to
+# research-code (HauhauCS) and story (Gemory). Same geometry, same 256K profile,
+# same measured memory plan; fit stays off, so the window is never reduced.
+# They carry NO writing template: each uses the chat template of its own GGUF, so
+# comparisons stay fair. Sampling defaults follow each model card (Vain: 0.7 / min-p
+# 0.05 / top-p 0.95; the others use the comparison base 0.7 / 0.95 / 64). The studio
+# sends identical sampling in a comparison anyway.
+
+[vain]
+model = @HOME@/models/gguf/Gemma-4-Vain-26B-A4B-Q4_K_M.gguf
+ctx-size = 262144
+n-predict = 8192
+fit = off
+cache-type-k = q8_0
+cache-type-v = q8_0
+batch-size = 2048
+ubatch-size = 64
+cpu-moe = true
+temperature = 0.7
+top-p = 0.95
+top-k = 64
+min-p = 0.05
+
+[vesper]
+model = @HOME@/models/gguf/Vesper-26B-A4B-Nocturne.Q4_K_M.gguf
+ctx-size = 262144
+n-predict = 8192
+fit = off
+cache-type-k = q8_0
+cache-type-v = q8_0
+batch-size = 2048
+ubatch-size = 64
+cpu-moe = true
+temperature = 0.7
+top-p = 0.95
+top-k = 64
+
+[orion]
+model = @HOME@/models/gguf/TheDrummer_Orion-26B-A4B-v1.1-Q4_K_M.gguf
+ctx-size = 262144
+n-predict = 8192
+fit = off
+cache-type-k = q8_0
+cache-type-v = q8_0
+batch-size = 2048
+ubatch-size = 64
+cpu-moe = true
+temperature = 0.7
 top-p = 0.95
 top-k = 64
 

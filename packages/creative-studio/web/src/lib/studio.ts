@@ -1,5 +1,5 @@
 import { receiptMarkup, visualProfileDialog, type VisualReceipt } from './visual';
-import { ApiError, api, chat, esc, json, post, prefs, scope, stream, type Document, type Msg, type Project, type Session } from './core';
+import { ApiError, api, type Alias, chat, esc, json, post, prefs, scope, stream, type Document, type Msg, type Project, type Session } from './core';
 import { Organizer, chatEntry, type Entry, type ManagedView } from './organizer';
 import { chapterMenu, chapterPlanDialog, chapterTools, requestDialog, settingsDialog,
   storyInfo, storyJob, storyJobMarkup, storyMarkup, storyPost, type StoryInfo, type StoryJob, type StoryRequest } from './story';
@@ -19,6 +19,8 @@ import { applyLibraryFilter, attachmentsView, bindLibrary, docsView, galleryView
 import { TERMINAL, errorResolvers, mountTray, statusInfo, store as taskStore, taskHost, trayButton, typeLabel, type TaskRecord } from './tasks';
 import { projectTitle, routeIntent, suggestions, tools, type Intent, type Mode, type Tool } from './intent';
 import * as ie from './image-edit';
+import * as md from './models';
+import { comparisonCard, comparisonDialog, pickerMarkup } from './models-ui';
 import { advancedFields, compareMarkup, composerTray, editCard, needsColorMarkup, needsMaskMarkup, userImages } from './image-edit-ui';
 import { openMaskEditor } from './mask-editor';
 import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, imageUrl, main, mark, markdown, plainTitle, safeImageId, showDialog, sourceLink, visualErrors } from './studio-ui';
@@ -294,6 +296,7 @@ function composer() {
     <div class="composer-actions"><div class="composer-tools"><label for="chat-activity" class="sr-only">Tätigkeit</label>
     <select id="chat-activity" class="field chat-activity">${Object.entries(activities).filter(([key]) => key !== 'chat')
       .map(([key, label]) => option(key, label, key === mode || (key === 'auto' && mode === 'chat'))).join('')}</select>
+    ${md.registry.value ? pickerMarkup(md.registry.value.models, chosenModel()) : ''}
     ${ie.state.options?.available === false ? '' : iconButton('attach-image', 'Bild anhängen', 'paperclip')}
     <input type="file" id="image-file" accept="${ie.ACCEPT}" hidden tabindex="-1">
     ${iconButton('tools', 'Werkzeugoptionen', 'settings')}
@@ -477,6 +480,7 @@ function taskContent(id: string) {
 }
 
 function jobContent(kind: string, id: string) {
+  if (kind === 'comparison') return comparisonCard(md.comparisons.get(id));
   if (kind === 'image-edit') return editCard(ie.versionOfJob(session?.id, id), ie.versions.get(session?.id ?? '') ?? [], taskHost(id));
   if (kind === 'story-job') return storyJobMarkup(storyJobs.get(id));
   if (kind === 'production-job') return productionCard(productionJobs.get(id), productionDocuments, imageMedia, linkFor(id));
@@ -555,7 +559,9 @@ function transcript() {
     const isUser = m.role === 'user';
     const meta = m.meta ?? {};
     const kind = meta.kind;
-    const attachment = (kind === 'image' || kind === 'image-edit' || kind === 'research' || kind === 'chat-task' || kind === 'story-job' || kind === 'production-job') && validId(meta.job_id)
+    const attachment = kind === 'comparison' && validId(meta.comparison_id)
+      ? `<section class="research-card job-card" aria-label="Modellvergleich" data-job="${meta.comparison_id}" data-kind="comparison">${jobContent('comparison', meta.comparison_id)}</section>`
+      : (kind === 'image' || kind === 'image-edit' || kind === 'research' || kind === 'chat-task' || kind === 'story-job' || kind === 'production-job') && validId(meta.job_id)
       ? `<section class="research-card job-card" aria-label="${kind === 'image' ? 'Bildauftrag' : kind === 'image-edit' ? 'Bildbearbeitung' : kind === 'chat-task' ? 'Kreativauftrag' : kind === 'production-job' ? 'Story-Produktion' : 'Rechercheauftrag'}" data-job="${meta.job_id}" data-kind="${kind}">${jobContent(kind, meta.job_id)}</section>`
       : (kind === 'document' && validId(meta.document_id) ? button('open-doc', 'Entwurf öffnen', 'text', 'button', meta.document_id) :
         (kind === 'draft-option' && validId(meta.document_id) ? button('replace-draft', 'Vorschlag übernehmen', 'text', 'button', m.id) :
@@ -568,7 +574,7 @@ function transcript() {
       ${earlier ? `<div class="version-banner"><span>${isUser ? 'Antworten und Aufträge unter dieser Nachricht gehören zu dieser Fassung. Neue Nachrichten gehören zur aktuellen Fassung.'
         : 'Frühere Version dieser Antwort. Die Nachrichten darunter gehören zu dieser Version, nicht zu der neuen. Neue Nachrichten gehören zur aktuellen Version.'}</span>
         ${editing ? '' : button('version-latest', isUser ? 'Zur aktuellen Fassung' : 'Zur aktuellen Version', undefined, 'button quiet', version!.group)}</div>` : ''}
-      ${m.content && !['image', 'image-edit', 'research', 'chat-task'].includes(String(kind)) ? `<div class="prose"${kind === 'production-job' && validId(meta.job_id) ? ` data-job-label="${meta.job_id}"` : ''}>${isUser ? '<p class="user-text">' + esc(m.content) + '</p>' : markdown(m.content, !meta.model, true)}</div>` : ''}
+      ${m.content && !['image', 'image-edit', 'research', 'chat-task', 'comparison'].includes(String(kind)) ? `<div class="prose"${kind === 'production-job' && validId(meta.job_id) ? ` data-job-label="${meta.job_id}"` : ''}>${isUser ? '<p class="user-text">' + esc(m.content) + '</p>' : markdown(m.content, !meta.model, true)}</div>` : ''}
       ${isUser ? userImages(meta, ie.versions.get(session?.id ?? '')) : ''}
       ${meta.unverified_production ? `<p>In diesem Chat stehen Platzhalter aus Modellantworten. Für diese Antworten gibt es keinen belegten Produktionsabschluss.
         ${meta.saved_chapters === 0 ? 'Die Texte stehen im Chatverlauf. Es sind keine Kapitel als Dokumente gespeichert.' : ''}</p>` : ''}
@@ -1080,13 +1086,33 @@ function galleryPage(offset = 0) {
     .then(page => Array.isArray(page) ? page : page.images ?? []);
 }
 
+/** The model chosen for this chat (or for the chat about to start). Null keeps the studio's own role models. */
+const chosenModel = () => session ? session.writer_model ?? null : md.pending.model;
+const chatAlias = (fallback: Alias) => md.aliasOf(chosenModel()) ?? fallback;
+
+async function chooseModel(id: string | null) {
+  const known = id === null || md.modelOf(id)?.usable;
+  if (!known) { announce('Dieses Modell ist nicht verfügbar.'); render(); return; }
+  try {
+    if (session) { await md.setChatModel(session.id, id); session.writer_model = id; } else md.pending.model = id;
+    announce(id ? `Dieser Chat schreibt jetzt mit ${md.modelOf(id)?.name ?? id}. Bisherige Nachrichten bleiben unverändert.` : 'Dieser Chat nutzt wieder die automatische Modellwahl.');
+  } catch (error) {
+    announce(md.describeModelError(error, 'Das Modell konnte nicht gewählt werden.'));
+  }
+  const prompt = $<HTMLTextAreaElement>('#prompt');
+  const keep = prompt?.value;
+  render('prompt');
+  if (keep !== undefined && $<HTMLTextAreaElement>('#prompt')) { $<HTMLTextAreaElement>('#prompt')!.value = keep; draft = keep; }
+}
+
 async function ensureSession(text: string) {
   if (session) return session;
   const epoch = revision;
   const title = projectTitle(text, 'Unterhaltung');
   const { id } = await api.createSession({ title, project_id: project?.id });
   if (epoch !== revision) throw new DOMException('Navigation', 'AbortError');
-  session = { id, title, project_id: project?.id ?? null, model: null };
+  session = { id, title, project_id: project?.id ?? null, model: null, writer_model: md.pending.model };
+  if (md.pending.model) await md.setChatModel(id, md.pending.model).catch(() => { if (session?.id === id) session.writer_model = null; });
   if (route.view === 'home') route = { view: 'chat' };
   keepLocation(editor.doc?.id);
   return session;
@@ -1197,7 +1223,7 @@ type Outcome = 'sent' | 'failed' | 'pending' | 'stopped' | 'busy';
 
 /** The kind of text an answer was written as: a writing answer came from the writing profile, everything else was a chat answer. */
 function plainIntent(answer: Msg, text: string): 'story' | 'article' | 'game' | 'chat' {
-  if (answer.meta?.model === 'creative-writing') return routeIntent(text, 'auto', chatDraftContext ?? typeOf(project?.kind)) === 'article' ? 'article' : 'story';
+  if (answer.meta?.model === 'creative-writing' || answer.meta?.writing === true) return routeIntent(text, 'auto', chatDraftContext ?? typeOf(project?.kind)) === 'article' ? 'article' : 'story';
   return project?.kind === 'game' ? 'game' : 'chat';
 }
 
@@ -1550,7 +1576,7 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
       const description = intent === 'story' ? 'eine kurze Eröffnung der Geschichte in etwa 200 bis 350 Wörtern' : 'einen klaren Artikelentwurf in etwa 250 bis 450 Wörtern';
       const previous = prior.slice(-6).map(m => m.role + ': ' + m.content.slice(0, 1000)).join('\n');
       streamSent();
-      answer = await stream('/api/write', { model: 'creative-writing', session_id: original.id, user_content: text,
+      answer = await stream('/api/write', { model: chatAlias('creative-writing'), session_id: original.id, user_content: text,
         project_id: project?.id, doc_id: editor.doc?.id, lang: prefs.lang,
         instruction: `Schreibauftrag: ${text}\nSchreibe auf ${locale} ${description}, passend zum Auftrag. Gib nur den Entwurf als Markdown aus.\n` +
           (source ? 'Arbeitsstand oder Quellenmaterial:\n' + source.slice(0, 24000) : '') +
@@ -1563,7 +1589,7 @@ async function respond(intent: 'story' | 'article' | 'game' | 'chat', text: stri
         planner: 'Gliedere die Spielidee in realistische Prototyp- und Produktionsschritte.',
       }[gameRole] : 'Antworte hilfreich, direkt und knapp. Frage bei Bedarf nach.';
       streamSent();
-      answer = await chat({ model: 'research', sessionId: original.id, userContent: text, signal, onToken: token,
+      answer = await chat({ model: chatAlias('research'), sessionId: original.id, userContent: text, signal, onToken: token,
         messages: [{ role: 'system', content: role + ' Antworte auf ' + locale + '.' +
           (source ? '\nArbeitsstand als Kontext:\n' + source.slice(0, 16000) : '') }, ...prior, { role: 'user', content: text }],
       });
@@ -1962,6 +1988,7 @@ const streamFresh = (id: string) => Date.now() - (productionStreams.get(id)?.las
 async function poll(kind: string, id: string, force = false) {
   if (polling.has(id)) return;
   if (kind === 'image-edit') { await pollEdit(id, force); return; }
+  if (kind === 'comparison') { await pollComparison(id, force); return; }
   const previous = kind === 'image' ? imageJobs.get(id) : kind === 'chat-task' ? chatTasks.get(id) :
     kind === 'story-job' ? storyJobs.get(id) : kind === 'production-job' ? productionJobs.get(id) : researchJobs.get(id);
   if (previous && ended(previous.status) && !force) return;
@@ -2035,6 +2062,64 @@ async function poll(kind: string, id: string, force = false) {
 }
 
 /** One edit card: the versions of the chat are read again; the card is drawn again only when its own version changed. */
+async function pollComparison(id: string, force: boolean) {
+  const previous = md.comparisons.get(id);
+  if (previous && md.DONE.has(previous.state) && !force) return;
+  polling.add(id);
+  try {
+    const next = await md.loadComparison(id);
+    if (JSON.stringify(next) !== JSON.stringify(previous)) {
+      updateJobCard(id, 'comparison');
+      if (details.open && $(`.mc[data-comparison="${id}"]`, details)) renderComparisonDialog(id);
+    }
+    if (previous && !md.DONE.has(previous.state) && md.DONE.has(next.state)) {
+      announce(next.state === 'completed' ? 'Der Modellvergleich ist fertig.' : next.state === 'cancelled' ? 'Der Modellvergleich wurde abgebrochen.' : 'Der Modellvergleich ist beendet; nicht alle Texte sind fertig.');
+    }
+  } catch { /* the card keeps what it shows; the next round asks again */ } finally { polling.delete(id); }
+}
+
+let comparisonView: { id: string; run: string } | undefined;
+function renderComparisonDialog(id: string, run?: string, focus?: string) {
+  const found = md.comparisons.get(id);
+  if (!found) return;
+  const view = comparisonView?.id === id ? comparisonView : { id, run: '' };
+  if (run) view.run = run;
+  comparisonView = view;
+  const markup = comparisonDialog(found, view.run);
+  const holder = $('.mc', details);
+  if (holder && details.open && holder.getAttribute('data-comparison') === id) {
+    holder.outerHTML = markup;
+    if (focus) $<HTMLElement>(focus, details)?.focus();
+  } else showDialog('Modellvergleich', markup, true);
+}
+
+async function comparisonAction(action: string, value: string) {
+  const id = comparisonView?.id && action !== 'mc-open' && action !== 'mc-cancel' && action !== 'mc-retry' ? comparisonView.id : value;
+  try {
+    if (action === 'mc-open') { await md.loadComparison(value); comparisonView = { id: value, run: '' }; renderComparisonDialog(value); return; }
+    if (action === 'mc-cancel') { await md.cancelComparison(value); await pollComparison(value, true); announce('Der Vergleich wird abgebrochen. Fertige Texte bleiben erhalten.'); return; }
+    if (action === 'mc-retry') { await md.retryComparison(value); await pollComparison(value, true); announce('Die fehlgeschlagenen Läufe wurden erneut eingereiht.'); return; }
+    if (action === 'mc-run') { renderComparisonDialog(id, value, `[data-action="mc-run"][data-value="${value}"]`); return; }
+    if (action === 'mc-reveal') { await md.revealComparison(id); renderComparisonDialog(id, undefined, '.mc-switch button'); updateJobCard(id, 'comparison'); announce('Die Modellnamen sind aufgedeckt.'); return; }
+    if (action === 'mc-rate') {
+      const ratings: Record<string, { score: number | null }> = {};
+      for (const field of details.querySelectorAll<HTMLSelectElement>('[data-rating]')) ratings[field.dataset.rating!] = { score: field.value ? Number(field.value) : null };
+      await md.rateRun(id, value, ratings);
+      renderComparisonDialog(id, undefined, '[data-action="mc-rate"]');
+      announce('Deine Bewertung ist gespeichert. Sie liegt getrennt von den automatischen Messwerten.');
+      return;
+    }
+    if (action === 'mc-audit' || action === 'mc-revise') {
+      announce(action === 'mc-audit' ? 'Das Human-Writing-Audit läuft.' : 'Die überarbeitete Fassung wird erstellt. Das kann einige Minuten dauern.');
+      await md.variantOf(id, value, action === 'mc-audit' ? 'audit' : 'revision');
+      renderComparisonDialog(id, undefined, `[data-action="${action}"]`);
+      announce('Fertig. Das Original bleibt unverändert, die neue Fassung liegt darunter.');
+    }
+  } catch (error) {
+    announce(md.describeModelError(error, 'Das hat nicht geklappt. Die gespeicherten Texte sind unverändert.'));
+  }
+}
+
 async function pollEdit(id: string, force: boolean) {
   const sid = session?.id;
   if (!sid) return;
@@ -2693,6 +2778,9 @@ async function handle(action: string, value: string) {
       await openDocument(saved.id);
       break;
     }
+    case 'mc-open': case 'mc-cancel': case 'mc-retry': case 'mc-run': case 'mc-reveal': case 'mc-rate': case 'mc-audit': case 'mc-revise':
+      void comparisonAction(action, value);
+      break;
     case 'research-options': toolsOptions('research'); break;
     case 'image-options': toolsOptions('image'); break;
     case 'game-role':
@@ -2948,6 +3036,7 @@ main.addEventListener('change', event => {
     mode = field.value as Mode;
     if (session) chatModes.set(session.id, mode);
   }
+  if (field.id === 'chat-model') { void chooseModel(field.value || null); return; }
   if (field.id === 'response-lang') prefs.lang = field.value === 'en' ? 'en' : 'de';
   if (field instanceof HTMLInputElement && (field.hasAttribute('data-organizer-select') || field.hasAttribute('data-organizer-all'))) organizer.select(field);
   if (field.hasAttribute('data-organizer-sort')) field.form?.requestSubmit();
@@ -3079,6 +3168,11 @@ main.addEventListener('focusin', event => {
   void ie.loadOptions().then(options => { if (options?.available === false) $('[data-action="attach-image"]', main)?.remove(); });
 });
 
+// The model register is read once at start. Where the composer is already on screen and still empty it gets the model choice afterwards.
+void md.loadRegistry().then(() => {
+  const prompt = $<HTMLTextAreaElement>('#prompt');
+  if (md.registry.value && prompt && !prompt.value && !$('#chat-model', main) && !busy) render('prompt');
+});
 setInterval(refreshJobs, 1800);
 setInterval(() => {
   for (const card of main.querySelectorAll<HTMLElement>('[data-kind="production-job"]')) refreshTimes(card, linkFor(card.dataset.job ?? ''));

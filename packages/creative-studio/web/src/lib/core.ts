@@ -8,11 +8,11 @@ export type Document = { id: string; project_id: string; title: string; kind: st
   body: string; lang: string | null; status: string; version: number; updated: number;
   version_origin?: string; version_note?: string; folder_id?: string | null; story_number?: number | null };
 export type DocVersion = { id: string; version: number; note: string; origin: string; created: number; title?: string | null };
-export type Session = { id: string; project_id: string | null; title: string; model: string | null;
+export type Session = { id: string; project_id: string | null; title: string; model: string | null; writer_model?: string | null;
   folder_id?: string | null; archived_at?: number; updated?: number; contexts?: Array<{id: string; name: string; kind: string}> };
 export type Msg = { id: string; role: 'user' | 'assistant'; content: string; meta?: Record<string, unknown> };
 export type Alias = 'research' | 'deep-research' | 'creative-writing' | 'human-writing'
-  | 'human-rewrite' | 'human-audit';
+  | 'human-rewrite' | 'human-audit' | 'research-code' | 'story' | 'vain' | 'vesper' | 'orion';
 
 export const SECTIONS = ['chat', 'stories', 'articles', 'research', 'images',
   'game', 'library', 'publish', 'settings'] as const;

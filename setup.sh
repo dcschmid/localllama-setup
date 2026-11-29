@@ -25,6 +25,9 @@ Install options
   --download-models   download missing GGUF files (up to 37.1 GB)
   --coding-candidates install or update the five opt-in coding candidate models
                       (packages/models-coding-candidates.tsv, about 70 GB)
+  --writing-candidates install or update the three opt-in Gemma-4 writing candidates
+                      Vain, Vesper, Orion (packages/models-writing-candidates.tsv, about 51 GB;
+                      HauhauCS and Gemory are the two standard models)
   --download-cuda     download the official CUDA 12.8 runtime archive
   --cuda-lib-dir DIR  take the three CUDA 12 libraries from DIR (backup path)
   --pi-only           limit maintenance to Pi
@@ -58,6 +61,9 @@ cmd=install
 arg=
 pi_only=false
 coding_candidates=false
+writing_candidates=false
+candidate_file=models-coding-candidates.tsv
+candidate_kind=coding
 download_models=false
 download_cuda=false
 cuda_lib_dir=
@@ -71,6 +77,7 @@ while (( $# )); do
             exec python3 "$src/libexec/llama-creative-studio" "${@:2}" ;;
         --download-models) download_models=true ;;
         --coding-candidates) coding_candidates=true ;;
+        --writing-candidates) writing_candidates=true; candidate_file=models-writing-candidates.tsv; candidate_kind=writing ;;
         --download-cuda) download_cuda=true ;;
         --cuda-lib-dir)
             (( $# >= 2 )) || fail 'missing path after --cuda-lib-dir'
@@ -163,7 +170,7 @@ archive() {
 }
 
 model_rows() { tail -n +2 "$src/packages/models.tsv"; }
-candidates_rows() { tail -n +2 "$src/packages/models-coding-candidates.tsv"; }
+candidates_rows() { tail -n +2 "$src/packages/$candidate_file"; }
 
 unpack() {
     local name=$1 dest=$2 strip=$3
@@ -650,7 +657,8 @@ install_coding_candidates() {
         curl -fsS --max-time 20 "$router/models?reload=1" >/dev/null &&
             log 'router preset list reloaded' || warn 'preset reload failed; restart llama-cpp.service'
     fi
-    log 'coding candidates ready - select a preset id in Pi, e.g. coding-mellum-12b'
+    if [[ $candidate_kind == writing ]]; then log 'writing candidates ready - choose a model in the studio chat (vain, vesper, orion)'
+    else log 'coding candidates ready - select a preset id in Pi, e.g. coding-mellum-12b'; fi
 }
 
 candidates_doctor() {
@@ -976,7 +984,7 @@ PYTHON
 
 case $cmd in
     install|update|repair)
-        if $coding_candidates; then install_coding_candidates
+        if $coding_candidates || $writing_candidates; then install_coding_candidates
         elif $pi_only; then install_pi_only; else preflight; lock; install_stack; fi ;;
     doctor)    if $pi_only; then pi_doctor; else doctor; fi ;;
     status)    status ;;

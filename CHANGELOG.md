@@ -1,4 +1,18 @@
 # Changelog
+## 2026.11-model-comparison - Fünf Gemma-4-Modelle wählbar, Modellvergleich im Chat
+
+- Neu: Drei weitere Gemma-4-26B-A4B-Modelle (Vain, Vesper, Orion; zusammen 51,6 GB, Revision, Größe und SHA-256 gegen Hugging Face geprüft) neben HauhauCS und Gemory.
+  Presets `vain`, `vesper`, `orion` mit demselben festen 256K-Profil (`fit off`, kein Verkleinern des Fensters). `./setup.sh install --writing-candidates` installiert sie reproduzierbar.
+- Neu: Modellwahl im Chat („Modell“ neben „Tätigkeit“): ein Modell als Standard je Chat, gespeichert mit dem Chat. „Automatisch“ lässt die Rollenmodelle des Studios arbeiten. Ein Wechsel ändert keine
+  Nachricht und kein Dokument.
+- Neu: Modellvergleich im Chat („Compare all five models using this story prompt: …“, „Run this brief with Gemory, Vain and Orion“, „… blind“): dieselbe Anfrage, dieselben Sampling-Werte, je Modell das eigene
+  Chat-Template, die Modelle nacheinander (vorher entladen, Speicherfreigabe und 262.144-Tokens-Kontext geprüft, nie verkleinert). Originaltexte, Auftrag, Parameter, Tokens, Tokens/s, Prompt-Verarbeitung, Ladezeit, Spitzen für
+  RAM und VRAM, Lizenz- und Uncensored-Status werden dauerhaft gespeichert (Schema 10). Blindmodus mit Aufdecken, Bewertung 1 bis 5 je Kriterium getrennt von automatischen Messwerten, Human-Writing-Audit und überarbeitete
+  Fassung getrennt vom unveränderten Original. Fünf feste englische Testaufträge A bis E (versioniert).
+- Geändert: Auto-Compaction bei 85 % behält Systemnachrichten (Ordnerwissen, Story-Bibeln, Figurendaten) wörtlich und fasst mit dem Modell des Chats zusammen, statt ein anderes Modell zu laden.
+- Geändert: Solange ein Vergleich läuft, lehnt der Chat neue Nachrichten ab (`comparison_running`), statt das Modell unter dem Vergleich zu wechseln.
+- Dokumentation: `docs/creative-studio/MODEL_COMPARISON.md`, `docs/MODEL-LICENSES.md` Abschnitt 4, `docs/MODELS.md`.
+- Tests: `creative-studio-models.py` (30, Fake-Router), `creative-studio-models.mjs` (11 Firefox-Prüfungen mit axe), `creative-studio-models-real.py` (echte Läufe).
 ## 2026.11-image-edit-local - Lokale Bildänderungen statt Neugenerierung
 
 - Behoben: Eine Änderung an einem benannten Teil des Bildes („den dunkelblauen Becher in einen gelben“) wurde als Lichtänderung gelesen (Wörter wie „Lichtreflexionen“, „Schatten“, „Farbe“) und lief als

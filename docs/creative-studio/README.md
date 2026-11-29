@@ -73,7 +73,7 @@ Eine GPU-Schlange, keilfrei:
 - Research- und Schreibjobs liegen persistent in SQLite und überleben
   Backend-Neustart (checkpoint/resume, Pause/Resume, Budget).
 
-## Modelle (bestehende Aliase, keine neuen Modelle)
+## Modelle (bestehende Aliase und drei Schreibkandidaten)
 
 Produktiv sind genau zwei Gewichte (beide 262.144 Kontext / 8.192 Ausgabe,
 Router `--models-max 1`, kein Profil unter 256K). Alle Aliase stammen aus
@@ -86,6 +86,14 @@ Router `--models-max 1`, kein Profil unter 256K). Alle Aliase stammen aus
 
 Coding-Rollen sind aus der Produktion ausgeschieden; externe Entwickler
 (yolo-auto, Claude) arbeiten unabhängig vom Router.
+
+### Modellwahl und Modellvergleich (Vain, Vesper, Orion)
+
+Neben den beiden Produktionsgewichten sind drei Gemma-4-26B-A4B-Feinabstimmungen als Schreibkandidaten installiert (Vain, Vesper, Orion; gleiches 256K-Profil, immer
+nur ein Modell im Speicher). Im Chat wählst du ein Modell als Standard dieses Chats (Auswahl **Modell** neben „Tätigkeit“) oder schreibst zum Beispiel „Compare all five
+models using this story prompt: …“. Das Studio speichert Auftrag, Originaltexte, Messwerte und Bewertungen dauerhaft; ein Blindmodus zeigt die Texte erst ohne Namen.
+Bedienung, Lizenz- und Uncensored-Status, Messungen und 256K-Nachweise: [MODEL_COMPARISON.md](MODEL_COMPARISON.md). Installation:
+`./setup.sh install --writing-candidates`.
 
 ## Human Writing
 
@@ -123,6 +131,7 @@ python3 tests/creative-studio.py        # API-Vertrag, erzeugt Testeinträge
 python3 tests/creative-studio-organizer.py   # Migration, Papierkorb und Bildfreigaben in einer temporären Instanz
 python3 tests/creative-studio-chat.py        # Chat-Kontexte, Kapitelnumerierung, Migration und Papierkorb
 python3 tests/creative-studio-story.py       # Kapitelplanung, Versionen, Freigabeschutz und Wortbereiche
+python3 tests/creative-studio-models.py      # Modellregister, Modellwahl und Modellvergleich (Fake-Router)
 python3 tests/creative-studio-knowledge.py   # Ordnerwissen: Vererbung, Konflikte, Vorschläge, Export, Profile
 tests/unit.sh                           # Installer-Regression
 ```

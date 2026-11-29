@@ -52,6 +52,43 @@ offizielle Google-Gemma-4-Lizenzlinie.
 - 31B-dense: langsamer als die 26B-A4B-MoEs; für lange Prosa messen
   (Dekoderrat, RAM-Spitze), nicht auf die leichte Schulter nehmen.
 
+## 4. Schreibkandidaten (Stand 2026-11-29, nur interne Tests)
+
+Drei weitere Gemma-4-26B-A4B-Feinabstimmungen für den Modellvergleich im Studio (`docs/creative-studio/MODEL_COMPARISON.md`). Lizenz- und
+Uncensored-Status stehen im Register getrennt. **Keine kommerzielle Freigabe** für eines der fünf Schreibmodelle; Weitergabe nur nach eigener Prüfung.
+
+### vain — Ozili/Gemma-4-Vain-26B-A4B-GGUF
+
+- Datei: `Gemma-4-Vain-26B-A4B-Q4_K_M.gguf` (16.796.015.424 B), Revision `4983daf2e3fc6b0e9bf2ca273ecfbe32855b2973`,
+  SHA-256 `23a4cfd2f4de6937aa1118638951701625ba1409e27aeb688f68dafc4dff8981` (== HF-LFS, lokal geprüft)
+- Repo-Lizenztag `apache-2.0`. Basis laut Karte: `trohrbaugh/gemma-4-26B-A4B-it-heretic-ara-v2` (`apache-2.0`, Tags heretic/abliterated/uncensored) und
+  `google/gemma-4-26B-A4B`. Eine LoRA, trainiert auf rund 17,6 Mio. Tokens kuratierter Prosa und Rollenspieltexte (Herkunft nicht dokumentiert), wurde in die
+  Heretic-Basis eingemischt.
+- Uncensored: vom Herausgeber so beschrieben („follows your lead rather than refusing“), lokal nicht geprüft.
+- Bewertung: interner Betrieb in Ordnung. Kommerziell: **nicht freigegeben**, weil die Trainingstexte nicht belegt sind.
+
+### vesper — mradermacher/Vesper-26B-A4B-Nocturne-GGUF
+
+- Datei: `Vesper-26B-A4B-Nocturne.Q4_K_M.gguf` (16.796.018.336 B), Revision `78c581be14fcd79bb5a6dc05ed72a3af2938f287`,
+  SHA-256 `cedfc2c20157a0eaaf7da9e009852eca9c763ffc57df1a2223db425ea329bc5a` (== HF-LFS, lokal geprüft)
+- Repo-Lizenztag `apache-2.0`; Original `ReadyArt/Vesper-26B-A4B-Nocturne` (`apache-2.0`, Feinabstimmung von `google/gemma-4-26B-A4B-it`).
+- Uncensored: **nicht bestätigt.** Die Modellkarte behauptet es nicht (Tags: nsfw, roleplay, mature); nach Angabe im Auftrag behält der Herausgeber die
+  Ablehnungsmechanismen seiner Modelle. Das Modell kann ablehnen. Es ist ein Dark-Fiction-Vergleichskandidat.
+- Bewertung: interner Betrieb in Ordnung. Kommerziell: nicht freigegeben (Apache-2.0 deklariert, nicht rechtlich geprüft).
+
+### orion — bartowski/TheDrummer_Orion-26B-A4B-v1.1-GGUF
+
+- Datei: `TheDrummer_Orion-26B-A4B-v1.1-Q4_K_M.gguf` (17.966.167.008 B), Revision `ecc1d958b6b4a83445ab80262965e151e00d97ac`,
+  SHA-256 `b0374debf3034de2c149ef4e3c3d3f30b67d27df0158ef620a445c2598754813` (== HF-LFS, lokal geprüft). Original: `TheDrummer/Orion-26B-A4B-v1.1`
+  (Revision `83d2c769e4c198714a442f4cc3a7400f776adb8b`), Basis `google/gemma-4-26B-A4B-it` (`apache-2.0`).
+- **Lizenz ungeklärt:** Weder das bartowski-Repository noch das Original tragen einen Lizenztag oder eine Lizenzdatei, und die Modellkarte nennt keine.
+  Aus der Apache-2.0-Basis folgt keine Lizenz für die Feinabstimmung.
+- Uncensored: von Dritten so beschrieben; die Karte des Autors spricht von geringer Ausrichtung, nicht von einer bestätigten Eigenschaft.
+- Bewertung: **nur interne Tests.** Keine Veröffentlichung von Texten als freigegeben, keine Weitergabe der Gewichte, keine kommerzielle Nutzung, bis der Autor eine
+  Lizenz nennt.
+
+Quellen: die Repositories oben, `https://ai.google.dev/gemma/docs/gemma_4_license`.
+
 ## Quellen
 
 - https://ai.google.dev/gemma/terms (Gemma-4-Hinweis auf Apache-Linie)

@@ -46,6 +46,7 @@ import creative_studio_revisions as revisions
 import creative_studio_regenerate as regenerate
 import creative_studio_imageedit as imageedit
 import creative_studio_imagelocal as imagelocal
+import creative_studio_models as cmodels
 import creative_studio_content as content
 import creative_studio_quality as quality
 from creative_studio_plan import FORMATS, ID, PlanError, build_plan, check_text, word_bounds
@@ -62,7 +63,8 @@ WEB = Path(os.environ.get(
     str(DATA / "web") if Path(__file__).resolve().parent.name == "libexec" else
     str(Path(__file__).resolve().parent.parent / "packages" / "creative-studio" / "web" / "dist")))
 STUDIO_ALIASES = ("research", "deep-research", "creative-writing",
-                  "human-writing", "human-rewrite", "human-audit")
+                  "human-writing", "human-rewrite", "human-audit",
+                  *(item["alias"] for item in cmodels.REGISTER))
 SKILLS = Path(os.environ.get("LLAMA_SETUP_SKILLS",
                              str(Path.home() / "dev/github/skillset/skills")))
 
@@ -124,6 +126,7 @@ MIGRATIONS = (
     knowledge.MIGRATION,
     revisions.MIGRATION,
     imageedit.MIGRATION,
+    cmodels.MIGRATION,
 )
 _lock = threading.RLock()
 _llm_lock = threading.Lock()        # llama.cpp: models-max=1
@@ -723,6 +726,9 @@ def migrate() -> None:
             raise
 
 
+_writer = threading.local()         # the chat's own writing model while a job of that chat runs on this thread
+
+
 @contextmanager
 def running_work(**context):
     token = object()
@@ -730,6 +736,9 @@ def running_work(**context):
     with _lock:
         conn = db()
         organizer.validate_scope(conn, **context)
+        chosen = conn.execute("SELECT writer_model FROM sessions WHERE id=?", (context.get("session_id"),)).fetchone() if context.get("session_id") else None
+        previous_writer = getattr(_writer, "alias", None)
+        new_writer = cmodels.resolve_alias(chosen["writer_model"]) if chosen and chosen["writer_model"] else None
         for kind, key in (("chat", "session_id"), ("document", "document_id"), ("project", "project_id")):
             if identifier := context.get(key):
                 scope.append((kind, identifier))
@@ -738,9 +747,11 @@ def running_work(**context):
                     if row["project_id"]:
                         scope.append(("project", row["project_id"]))
         _in_flight[token] = scope
+    _writer.alias = new_writer
     try:
         yield
     finally:
+        _writer.alias = previous_writer
         with _lock:
             del _in_flight[token]
 
@@ -1341,6 +1352,8 @@ def production_model(lang, role, prompt, tokens, schema=None, *, domain="story")
             choices = [choices]
         if not isinstance(choices, list) or not all(isinstance(alias, str) for alias in choices):
             raise PlanError("production_roles_invalid")
+        if getattr(_writer, "alias", None) and role in ("plan", "write", "rewrite"):
+            choices = [_writer.alias, *choices]       # the model chosen for this chat writes; checks keep their configured models
         alias = next((alias for alias in choices if alias in models), None)
         if not alias:
             raise PlanError("production_role_unavailable")
@@ -2404,6 +2417,39 @@ def http_json(url, method="GET", body=None, headers=None, timeout=30):
         return resp.status, json.loads(resp.read().decode() or "{}")
 
 
+MODELS_DIR = Path(os.environ.get("CREATIVE_STUDIO_MODELS", str(Path.home() / "models" / "gguf")))
+MODEL_FILES = cmodels.Files(MODELS_DIR, DATA / "model-checks.json")
+compare_worker: "cmodels.Worker | None" = None
+
+
+def compare_resources(alias):
+    """Raise while something else holds the GPU: an image job, or another model that still answers a request."""
+    with _lock:
+        busy = db().execute("SELECT 1 FROM jobs WHERE service='image' AND state IN ('submitting','loading','generating') LIMIT 1").fetchone()
+    if busy:
+        raise production.WaitForResource()
+    try:
+        if http_json(IMAGES + "/health", timeout=4)[1].get("busy"):
+            raise production.WaitForResource()
+    except (OSError, ValueError):
+        pass                                           # the image service is off: nothing to wait for
+    for other, entry in cmodels.router_state(http_json, ROUTER).items():
+        if other == alias or entry.get("state") != "loaded":
+            continue
+        try:
+            _, slots = http_json(ROUTER + "/slots?" + urlencode({"model": other}), timeout=6)
+        except (OSError, ValueError):
+            raise production.WaitForResource() from None
+        if not isinstance(slots, list) or any(not isinstance(slot, dict) or slot.get("is_processing", True) for slot in slots):
+            raise production.WaitForResource()
+
+
+def comparison_context(session_id, prompt):
+    """The folder knowledge every model of a comparison receives, identical for all of them."""
+    with _lock:
+        return knowledge.context_for(db(), session_id=session_id, query=prompt)[:8000] if session_id else ""
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = APP
     protocol_version = "HTTP/1.1"
@@ -2483,16 +2529,24 @@ class Handler(BaseHTTPRequestHandler):
             return payload
         if not counted or counted <= limit * 0.85:
             return payload
-        keep = messages[-12:]
-        old = messages[:-12]
-        transcript = "\n".join(f"{m.get('role')}: {str(m.get('content', ''))[:1500]}"
+        # System messages carry the folder knowledge (canon, story bibles, character data): they are never summarised.
+        fixed = [m for m in messages if m.get("role") == "system"]
+        turns = [m for m in messages if m.get("role") != "system"]
+        if len(turns) < 3:
+            return payload
+        keep, old = turns[-12:], turns[:-12]
+        transcript = "\n".join(f"{m.get('role')}: {str(m.get('content', ''))[:6000]}"
                                for m in old)
-        body = {"model": "research-code", "temperature": 0.2, "max_tokens": 1200,
-                "stream": False,
+        # The summary is written by the model of the chat, so a long conversation never swaps the loaded model. Aliases that
+        # need a writing tag in the prompt (the human-writing profiles) cannot summarise, they use research-code as before.
+        summariser = model if model in ("research", "research-code", "story", *(i["alias"] for i in cmodels.REGISTER)) else "research-code"
+        body = {"model": summariser, "temperature": 0.2, "max_tokens": 1600,
+                "stream": False, "chat_template_kwargs": {"enable_thinking": False},
                 "messages": [
                     {"role": "system",
                      "content": "Fasse die Konversation sachlich zusammen: Aufgaben, "
-                                "Fakten, Entscheidungen, offene Punkte. Keine erfundenen "
+                                "Fakten, Entscheidungen, offene Punkte. Übernimm Namen, Figuren, Weltregeln, "
+                                "Handlungsentscheidungen und genannte Quellen genau. Keine erfundenen "
                                 "Details, kein Schmuck."},
                     {"role": "user", "content": transcript[:180000]}]}
         try:
@@ -2507,9 +2561,18 @@ class Handler(BaseHTTPRequestHandler):
         marker = (f"[Auto-Compaction bei 85 %: {len(old)} ältere Nachrichten zu dieser "
                   f"Zusammenfassung verdichtet, {len(keep)} aktuelle wörtlich erhalten; "
                   f"nichts gelöscht.] {summary}")
-        return {**payload, "messages": [{"role": "system", "content": marker}, *keep]}
+        return {**payload, "messages": [*fixed, {"role": "system", "content": marker}, *keep]}
+
+    def _comparison_busy(self):
+        if compare_worker is not None and compare_worker.active():
+            self._json({"error": "comparison_running"}, 409)
+            return True
+        return False
 
     def _chat_stream(self, payload, persist):
+        if self._comparison_busy():
+            return None
+        meta = payload.pop("_meta", None) or {}
         payload = self._compact_payload(payload)
         req = urllib.request.Request(ROUTER + "/v1/chat/completions",
                                      data=json.dumps(payload).encode(),
@@ -2556,18 +2619,160 @@ class Handler(BaseHTTPRequestHandler):
             session_id, role = persist
             with _lock, db() as conn:
                 try:
-                    store_message(conn, session_id, role, "".join(collected), {"model": payload.get("model")})
+                    store_message(conn, session_id, role, "".join(collected), {"model": payload.get("model"), **meta})
                 except organizer.OrganizerError:
                     # A stream can contain stale links to images deleted before it started.
                     text = re.sub(r"/api/images/files/([a-f0-9]{32})",
                                   lambda match: "" if organizer.purged_image(conn, match[1]) else match[0],
                                   "".join(collected))
-                    store_message(conn, session_id, role, text, {"model": payload.get("model")})
+                    store_message(conn, session_id, role, text, {"model": payload.get("model"), **meta})
         # A client requesting Connection: close still expects the final chunk.
         try:
             self.wfile.write(b"0\r\n\r\n")
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
+
+    # ---- model register, per-chat model, comparison --------------------------------------------------------------------
+    def _models_get(self, conn, parts):
+        if parts == ["models"]:
+            state = cmodels.router_state(http_json, ROUTER)
+            return self._json({"models": cmodels.public_models(MODEL_FILES, state, cmodels.LONG_CONTEXT), "context": cmodels.CONTEXT,
+                               "sampling": cmodels.SAMPLING, "router_reachable": bool(state),
+                               "comparison_running": bool(compare_worker and compare_worker.active())})
+        if parts == ["comparison-tests"]:
+            return self._json({"tests": [{key: item[key] for key in ("id", "version", "kind", "title", "words", "prompt")} | {"criteria": cmodels.CRITERIA[item["criteria"]]}
+                                         for item in cmodels.TESTS]})
+        if parts == ["comparisons"]:
+            query = self._query()
+            session_id = query.get("session_id")
+            if session_id is not None and not ID.fullmatch(session_id):
+                return self._json({"error": "invalid_id"}, 400)
+            with _lock:
+                return self._json({"comparisons": cmodels.listing(conn, session_id)})
+        if len(parts) == 2 and parts[0] == "comparisons" and ID.fullmatch(parts[1]):
+            with _lock:
+                found = cmodels.public(conn, parts[1])
+            return self._json(found or {"error": "comparison_not_found"}, 200 if found else 404)
+        return self._json({"error": "not_found"}, 404)
+
+    def _models_post(self, conn, parts, body):
+        try:
+            if len(parts) == 3 and parts[0] == "sessions" and parts[2] == "model":
+                model_id = body.get("model_id")
+                if model_id is not None and model_id not in cmodels.BY_ID:
+                    return self._json({"error": "model_unknown"}, 400)
+                with _lock, conn:
+                    organizer.require(conn, "chat", parts[1])
+                    conn.execute("UPDATE sessions SET writer_model=? WHERE id=?", (model_id, parts[1]))
+                return self._json({"id": parts[1], "model_id": model_id})
+            if len(parts) == 3 and parts[0] == "models" and parts[2] == "verify" and parts[1] in cmodels.BY_ID:
+                return self._json(MODEL_FILES.verify(cmodels.BY_ID[parts[1]]))
+            if parts == ["comparisons"]:
+                return self._compare_start(body)
+            if len(parts) == 3 and parts[0] == "comparisons" and ID.fullmatch(parts[1]):
+                return self._comparison_action(conn, parts[1], parts[2], body)
+            if len(parts) == 5 and parts[0] == "comparisons" and parts[2] == "runs" and ID.fullmatch(parts[1]) and ID.fullmatch(parts[3]):
+                return self._comparison_run_action(conn, parts[1], parts[3], parts[4], body)
+        except cmodels.ModelError as exc:
+            return self._json({"error": exc.code}, exc.status)
+        except organizer.OrganizerError as exc:
+            return self._json({"error": str(exc)}, exc.status)
+        return self._json({"error": "not_found"}, 404)
+
+    def _compare_start(self, body, *, request_id=None, text=None):
+        session_id = body.get("session_id")
+        prompt = body.get("prompt")
+        models = body.get("models")
+        test = body.get("test_id")
+        if test is not None and test not in cmodels.TEST_BY_ID:
+            raise cmodels.ModelError("comparison_test_unknown")
+        if test and not prompt:
+            prompt = cmodels.TEST_BY_ID[test]["prompt"]
+        if not isinstance(models, list) or not isinstance(prompt, str):
+            raise cmodels.ModelError("comparison_request_invalid")
+        if session_id is not None and (not isinstance(session_id, str) or not ID.fullmatch(session_id)):
+            raise cmodels.ModelError("invalid_id")
+        context = comparison_context(session_id, prompt)
+        sampling = {key: body["sampling"][key] for key in ("temperature", "top_p", "top_k", "min_p", "repeat_penalty", "seed", "max_tokens")
+                    if isinstance(body.get("sampling"), dict) and key in body["sampling"]}
+        with _lock, db() as conn:
+            project_id = None
+            if session_id:
+                project_id = organizer.require(conn, "chat", session_id)["project_id"]
+            if request_id and conn.execute("SELECT 1 FROM comparisons WHERE id=?", (request_id,)).fetchone():
+                return self._json({"handled": True, "comparison_id": request_id, "status": "queued"}, 202)
+            identifier = cmodels.create(conn, session_id=session_id, project_id=project_id, request_text=text or prompt, prompt=prompt, models=models, test=test,
+                                        blind=bool(body.get("blind")), context=context, sampling=sampling, identifier=request_id)
+            if session_id:
+                store_message(conn, session_id, "user", text or prompt)
+                store_message(conn, session_id, "assistant", "Modellvergleich", {"kind": "comparison", "comparison_id": identifier})
+        return self._json({"handled": True, "comparison_id": identifier, "status": "queued"}, 202)
+
+    def _comparison_action(self, conn, identifier, action, body):
+        if action == "cancel":
+            return self._json({"id": identifier, "state": compare_worker.request_cancel(identifier)} if compare_worker else {"error": "worker_unavailable"})
+        with _lock, conn:
+            row = conn.execute("SELECT state,blind,revealed_at FROM comparisons WHERE id=?", (identifier,)).fetchone()
+            if not row:
+                raise cmodels.ModelError("comparison_not_found", 404)
+            if action == "reveal":
+                if not row["blind"]:
+                    raise cmodels.ModelError("comparison_not_blind", 409)
+                if row["state"] not in cmodels.STATES_DONE:
+                    raise cmodels.ModelError("comparison_not_finished", 409)
+                if not row["revealed_at"]:
+                    conn.execute("UPDATE comparisons SET revealed_at=?,updated=? WHERE id=?", (cmodels.now(), cmodels.now(), identifier))
+                return self._json(cmodels.public(conn, identifier))
+            if action == "retry":
+                # Failed or unavailable runs go back to the queue; finished runs and their texts stay untouched.
+                if row["state"] not in ("failed", "partial"):
+                    raise cmodels.ModelError("comparison_not_retryable", 409)
+                conn.execute("UPDATE comparison_runs SET state='queued',error=NULL,finished=NULL WHERE comparison_id=? AND state IN ('failed','unavailable','cancelled')", (identifier,))
+                conn.execute("UPDATE comparisons SET state='queued',error=NULL,finished=NULL,updated=? WHERE id=?", (cmodels.now(), identifier))
+                return self._json({"id": identifier, "state": "queued"})
+        raise cmodels.ModelError("not_found", 404)
+
+    def _comparison_run_action(self, conn, identifier, run_id, action, body):
+        with _lock:
+            run = conn.execute("SELECT r.*,c.blind AS blind,c.revealed_at AS revealed FROM comparison_runs r JOIN comparisons c ON c.id=r.comparison_id"
+                               " WHERE r.id=? AND r.comparison_id=?", (run_id, identifier)).fetchone()
+        if not run:
+            raise cmodels.ModelError("comparison_not_found", 404)
+        if action == "ratings":
+            ratings = body.get("ratings")
+            if not isinstance(ratings, dict) or not ratings or len(ratings) > 30:
+                raise cmodels.ModelError("rating_invalid")
+            with _lock, conn:
+                for criterion, entry in ratings.items():
+                    entry = entry if isinstance(entry, dict) else {"score": entry}
+                    cmodels.rate(conn, run_id, criterion, entry.get("score"), entry.get("note"))
+                return self._json(cmodels.public(conn, identifier))
+        if action in ("audit", "revision"):
+            if run["state"] != "completed" or not run["text"].strip():
+                raise cmodels.ModelError("run_not_completed", 409)
+            if compare_worker is not None and compare_worker.active():
+                raise cmodels.ModelError("comparison_running", 409)
+            original = run["text"]
+            if action == "audit":
+                report = style_audit(original, "en", "fiction")
+                lines = [f"- line {f.get('line')}: {f.get('rule')} ({f.get('severity')}): {f.get('excerpt')} - {f.get('why')}" for f in report.get("findings", [])]
+                body_text = "Human-writing audit (rule matches, detection only; the original output is unchanged)\n\n" + ("\n".join(lines) or "No findings.")
+                meta = {"tool": "human-writing lint_text.py", "skill_version": report.get("skill_version"), "categories": report.get("categories"), "findings": len(lines)}
+            else:
+                prompt = ("Revise the following English text so it reads as natural, fluent prose. Keep every fact, name, event and the order of events; "
+                          "remove generic phrases and repeated sentence patterns; keep the voices of the characters. Return only the revised text.\n\n" + original)
+                try:
+                    revised, evidence, finish = story_model("en", "rewrite", prompt, 8192)
+                except (PlanError, OSError, ValueError) as exc:
+                    raise cmodels.ModelError("revision_failed", 502) from exc
+                body_text = revised
+                meta = {"model": evidence.get("model"), "skill_version": evidence.get("skill_version"), "finish_reason": finish,
+                        "lint_after": style_audit(revised, "en", "fiction").get("categories")}
+            with _lock, conn:
+                conn.execute("INSERT INTO comparison_variants(id,run_id,kind,body,meta,created) VALUES(?,?,?,?,?,?)",
+                             (uuid.uuid4().hex, run_id, action, body_text, json.dumps(meta), cmodels.now()))
+                return self._json(cmodels.public(conn, identifier))
+        raise cmodels.ModelError("not_found", 404)
 
     def _image_api(self, path, method="GET", body=None):
         try:
@@ -2812,6 +3017,8 @@ class Handler(BaseHTTPRequestHandler):
             row = conn.execute("SELECT * FROM doc_versions WHERE document_id=? AND id=?",
                                (parts[1], parts[3])).fetchone()
             return self._json(dict(row) if row else {"error": "version_not_found"}, 200 if row else 404)
+        if parts[:1] in (["models"], ["comparisons"], ["comparison-tests"]):
+            return self._models_get(conn, parts)
         if parts == ["sessions"]:
             query = self._query()
             term = query.get("q", "")[:500].strip().casefold()
@@ -3127,6 +3334,8 @@ class Handler(BaseHTTPRequestHandler):
                 version = organizer.update_document(conn, row, title, text, note, origin, body.get("lang"))
                 status = conn.execute("SELECT status FROM documents WHERE id=?", (did,)).fetchone()[0]
             return self._json({"id": did, "version": version, "status": status})
+        if parts[:1] in (["models"], ["comparisons"]) or parts[:1] == ["sessions"] and len(parts) == 3 and parts[2] == "model":
+            return self._models_post(conn, parts, body)
         if parts[:1] == ["sessions"] and len(parts) == 1:
             sid = uuid.uuid4().hex
             organizer.validate_scope(conn, project_id=body.get("project_id"))
@@ -3660,6 +3869,8 @@ class Handler(BaseHTTPRequestHandler):
     def _write_stream(self, body, default_mode):
         """Guided writing: bible-selective context, tag-prefixed first line,
         creative-writing alias carries the human-writing template."""
+        if self._comparison_busy():
+            return None
         doc_id = body.get("doc_id")
         doc = db().execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone() if doc_id else None
         pid = body.get("project_id") or (doc["project_id"] if doc else None)
@@ -3671,15 +3882,19 @@ class Handler(BaseHTTPRequestHandler):
         folder = knowledge.context_for(db(), project_id=pid, query=body.get("instruction") or "") if pid else ""
         instruction = (body.get("instruction") or "").strip()
         base = doc["body"] if doc else ""
-        user = " ".join([tag] + ([f"Kontext: {ctx}"] if ctx and mode == "generate" else [])
+        model = body.get("model") or "creative-writing"
+        tagged = model in ("creative-writing", "human-writing", "human-rewrite", "human-audit")
+        # The profiles with the human-writing template read the tag; the models of the register use their own template and get plain text.
+        user = " ".join(([tag] if tagged else []) + ([f"Kontext: {ctx}"] if ctx and mode == "generate" else [])
                         + ([f"Ordnerwissen: {folder.replace(chr(10), ' | ')}"] if folder and mode == "generate" else [])
                         + [instruction or (f"Text: {base}" if mode != "generate" else "")]).strip()
-        model = body.get("model") or "creative-writing"
-        if model not in ("creative-writing", "human-writing", "human-rewrite", "human-audit"):
+        if not tagged and model not in {item["alias"] for item in cmodels.REGISTER}:
             return self._json({"error": "unknown_alias"}, 400)
         payload = {"model": model,
                    "messages": [{"role": "user", "content": user[:180_000]}],
                    "stream": True}
+        if not tagged:
+            payload.update(chat_template_kwargs={"enable_thinking": False}, _meta={"writing": True})
         session = body.get("session_id")
         if session:
             with _lock, db() as conn:
@@ -3923,6 +4138,36 @@ class Handler(BaseHTTPRequestHandler):
             return None, "image", text, pid
         return None, action if action in ("image", "research", "story", "article", "game", "chat", "content") else mode, text, pid
 
+    def _compare_from_chat(self, body, text, session_id, task_id):
+        """"Compare all five models using this story prompt" and friends. None when the message is no comparison request."""
+        request = cmodels.compare_request(text)
+        with _lock:
+            last = db().execute("SELECT meta FROM messages WHERE session_id=? ORDER BY created DESC,rowid DESC LIMIT 1", (session_id,)).fetchone()
+        pending = jload(last["meta"], {}) if last else {}
+        if request is None and pending.get("kind") == "comparison-pending":
+            letter = re.fullmatch(r"\s*(?:test\s+)?([A-E])\s*[.!]?\s*", text, re.I)
+            if letter or len(text.strip()) >= 12:
+                request = {"models": pending.get("models", []), "blind": bool(pending.get("blind")),
+                           "test": letter[1].upper() if letter else None, "prompt": None if letter else text.strip()}
+        if request is None:
+            return None
+        if self._comparison_busy():
+            return None
+        if not request["prompt"] and not request["test"]:
+            names = ", ".join(cmodels.BY_ID[m]["short"] for m in request["models"])
+            with _lock, db() as conn:
+                store_message(conn, session_id, "user", text)
+                store_message(conn, session_id, "assistant",
+                              f"Welchen Schreibauftrag soll ich allen {len(request['models'])} Modellen ({names}) geben? Schicke ihn als nächste Nachricht "
+                              "oder nenne einen der festen Tests: A Kurzgeschichte, B Spielstory, C Figurendialog, D Dark Fantasy, E Human Writing.",
+                              {"kind": "comparison-pending", "models": request["models"], "blind": request["blind"]})
+            return self._json({"handled": True, "status": "needs_prompt"}, 202)
+        try:
+            return self._compare_start({"session_id": session_id, "models": request["models"], "prompt": request["prompt"], "test_id": request["test"],
+                                        "blind": request["blind"]}, request_id=task_id, text=text)
+        except cmodels.ModelError as exc:
+            return self._json({"error": exc.code}, exc.status)
+
     def _dispatch_chat(self, body):
         text = body.get("text")
         mode = body.get("mode", "auto")
@@ -3934,6 +4179,10 @@ class Handler(BaseHTTPRequestHandler):
                 or not isinstance(session_id, str) or not ID.fullmatch(session_id)
                 or not isinstance(task_id, str) or not ID.fullmatch(task_id)):
             return self._json({"error": "invalid_chat_task"}, 400)
+        if body.get("workflow") == "chat" and not body.get("regenerate_scope") and mode in ("auto", "chat", "story", "game", "article"):
+            compared = self._compare_from_chat(body, text, session_id, task_id)
+            if compared is not None:
+                return compared
         if body.get("workflow") == "chat" and mode in ("auto", "image", "chat") and not body.get("regenerate_scope"):
             with _lock:
                 follow = edit_follow_up(db(), session_id, text)
@@ -4062,6 +4311,8 @@ class Handler(BaseHTTPRequestHandler):
         return self._json({"handled": True, "id": task_id, "status": state}, 202)
 
     def _chat(self, body):
+        if self._comparison_busy():
+            return None
         model = body.get("model", "research")
         if model not in STUDIO_ALIASES:
             return self._json({"error": "unknown_alias", "allowed": list(STUDIO_ALIASES)}, 400)
@@ -4707,6 +4958,10 @@ def serve_data():
     threading.Thread(target=image_purge_worker, daemon=True, name="image-purge").start()
     threading.Thread(target=task_worker, daemon=True, name="chat-task").start()
     threading.Thread(target=story_worker.run, daemon=True, name="story").start()
+    global compare_worker
+    compare_worker = cmodels.Worker(db, _lock, _llm_lock, router=ROUTER, http_json=http_json, files=MODEL_FILES, skills_dir=SKILLS,
+                                    wait_for_resources=compare_resources, gpu_log=gpu_log)
+    threading.Thread(target=compare_worker.run, daemon=True, name="model-comparison").start()
     production_thread = threading.Thread(target=production_worker.run, daemon=True, name="story-production")
     production_thread.start()
     ACTIVITY.attach(production_thread)
@@ -4742,6 +4997,13 @@ def cmd_doctor():
     print(f"{'ok  ' if available else 'warn'} image editing -> {'Pillow available' if available else why + ' (image editing is switched off; the rest works)'}")
     local_ok, local_why = imagelocal.available()
     print(f"{'ok  ' if local_ok else 'warn'} local image operations -> {'Pillow and NumPy available (recolour, cut-out, rotate, crop, resize)' if local_ok else local_why + ' (these operations are switched off; the rest works)'}")
+    register = cmodels.public_models(MODEL_FILES, cmodels.router_state(http_json, ROUTER))
+    for item in register:
+        files, known = item["file_status"], item["router"]["known"]
+        good = files["complete"] and known and item["router"]["context_ok"]
+        print(f"{'ok  ' if good else 'warn'} model {item['id']} ({item['alias']}) -> file {'complete' if files['complete'] else 'MISSING or incomplete'}, "
+              f"router preset {'known' if known else 'not known (restart llama-cpp.service after installing models.ini)'}, "
+              f"256K {'yes' if item['router']['context_ok'] else 'not confirmed'}")
     print(f"ok   unit-file -> {'installed' if unit_installed() else 'not installed (serve from repo for now)'}")
     print(f"ok   data -> {DATA} ({'exists' if DATA.is_dir() else 'not yet created'})")
     print(f"{'doctor ok' if ok else 'doctor: failures above'}")
@@ -4798,7 +5060,7 @@ def cmd_install() -> None:
                        "creative_studio_correction.py", "creative_studio_article.py", "creative_studio_visual.py",
                        "creative_studio_knowledge.py", "creative_studio_exports.py", "creative_studio_activity.py", "creative_studio_monitor.py",
                        "creative_studio_content.py", "creative_studio_quality.py", "creative_studio_tasks.py", "creative_studio_revisions.py", "creative_studio_regenerate.py",
-                       "creative_studio_imageedit.py", "creative_studio_imagelocal.py"):
+                       "creative_studio_imageedit.py", "creative_studio_imagelocal.py", "creative_studio_models.py"):
             shutil.copyfile(src / "libexec" / module, backend / module)
         print(f"installed (repeatable): data {DATA}, state {STATE}")
 
@@ -4865,6 +5127,7 @@ def cmd_uninstall(purge=False):
                  Path.home() / ".local/libexec/creative_studio_regenerate.py",
                  Path.home() / ".local/libexec/creative_studio_imageedit.py",
                  Path.home() / ".local/libexec/creative_studio_imagelocal.py",
+                 Path.home() / ".local/libexec/creative_studio_models.py",
                  Path.home() / ".local/libexec/creative_studio_exports.py",
                  Path.home() / ".local/libexec/creative_studio_skills.py",
                  Path.home() / ".local/libexec/creative_studio_correction.py",

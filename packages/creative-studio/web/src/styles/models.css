@@ -1,0 +1,36 @@
+/* Model choice in the composer and the model comparison (card in the chat, dialog with the texts).
+   Tokens come from the design system; a state is always written out, never shown by colour alone. */
+.composer-tools > .chat-model { max-inline-size: 15rem; }
+@media (max-width: 30rem) { .composer-tools > .chat-model { max-inline-size: 9.5rem; } }
+
+.mc-runs { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: .25rem; font-size: var(--text-sm); }
+.mc-runs li { display: flex; flex-wrap: wrap; gap: .4rem; align-items: baseline; }
+.mc-name { font-weight: 600; }
+.mc-state { padding: .05rem .5rem; border: 1px solid var(--line); border-radius: 999px; font-size: var(--text-xs); color: var(--muted); background: var(--soft); }
+.mc-state[data-state="completed"] { color: var(--state-ok); border-color: currentColor; }
+.mc-state[data-state="failed"], .mc-state[data-state="unavailable"] { color: var(--state-bad); border-color: currentColor; }
+.mc-state[data-state="generating"], .mc-state[data-state="loading"] { color: var(--accent); border-color: currentColor; }
+
+.mc { display: grid; gap: var(--space-3); min-inline-size: 0; }
+.mc h3 { margin: 0; font-size: var(--text-lg, 1.1rem); }
+.mc h4 { margin: var(--space-2) 0 .25rem; font-size: var(--text-sm); color: var(--muted); font-weight: 600; }
+.mc-lead { margin: 0; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--accent-wash); }
+.mc-switch { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.mc-switch button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mc-original { margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  font-family: var(--reading); line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 28rem; overflow: auto; }
+.mc-original:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mc-error { margin: 0; color: var(--state-bad); font-weight: 600; }
+.mc-facts { display: grid; grid-template-columns: minmax(10rem, max-content) 1fr; gap: .25rem var(--space-3); margin: var(--space-2) 0; font-size: var(--text-sm); }
+.mc-facts dt { color: var(--muted); }
+.mc-facts dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 38rem) { .mc-facts { grid-template-columns: 1fr; } .mc-facts dt { margin-block-start: .4rem; } }
+.mc-table-wrap { overflow-x: auto; }
+.mc-table { border-collapse: collapse; inline-size: 100%; font-size: var(--text-sm); }
+.mc-table caption { text-align: start; font-weight: 600; padding-block-end: .3rem; }
+.mc-table th, .mc-table td { padding: .3rem .5rem; border-block-end: 1px solid var(--line); text-align: start; white-space: nowrap; }
+.mc-rate { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-2) var(--space-3); margin: 0; }
+.mc-rate legend { padding-inline: .3rem; font-weight: 600; font-size: var(--text-sm); }
+.mc-rate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-2); }
+.mc-rate-grid label { display: grid; gap: .2rem; font-size: var(--text-sm); }
+.mc-variant { margin-block: var(--space-2); }
