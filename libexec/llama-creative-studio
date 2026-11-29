@@ -45,6 +45,7 @@ import creative_studio_chat as chats
 import creative_studio_revisions as revisions
 import creative_studio_regenerate as regenerate
 import creative_studio_imageedit as imageedit
+import creative_studio_imagelocal as imagelocal
 import creative_studio_content as content
 import creative_studio_quality as quality
 from creative_studio_plan import FORMATS, ID, PlanError, build_plan, check_text, word_bounds
@@ -440,7 +441,50 @@ def edit_checks(conn, payload, result):
         checks.append({"id": "anatomy", "state": "info", "text": "Für Hände, Gesichter und Anatomie gibt es keine automatische Prüfung. Bitte prüfe das Ergebnis selbst."})
     if "preserve_unguaranteed" in plan["notes"]:
         checks.append({"id": "preserve", "state": "info", "text": "Ohne markierte Fläche kann das Modell auch Bereiche verändern, die gleich bleiben sollten. Markiere die Stelle, die sich ändern soll, damit der Rest sicher unverändert bleibt."})
+    if "local_without_mask" in plan["notes"] or plan.get("local_requested"):
+        checks.append({"id": "global_run", "state": "warn", "text": "Diese Änderung war lokal gemeint, wurde aber auf ausdrücklichen Wunsch ohne Markierung als globale Neugenerierung ausgeführt. "
+                       "Personen, Gesichter und der übrige Bildinhalt können sich verändert haben. Vergleiche mit dem Original."})
+    checks.append({"id": "content", "state": "info", "text": "Inhaltlich nicht automatisch geprüft: Das Studio kann nicht messen, ob die gewünschte Änderung erfüllt ist. "
+                   "Das Bild ist technisch geprüft, aber ob es dem Auftrag entspricht, siehst nur du."})
     return checks
+
+
+def validation_of(checks, engine):
+    """One honest summary of the checks: what was verified technically and whether the wish itself was measured."""
+    states = [item["state"] for item in checks]
+    content = next((item for item in checks if item["id"] == "content"), None)
+    return {"technical": "failed" if "fail" in states else "warnings" if "warn" in states else "passed",
+            "content": "unchecked" if not content or content["state"] == "info" else "measured" if content["state"] == "ok" else "doubtful",
+            "engine": engine}
+
+
+def edit_compose(conn, edit, result, checks):
+    """Put an inpainted result back into the ORIGINAL picture, at the original's resolution, through the drawn mask.
+
+    Returns ``(checks, file_id, "WxH")``. The checks about the service's working copy and its mask edge are replaced by the
+    measurements of the composed file; when the composition cannot run, the service's result stays and says so."""
+    try:
+        original = imageedit.read_file(conn, DATA, edit["file_id"])
+        mask = imageedit.read_file(conn, DATA, edit["mask_full_id"])
+        composed, report = imagelocal.compose_inpaint(original, fetch_image_png(result["image_id"]), mask, edit["plan"]["fit"], feather=edit["plan"].get("feather") or 8)
+        measured = imagelocal.verify_composed(original, composed, mask)
+    except Exception as exc:                # advice and polish: a finished job must still close
+        return checks + [{"id": "composed", "state": "warn", "text": f"Das Ergebnis konnte nicht mit dem Original zusammengesetzt werden ({type(exc).__name__}). "
+                          "Gezeigt wird die Arbeitskopie des Bilddienstes; Pixel außerhalb der Markierung sind dann nicht garantiert."}], None, None
+    stray = next((item for item in checks if item["id"] == "outside_mask" and item["state"] != "ok"), None)
+    kept = [item for item in checks if item["id"] not in ("outside_mask", "inside_mask", "mask_scale", "dimensions", "changed")]
+    note = []
+    if stray:            # the service redrew pixels outside the mask; the composition threw them away, and the reader should know it happened
+        note.append({"id": "service_outside_mask", "state": "info", "text": stray["text"].replace("Außerhalb der Markierung weichen", "Der Bilddienst hat außerhalb der Markierung") +
+                     ". Diese Pixel wurden beim Zusammensetzen durch die Originalpixel ersetzt."})
+    if report["outside_crop"]:
+        note.append({"id": "crop_note", "state": "info", "text": f"{report['outside_crop']:,} markierte Pixel lagen im abgeschnittenen Rand des Bildes und blieben unverändert.".replace(",", ".")})
+    with conn:
+        identifier = imageedit.new_file(conn, DATA, composed, report["size"][0], report["size"][1], origin="edit", name="Bearbeitung")
+    size = f"{report['size'][0]}x{report['size'][1]}"
+    first = [item for item in kept if item["id"] in ("decode",)]
+    rest = [item for item in kept if item["id"] not in ("decode",)]
+    return first + [{"id": "dimensions", "state": "ok", "text": f"Auflösung und Seitenverhältnis wie das Original ({report['size'][0]}×{report['size'][1]})"}] + measured + note + rest, identifier, size
 
 
 def edit_finish(conn, job_id, payload, result, *, mark=True):
@@ -460,17 +504,24 @@ def edit_finish(conn, job_id, payload, result, *, mark=True):
                 with conn:
                     conn.execute("UPDATE jobs SET state='validating',result=?,updated=? WHERE id=?", (json.dumps(result), now_at, job_id))
             result = {**result, "edit_checks": edit_checks(conn, payload, result)}
-        checks = result["edit_checks"]
+        checks = list(result["edit_checks"])
+        composed_id, composed_size = None, None
+        plan = edit["plan"]
+        if plan["mode"] == "inpaint" and edit.get("mask_full_id") and not any(item["state"] == "fail" for item in checks):
+            checks, composed_id, composed_size = edit_compose(conn, edit, result, checks)
         broken = [item["id"] for item in checks if item["state"] == "fail"]
+        params["validation"] = validation_of(checks, "model")
+        if composed_id:
+            params["final"] = "composite"
         sampling = result.get("request") or {}
         params.update({key: sampling[key] for key in ("seed", "steps", "cfg_scale", "sampler", "strength", "feather", "prompt", "negative_prompt")
                        if key in sampling})
         params["seconds"] = round((result.get("completed") or now_at) - (result.get("started") or result.get("created") or now_at), 1) if result.get("completed") else None
         with conn:
-            conn.execute("""UPDATE image_versions SET state=?,error=?,atelier_image_id=?,checks=?,params=?,model=?,size=?,finished=? WHERE id=?""",
+            conn.execute("""UPDATE image_versions SET state=?,error=?,atelier_image_id=?,checks=?,params=?,model=?,size=?,file_id=COALESCE(?,file_id),finished=? WHERE id=?""",
                          ("failed" if broken else "completed", ("image_check_failed:" + ",".join(broken)) if broken else None,
                           result["image_id"], json.dumps(checks, ensure_ascii=False), json.dumps(params, ensure_ascii=False),
-                          sampling.get("model") or version["model"], sampling.get("size") or version["size"], now_at, version["id"]))
+                          sampling.get("model") or version["model"], composed_size or sampling.get("size") or version["size"], composed_id, now_at, version["id"]))
         if broken:
             result = {**result, "status": "failed", "error": "image_check_failed"}
         return result
@@ -479,6 +530,70 @@ def edit_finish(conn, job_id, payload, result, *, mark=True):
                      ("cancelled" if status == "cancelled" else "failed", None if status == "cancelled" else str(result.get("error") or "image_failed")[:300],
                       now_at, version["id"]))
     return result
+
+
+def local_edit(conn, *, session_id, request_id, text, plan_, src, parent, retry, mask_png, fingerprint, spec):
+    """Run a deterministic operation (recolour, cut-out, rotate, crop, resize) now and close its version in the same step.
+
+    No model and no GPU are involved, so nothing is queued. The job row exists all the same (state ``completed``, with its checks) so the
+    chat card, the task list and the version tree treat it like any other editing job. Returns ``(body, status)`` for ``_json``."""
+    started = now()
+    original = imageedit.read_file(conn, DATA, src["id"])
+    width, height = src["width"], src["height"]
+    operation, details = plan_["operation"], plan_.get("local") or {}
+    mask_bin = None
+    try:
+        if mask_png:
+            mask_bin = imagelocal.read_mask_png(mask_png, (width, height))    # white = the marked area, at the original's own resolution
+        if operation == "recolor":
+            target = imagelocal.clean_hex(details["color"])
+            source_color = imagelocal.clean_hex(details.get("from_color"))
+            result_png, report = imagelocal.recolor(original, mask_bin, target, feather=plan_.get("feather") or 3, from_rgb=source_color)
+            checks = imagelocal.verify_recolor(original, result_png, mask_bin, target)
+        elif operation == "cutout":
+            result_png, report = imagelocal.cutout(original, mask_bin, feather=plan_.get("feather") or 2)
+            checks = imagelocal.verify_cutout(original, result_png, mask_bin)
+        else:
+            op = {key: value for key, value in imageedit.resolve_transform(details["transform"], width, height).items() if key != "out"}
+            result_png, report = imagelocal.transform(original, op, mask_bin)
+            checks = imagelocal.verify_transform(original, result_png, op)
+    except imagelocal.LocalEditError as exc:
+        raise imageedit.ImageEditError(str(exc), exc.status, getattr(exc, "detail", None)) from exc
+    checks = [item for item in checks if item["id"] != "content" or operation == "recolor"]
+    if operation in ("cutout", "transform"):
+        checks.append({"id": "content", "state": "ok", "text": "Inhalt gemessen: Das Ergebnis ist das, was die Operation definiert (kein Modell erzeugt Bildinhalt)."})
+    broken = [item["id"] for item in checks if item["state"] == "fail"]
+    out_w, out_h = report["size"]
+    version_id, finished = uuid.uuid4().hex, now()
+    params = {"spec": spec, "plan": plan_, "report": report, "seconds": round(finished - started, 2), "validation": validation_of(checks, "local")}
+    with _lock, conn:
+        session = organizer.require(conn, "chat", session_id)
+        pid = session["project_id"] or chats.ensure_context(conn, session, "image", "de")
+        organizer.validate_scope(conn, project_id=pid, session_id=session_id)
+        root = parent or imageedit.root_for_file(conn, session_id, src["id"])
+        if root is None:
+            root = {"id": imageedit.add_version(conn, session_id=session_id, kind="generated" if src["origin"] == "generated" else "original",
+                                                file_id=src["id"], atelier_image_id=src["atelier_id"], state="original", size=f"{width}x{height}")}
+        mask_full_id = imageedit.new_file(conn, DATA, mask_bin, width, height, kind="mask", origin="mask") if mask_bin is not None else None
+        file_id = imageedit.new_file(conn, DATA, result_png, out_w, out_h, origin="edit", name=plan_["label"], had_alpha=operation == "cutout") if not broken else None
+        params["mask_full_id"] = mask_full_id
+        meta = {"session_id": session_id, "project_id": pid, "alt": text[:140],
+                "edit": {"version_id": version_id, "parent_id": root["id"], "file_id": src["id"], "mask_id": mask_full_id, "mask_full_id": mask_full_id,
+                         "plan": plan_, "input": fingerprint, "local": True}}
+        conn.execute("INSERT OR IGNORE INTO jobs(id,service,state,payload,result,created,updated) VALUES(?,'image',?,?,?,?,?)",
+                     (request_id, "failed" if broken else "completed",
+                      json.dumps({"request": {"model": "local", "mode": plan_["mode"], "size": plan_["size"]}, "meta": meta}),
+                      json.dumps({"status": "failed" if broken else "completed", "error": "image_check_failed" if broken else None, "local": True,
+                                  "started": started, "completed": finished, "edit_checks": checks}), started, finished))
+        imageedit.add_version(conn, id=version_id, session_id=session_id, kind="edit", parent=root["id"], job_id=request_id, instruction=text,
+                              model="local", mode=plan_["mode"], size=plan_["size"], mask_id=mask_full_id, file_id=file_id,
+                              state="failed" if broken else "completed", error=("image_check_failed:" + ",".join(broken)) if broken else None,
+                              checks=checks, params=params, finished=finished)
+        store_message(conn, session_id, "user", text, {"images": [{"version_id": root["id"]}], "edit": {"mode": plan_["mode"], "mask": bool(mask_full_id), "preset": None}}
+                      if not retry else {"edit": {"retry_of": retry["id"]}})
+        store_message(conn, session_id, "assistant", "Bildbearbeitung", {"kind": "image-edit", "job_id": request_id, "version_id": version_id})
+    return {"handled": True, "id": request_id, "version_id": version_id, "status": "failed" if broken else "completed",
+            "plan": {k: v for k, v in plan_.items() if k != "info"}}, 200
 
 
 def edit_versions(conn, session_id):
@@ -530,7 +645,7 @@ def edit_overrides(raw):
     """The optional advanced settings of an edit, checked one by one. Unknown names are an error, not ignored."""
     if raw in (None, {}):
         return {}
-    if not isinstance(raw, dict) or set(raw) - {"model", "size", "prompt", "negative_prompt", "strength", "feather", "seed"}:
+    if not isinstance(raw, dict) or set(raw) - {"model", "size", "prompt", "negative_prompt", "strength", "feather", "seed", "color"}:
         raise imageedit.ImageEditError("edit_advanced_invalid")
     out = dict(raw)
     for key, limit in (("prompt", 2800), ("negative_prompt", 2000)):
@@ -546,6 +661,8 @@ def edit_overrides(raw):
         raise imageedit.ImageEditError("edit_advanced_invalid")
     if "seed" in out and (type(out["seed"]) is not int or not 0 <= out["seed"] < 2**31):
         raise imageedit.ImageEditError("edit_advanced_invalid")
+    if "color" in out and imagelocal.clean_hex(out["color"]) is None:
+        raise imageedit.ImageEditError("edit_advanced_invalid")
     return out
 
 
@@ -560,7 +677,7 @@ def edit_follow_up(conn, session_id, text):
     meta = jload(last["meta"], {}) if last else {}
     if meta.get("kind") != "image-edit" or not ID.fullmatch(str(meta.get("version_id"))):
         return None
-    version = conn.execute("SELECT * FROM image_versions WHERE id=? AND state='completed' AND atelier_image_id IS NOT NULL", (meta["version_id"],)).fetchone()
+    version = conn.execute("SELECT * FROM image_versions WHERE id=? AND state='completed' AND (atelier_image_id IS NOT NULL OR file_id IS NOT NULL)", (meta["version_id"],)).fetchone()
     info = imageedit.classify(text)
     if not version or info["kind"] != "edit" or not (imageedit.EDIT_VERB.search(text) or imageedit.FOLLOW.match(text)):
         return None
@@ -570,12 +687,11 @@ def edit_follow_up(conn, session_id, text):
 
 
 REFUSALS = {
-    "transparency_unavailable": "Einen transparenten Hintergrund kann ich mit den lokalen Bildmodellen nicht zuverlässig erzeugen. Keines der installierten "
-                                "Atelier-Modelle liefert einen echten Alpha-Kanal, und eine automatische Freistellung ist auf diesem Rechner nicht eingerichtet. "
-                                "Ich habe deshalb nichts gestartet. Du kannst den Hintergrund aber ersetzen: Markiere ihn im Bild und beschreibe, was dort "
-                                "stattdessen zu sehen sein soll, zum Beispiel eine einfarbige Fläche.",
     "description_unavailable": "Dieses Studio bearbeitet Bilder, beschreibt oder analysiert sie aber nicht: Dafür ist kein Bilderkennungsmodell eingerichtet. "
                                "Beschreibe, was am Bild verändert werden soll, dann starte ich eine Bearbeitung.",
+    "local_tools_unavailable": "Diese Änderung (Farbe, Freistellen, Drehen, Zuschneiden, Skalieren) führe ich ohne Bildmodell lokal aus, und dafür fehlt auf diesem "
+                               "Rechner NumPy (python3-numpy). Ich habe deshalb nichts gestartet und das Bild auch nicht ersatzweise neu erzeugt, denn eine "
+                               "Neugenerierung könnte den Rest des Bildes verändern.",
 }
 
 
@@ -4115,7 +4231,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _chat_image_file(self, file_id):
         conn = db()
-        row = conn.execute("SELECT id FROM image_files WHERE id=? AND kind='image'", (file_id,)).fetchone() if ID.fullmatch(file_id) else None
+        row = conn.execute("SELECT id FROM image_files WHERE id=? AND kind IN ('image','mask')", (file_id,)).fetchone() if ID.fullmatch(file_id) else None
         path = imageedit.file_path(DATA, file_id) if row else None
         if not row or not path.is_file():
             return self._json({"error": "image_not_found"}, 404)
@@ -4183,6 +4299,8 @@ class Handler(BaseHTTPRequestHandler):
                 mask_png = base64.b64decode(body["mask"]["data"], validate=True)
             except ValueError:
                 raise imageedit.ImageEditError("mask_invalid")
+        if retry and not mask_png and ((json.loads(retry["params"] or "{}").get("plan") or {}).get("engine") == "local") and retry["mask_id"]:
+            mask_png = imageedit.read_file(conn, DATA, retry["mask_id"])      # a local edit is repeated on the very same marked area
         fingerprint = hashlib.sha256(json.dumps([text, source, preset, scope, advanced, hashlib.sha256(mask_png or b"").hexdigest(),
                                                  body.get("retry_of")], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         known = conn.execute("SELECT service,state,payload FROM jobs WHERE id=?", (request_id,)).fetchone()
@@ -4201,7 +4319,13 @@ class Handler(BaseHTTPRequestHandler):
                 raise imageedit.ImageEditError("image_source_mismatch", 409)
             if parent["session_id"] != session_id:
                 parent = None          # a picture from another chat starts its own tree here; the file is the same
-        catalog = image_catalog()
+        first_read = imageedit.classify(text)
+        try:
+            catalog = image_catalog()
+        except imageedit.ImageEditError:
+            if first_read["engine"] != "local":          # a deterministic operation needs no image service
+                raise
+            catalog = {}
         source_model = parent["model"] if parent and parent["kind"] == "edit" else None
         if not source_model and src["atelier_id"]:
             try:
@@ -4216,7 +4340,8 @@ class Handler(BaseHTTPRequestHandler):
         shown = {"id": src["id"], "version_id": parent["id"] if parent else None, "width": src["width"], "height": src["height"],
                  "aspect": src["aspect"], "url": src["url"], "name": src["name"]}
         if plan_.get("needs"):
-            return self._json({"handled": True, "needs": "mask", "operation": plan_["operation"], "source": shown})
+            return self._json({"handled": True, "needs": plan_["needs"], "operation": plan_["operation"], "purpose": plan_.get("purpose") or plan_["operation"],
+                               "source": shown, "object": plan_["info"].get("object") or None, "color": plan_["info"].get("color_word") or None})
         if plan_.get("refused"):
             with _lock, conn:
                 organizer.require(conn, "chat", session_id)
@@ -4228,10 +4353,16 @@ class Handler(BaseHTTPRequestHandler):
                 store_message(conn, session_id, "user", text, {"images": [{"version_id": root["id"]}]})
                 store_message(conn, session_id, "assistant", REFUSALS[plan_["refused"]], {"kind": "image-edit-note", "code": plan_["refused"]})
             return self._json({"handled": True, "refused": plan_["refused"]})
-        work_mask = None
+        if plan_["engine"] == "local":
+            return self._json(*local_edit(conn, session_id=session_id, request_id=request_id, text=text, plan_=plan_, src=src, parent=parent, retry=retry,
+                                          mask_png=mask_png, fingerprint=fingerprint,
+                                          spec={"text": text, "source": {"file_id": src["id"], "version_id": parent["id"] if parent else None},
+                                                "preset": preset, "scope": scope, "advanced": {k: v for k, v in advanced.items() if k != "seed"}}))
+        work_mask, mask_full = None, None
         if mask_png:
             work_mask, share = imageedit.working_mask(mask_png, (src["width"], src["height"]), plan_["fit"])
             plan_["mask_share"] = round(share, 4)
+            mask_full = imagelocal.read_mask_png(mask_png, (src["width"], src["height"])) if imagelocal.available()[0] else None
         seed = advanced.get("seed", secrets.randbelow(2**31))
         spec = {"text": text, "source": {"file_id": src["id"], "version_id": parent["id"] if parent else None}, "preset": preset, "scope": scope,
                 "advanced": {k: v for k, v in advanced.items() if k != "seed"}}
@@ -4245,16 +4376,19 @@ class Handler(BaseHTTPRequestHandler):
                                                     file_id=src["id"], atelier_image_id=src["atelier_id"], state="original",
                                                     size=f"{src['width']}x{src['height']}")}
             mask_id = imageedit.new_file(conn, DATA, work_mask, plan_["fit"]["width"], plan_["fit"]["height"], kind="mask", origin="mask") if work_mask else mask_file
+            mask_full_id = imageedit.new_file(conn, DATA, mask_full, src["width"], src["height"], kind="mask", origin="mask") if mask_full else \
+                (json.loads(retry["params"] or "{}").get("mask_full_id") if retry else None)
             version_id = uuid.uuid4().hex
             request = imageedit.atelier_request(plan_, seed=seed)
             meta = {"session_id": session_id, "project_id": pid, "alt": text[:140],
-                    "edit": {"version_id": version_id, "parent_id": root["id"], "file_id": src["id"], "mask_id": mask_id, "plan": plan_,
-                             "input": fingerprint}}
+                    "edit": {"version_id": version_id, "parent_id": root["id"], "file_id": src["id"], "mask_id": mask_id, "mask_full_id": mask_full_id,
+                             "plan": plan_, "input": fingerprint}}
             queue_image(conn, request, meta, wait=1200, identifier=request_id)
             imageedit.add_version(conn, id=version_id, session_id=session_id, kind="edit", parent=root["id"], job_id=request_id, instruction=text,
                                   preset=json.dumps(plan_["preset"], ensure_ascii=False) if plan_["preset"] else None, model=plan_["model"],
                                   mode=plan_["mode"], size=plan_["size"], mask_id=mask_id, state="queued",
-                                  params={"spec": spec, "plan": plan_, "seed": seed, "strength": plan_["strength"], "feather": plan_["feather"]})
+                                  params={"spec": spec, "plan": plan_, "seed": seed, "strength": plan_["strength"], "feather": plan_["feather"],
+                                            "mask_full_id": mask_full_id})
             store_message(conn, session_id, "user", text, {"images": [{"version_id": root["id"]}], "edit": {"mode": plan_["mode"], "mask": bool(mask_id),
                           "preset": plan_["preset"]}} if not retry else {"edit": {"retry_of": retry["id"]}})
             store_message(conn, session_id, "assistant", "Bildbearbeitung", {"kind": "image-edit", "job_id": request_id, "version_id": version_id})
@@ -4606,6 +4740,8 @@ def cmd_doctor():
             print(f"fail {name} -> {str(exc)[:120]}")
     available, why = imageedit.available()
     print(f"{'ok  ' if available else 'warn'} image editing -> {'Pillow available' if available else why + ' (image editing is switched off; the rest works)'}")
+    local_ok, local_why = imagelocal.available()
+    print(f"{'ok  ' if local_ok else 'warn'} local image operations -> {'Pillow and NumPy available (recolour, cut-out, rotate, crop, resize)' if local_ok else local_why + ' (these operations are switched off; the rest works)'}")
     print(f"ok   unit-file -> {'installed' if unit_installed() else 'not installed (serve from repo for now)'}")
     print(f"ok   data -> {DATA} ({'exists' if DATA.is_dir() else 'not yet created'})")
     print(f"{'doctor ok' if ok else 'doctor: failures above'}")
@@ -4662,7 +4798,7 @@ def cmd_install() -> None:
                        "creative_studio_correction.py", "creative_studio_article.py", "creative_studio_visual.py",
                        "creative_studio_knowledge.py", "creative_studio_exports.py", "creative_studio_activity.py", "creative_studio_monitor.py",
                        "creative_studio_content.py", "creative_studio_quality.py", "creative_studio_tasks.py", "creative_studio_revisions.py", "creative_studio_regenerate.py",
-                       "creative_studio_imageedit.py"):
+                       "creative_studio_imageedit.py", "creative_studio_imagelocal.py"):
             shutil.copyfile(src / "libexec" / module, backend / module)
         print(f"installed (repeatable): data {DATA}, state {STATE}")
 
@@ -4728,6 +4864,7 @@ def cmd_uninstall(purge=False):
                  Path.home() / ".local/libexec/creative_studio_revisions.py",
                  Path.home() / ".local/libexec/creative_studio_regenerate.py",
                  Path.home() / ".local/libexec/creative_studio_imageedit.py",
+                 Path.home() / ".local/libexec/creative_studio_imagelocal.py",
                  Path.home() / ".local/libexec/creative_studio_exports.py",
                  Path.home() / ".local/libexec/creative_studio_skills.py",
                  Path.home() / ".local/libexec/creative_studio_correction.py",

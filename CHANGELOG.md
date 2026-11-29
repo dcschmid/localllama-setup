@@ -1,4 +1,19 @@
 # Changelog
+## 2026.11-image-edit-local - Lokale Bildänderungen statt Neugenerierung
+
+- Behoben: Eine Änderung an einem benannten Teil des Bildes („den dunkelblauen Becher in einen gelben“) wurde als Lichtänderung gelesen (Wörter wie „Lichtreflexionen“, „Schatten“, „Farbe“) und lief als
+  `img2img` über das ganze Bild. Personen veränderten sich, der Becher blieb blau, die Karte meldete „fertig“. Ursache und Beleg: `docs/creative-studio/IMAGE_EDITING_ACCEPTANCE.md`, Abschnitt 6.
+- Neu: Die Absichtserkennung unterscheidet lokale Farbänderung, lokales Inpainting, globale Änderung und einfache Operationen. Ein benannter Gegenstand macht die Änderung lokal. Ohne Markierung fragt das Studio
+  („Diese Änderung benötigt eine Bereichsauswahl“) und erzeugt nie still das ganze Bild neu; die globale Neugenerierung ist eine ausdrückliche, gekennzeichnete Wahl.
+- Neu: `libexec/creative_studio_imagelocal.py` (NumPy und Pillow, kein Bildmodell, keine GPU): Farbe einer markierten Fläche ändern (Licht, Schatten und Oberfläche bleiben, nicht markierte Pixel bleiben
+  Byte für Byte erhalten, Wunschfarbe wird am fertigen Bild gemessen), Freistellen mit echtem Alpha-Kanal, Drehen, Spiegeln, Skalieren, Zuschneiden. Farbwörter deutsch und englisch, `#rrggbb` und eine
+  manuelle Farbauswahl, wenn der Satz keine Farbe nennt. „Andere Farbe“ wiederholt die Änderung auf derselben Markierung.
+- Geändert: `inpaint`-Ergebnisse werden in Originalauflösung mit dem Original zusammengesetzt (weicher Rand nur innerhalb der Markierung). Außerhalb der Markierung weicht kein Pixel ab; Pixel außerhalb
+  entscheiden über „fehlgeschlagen“.
+- Geändert: Die Prüfung trennt „technisch geprüft“ und „Inhalt“. Modellergebnisse sagen ausdrücklich „Inhalt nicht automatisch geprüft“; nur lokale Verfahren messen den Inhalt. Bei lokalen Änderungen gibt es kein
+  „Stärker ändern“ und keinen neuen Seed. Karte: Gewünschte Änderung, Originalbild, Bearbeiteter Bereich, Ergebnis, Vorher/Nachher.
+- Voraussetzung neu: NumPy (`python3-numpy`) für die lokalen Verfahren; `doctor` meldet es. Ohne NumPy lehnt das Studio diese Änderungen mit Begründung ab. Keine neue Migration.
+- Tests: `creative-studio-imageedit.py` (90), `creative-studio-imageedit.mjs` (34), `creative-studio-imageedit-real.mjs` (A bis E), `creative-studio-imageedit-pixels.py` (unabhängige Pixelmessung).
 ## 2026.11-image-edit - Bilder im Chat bearbeiten
 
 - Neu: Bilder anhängen (Dateiauswahl, Drag-and-drop, Zwischenablage; PNG, JPEG, WebP), per Freitext bearbeiten und das Ergebnis im Chat sehen. Echte `img2img`-

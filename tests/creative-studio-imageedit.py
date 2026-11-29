@@ -240,7 +240,7 @@ class Reading(unittest.TestCase):
     def test_the_examples_of_the_commission(self):
         for text, expected in (
             ("Entferne den Transporter im Hintergrund. Die Personen sollen unverändert bleiben.", ("edit", "remove", "local")),
-            ("Mach den Hintergrund transparent.", ("transparency", "transparency", "global")),
+            ("Mach den Hintergrund transparent.", ("edit", "cutout", "local")),
             ("Verwandle dieses Bild in eine Anime-Illustration.", ("edit", "style", "global")),
             ("Ändere nur die Farben, die Figuren bleiben erhalten.", ("edit", "lighting", "variation")),
             ("Entferne die Person rechts.", ("edit", "remove", "local")),
@@ -251,7 +251,7 @@ class Reading(unittest.TestCase):
             ("Ändere nur die Beleuchtung zu Sonnenuntergang.", ("edit", "lighting", "variation")),
             ("Remove the van in the background.", ("edit", "remove", "local")),
             ("Turn this into a watercolor painting.", ("edit", "style", "global")),
-            ("Make the background transparent", ("transparency", "transparency", "global")),
+            ("Make the background transparent", ("edit", "cutout", "local")),
         ):
             self.assertEqual(self.read(text), expected, text)
 
@@ -371,7 +371,6 @@ class Planning(unittest.TestCase):
         self.assertIsNotNone(wide["fit"]["crop"])
 
     def test_refusals_for_what_no_local_model_can_do(self):
-        self.assertEqual(self.plan("Mach den Hintergrund transparent.")["refused"], "transparency_unavailable")
         self.assertEqual(self.plan("Was ist auf dem Bild?")["refused"], "description_unavailable")
 
     def test_the_model_that_made_the_picture_is_kept_for_a_variation(self):
@@ -706,7 +705,8 @@ class Editing(IntegrationBase):
         box = template.getpixel((int(0.75 * 1024), int(0.5 * 768)))                    # the blue disc is under the mask
         self.assertGreater(box[2], box[0])
         states = {c["id"]: c["state"] for c in version["checks"]}
-        self.assertEqual((states["outside_mask"], states["mask_scale"], states["mask_used"]), ("ok", "ok", "ok"))
+        self.assertEqual((states["composed"], states["mask_used"]), ("ok", "ok"))                  # composed into the original through the mask
+        self.assertEqual(version["size"], "1600x1200")                                               # the original's own resolution, not the 1024x768 working copy
         self.assertGreaterEqual(request["strength"], 0.9)
         self.assertEqual(request["negative_prompt"], "Transporter")
         self.assertAlmostEqual(version["params"]["plan"]["mask_share"], 0.3 * 0.4, delta=0.01)
@@ -716,7 +716,7 @@ class Editing(IntegrationBase):
         mask = {"data": b64(mask_png(800, 600, [(0.6, 0.3, 0.9, 0.7)]))}
         _, version = self.run_edit(session, "Entferne die Person rechts.", source, mask=mask, advanced={"prompt": "an empty street {{leak}}"})
         states = {c["id"]: c["state"] for c in version["checks"]}
-        self.assertEqual((version["state"], states["outside_mask"]), ("completed", "warn"))
+        self.assertEqual((version["state"], states["composed"], states["service_outside_mask"]), ("completed", "ok", "info"))   # the damage was thrown away, and said
 
     def test_a_local_instruction_without_a_mask_asks_instead_of_guessing(self):
         session, source = self.studio.chat(), self.source()
@@ -742,13 +742,13 @@ class Editing(IntegrationBase):
     def test_unsupported_requests_are_refused_with_a_reason_and_nothing_runs(self):
         session, source = self.studio.chat(), self.source()
         before = self.jobs_posted()
-        for text, code in (("Mach den Hintergrund transparent.", "transparency_unavailable"), ("Was ist auf dem Bild zu sehen?", "description_unavailable")):
+        for text, code in (("Was ist auf dem Bild zu sehen?", "description_unavailable"),):
             status, doc = self.studio.edit(session, text, source)
             self.assertEqual((status, doc["refused"]), (200, code))
         self.assertEqual(self.jobs_posted(), before)
         messages = self.studio.ok("GET", f"/sessions/{session}/messages")
-        self.assertEqual([m["role"] for m in messages], ["user", "assistant", "user", "assistant"])
-        self.assertIn("Alpha-Kanal", messages[1]["content"])
+        self.assertEqual([m["role"] for m in messages], ["user", "assistant"])
+        self.assertIn("Bilderkennungsmodell", messages[1]["content"])
         self.assertNotIn("kind", {k: 1 for k in messages[0]["meta"]})
 
     def test_a_request_id_makes_a_retry_safe(self):
@@ -898,6 +898,462 @@ class Editing(IntegrationBase):
         self.studio.upload(png(400, 300))
         self.assertTrue(any((self.data / "chat-images").glob("*.png")))
 
+
+
+# ------------------------------------------------------------------------------------------------------------------ local operations
+import numpy as np                                            # noqa: E402
+import creative_studio_imagelocal as il                       # noqa: E402
+
+MUG = (500, 330, 760, 620)                                    # the mug body, in a 1200 x 800 picture
+SHIRT = (80, 520, 380, 800)
+FACE = (140, 230, 330, 470)
+
+
+def mug_picture(width=1200, height=800):
+    """A dark blue mug with shading, a specular band and a handle, on a brown table in front of a beige wall; a person's face and a white shirt on the left.
+
+    Built from arrays so the shading is a real gradient: the recolouring must keep it."""
+    rng = np.random.default_rng(3)
+    pixels = np.zeros((height, width, 3), dtype=np.float64)
+    pixels[:] = (214, 200, 178)                                                    # wall
+    pixels[height // 2 + 60:, :] = (128, 84, 50)                                   # wooden table
+    pixels[height // 2 + 60:, :] += rng.normal(0, 6, (height - height // 2 - 60, width, 1))
+    left, top, right, bottom = MUG
+    x = np.linspace(-1, 1, right - left)[None, :]
+    shade = 0.35 + 0.65 * np.cos(x * 1.2) ** 2 - 0.1 * (x > 0.5)
+    body = np.array([36, 62, 118])[None, None, :] * shade[..., None]
+    body = np.broadcast_to(body, (bottom - top, right - left, 3)).copy()
+    body[:, int((right - left) * 0.18):int((right - left) * 0.26)] = (170, 178, 196)    # a bright, nearly colourless reflection
+    pixels[top:bottom, left:right] = body
+    pixels[top + 60:top + 220, right:right + 44] = (30, 52, 100)                  # the handle
+    pixels[top + 90:top + 190, right + 14:right + 44 - 14] = pixels[top + 90, right + 60:right + 61]   # its opening shows the table
+    l2, t2, r2, b2 = SHIRT
+    pixels[t2:b2, l2:r2] = (235, 235, 238) * (0.8 + 0.2 * np.linspace(0, 1, r2 - l2)[None, :, None])
+    image = Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8), "RGB")
+    draw = ImageDraw.Draw(image)
+    draw.ellipse(FACE, fill=(224, 172, 140))                                       # a face
+    draw.ellipse((FACE[0] - 6, FACE[1] - 30, FACE[2] + 6, FACE[1] + 70), fill=(90, 55, 30))    # hair
+    return image
+
+
+def box_mask(width, height, box, margin=0):
+    mask = Image.new("RGB", (width, height), (0, 0, 0))
+    ImageDraw.Draw(mask).rectangle((box[0] - margin, box[1] - margin, box[2] + margin - 1, box[3] + margin - 1), fill=(255, 255, 255))   # the box is half-open, like a slice
+    return encode(mask, "PNG")
+
+
+def lab_of(array):
+    return il._to_lab(np.asarray(array, dtype=np.float64))
+
+
+class LocalOperations(unittest.TestCase):
+    """Test A and B of the commission as unit tests: only the marked object changes, and the rest of the picture is the original, byte for byte."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.original = encode(mug_picture(), "PNG")
+        cls.array = np.asarray(mug_picture())
+
+    def test_the_mug_is_recoloured_and_every_pixel_outside_the_mask_is_the_original(self):
+        # A sloppy brush stroke: it covers the mug, a strip of wall and a strip of table.
+        mask = box_mask(1200, 800, MUG, margin=24)
+        result, report = il.recolor(self.original, mask, (255, 204, 0), feather=3, from_rgb=(20, 40, 120))
+        got = np.asarray(Image.open(io.BytesIO(result)).convert("RGB"))
+        self.assertEqual(got.shape, self.array.shape)
+        marked = np.asarray(Image.open(io.BytesIO(mask)).convert("L")) >= 128
+        self.assertTrue(np.array_equal(got[~marked], self.array[~marked]))                  # outside the mask: identical, not close
+        left, top, right, bottom = MUG
+        body = (slice(top + 12, bottom - 12), slice(left + 12, right - 12))
+        before_lab, after_lab = lab_of(self.array[body]), lab_of(got[body])
+        hue = np.degrees(np.arctan2(after_lab[..., 2], after_lab[..., 1]))
+        wanted = il._to_lab(np.array([[255, 204, 0]], dtype=float))[0]
+        yellow = np.degrees(np.arctan2(wanted[2], wanted[1]))
+        coloured = np.hypot(after_lab[..., 1], after_lab[..., 2]) > 25
+        self.assertGreater(coloured.mean(), 0.8)
+        self.assertLess(abs(((hue[coloured] - yellow + 180) % 360 - 180)).mean(), 12)        # the mug is yellow
+        # Light and shade stay: the new lightness follows the old one.
+        ranks = lambda values: values.ravel().argsort().argsort().astype(float)                # noqa: E731  (the lights are compressed, so compare the order)
+        self.assertGreater(float(np.corrcoef(ranks(before_lab[..., 0]), ranks(after_lab[..., 0]))[0, 1]), 0.95)
+        # The wall and the table inside the sloppy mask are not the mug: they stay (almost) as they were.
+        strip = np.zeros(marked.shape, dtype=bool)
+        strip[top - 24:top - 4, left:right] = True                                            # wall above the mug, inside the mask
+        strip[bottom + 4:bottom + 24, left:right] = True                                      # table below it, inside the mask
+        self.assertLess(np.abs(got[strip].astype(int) - self.array[strip].astype(int)).mean(), 8)
+        self.assertTrue(report["gated"])
+
+    def test_the_transition_zone_lives_inside_the_mask(self):
+        mask = box_mask(1200, 800, MUG)
+        result, _ = il.recolor(self.original, mask, (200, 30, 30), feather=6, from_rgb=(20, 40, 120))
+        got = np.asarray(Image.open(io.BytesIO(result)).convert("RGB")).astype(int)
+        left, top, right, bottom = MUG
+        outside_ring = np.zeros(got.shape[:2], dtype=bool)
+        outside_ring[top - 10:bottom + 10, left - 10:right + 10] = True
+        outside_ring[top:bottom, left:right] = False
+        self.assertEqual(int(np.abs(got[outside_ring] - self.array[outside_ring].astype(int)).sum()), 0)
+        edge = got[top + 40, left]                                                            # the first column inside: hardly changed yet
+        centre = got[top + 40, left + 100]
+        change = lambda now, was: int(np.abs(now.astype(int) - was.astype(int)).sum())        # noqa: E731
+        self.assertLess(change(edge, self.array[top + 40, left]), change(centre, self.array[top + 40, left + 100]) // 3)
+
+    def test_a_shirt_changes_colour_and_face_hair_and_wall_do_not(self):
+        mask = box_mask(1200, 800, SHIRT)
+        result, report = il.recolor(self.original, mask, (200, 30, 30), feather=3)
+        got = np.asarray(Image.open(io.BytesIO(result)).convert("RGB"))
+        left, top, right, bottom = SHIRT
+        centre = lab_of(got[top + 20:bottom - 20, left + 20:right - 20])
+        self.assertGreater(float(np.hypot(centre[..., 1], centre[..., 2]).mean()), 40)          # a white shirt turned red
+        self.assertGreater(float(centre[..., 1].mean()), 30)
+        for box in (FACE, (0, 0, 1200, 500), (500, 330, 800, 620)):                             # face and hair, the wall, the mug
+            region = (slice(box[1], box[3]), slice(box[0], box[2]))
+            self.assertTrue(np.array_equal(got[region], self.array[region]), box)
+        self.assertFalse(report["gated"])                                                       # a neutral object: no hue to follow, every marked pixel counts
+
+    def test_the_check_measures_the_wish_not_the_code(self):
+        mask = box_mask(1200, 800, MUG, margin=10)
+        result, _ = il.recolor(self.original, mask, (255, 204, 0), from_rgb=(20, 40, 120))
+        states = {c["id"]: c["state"] for c in il.verify_recolor(self.original, result, mask, (255, 204, 0))}
+        self.assertEqual((states["outside_mask"], states["content"], states["inside_mask"]), ("ok", "ok", "ok"))
+        # Against another wish the same file fails the measurement: the check looks at the pixels.
+        states = {c["id"]: c["state"] for c in il.verify_recolor(self.original, result, mask, (30, 80, 220))}
+        self.assertEqual(states["content"], "warn")
+        # And a result that changed a pixel outside the mask fails.
+        spoiled = np.asarray(Image.open(io.BytesIO(result)).convert("RGB")).copy()
+        spoiled[5, 5] = (1, 2, 3)
+        states = {c["id"]: c["state"] for c in il.verify_recolor(self.original, encode(Image.fromarray(spoiled), "PNG"), mask, (255, 204, 0))}
+        self.assertEqual(states["outside_mask"], "fail")
+
+    def test_a_bad_mask_is_refused_not_guessed(self):
+        for mask, code in ((box_mask(1200, 800, (0, 0, 2, 2)), "mask_empty"), (box_mask(600, 800, (10, 10, 300, 300)), "mask_size_mismatch"), (b"not a png", "mask_invalid")):
+            with self.assertRaises(il.LocalEditError) as caught:
+                il.recolor(self.original, mask, (255, 204, 0))
+            self.assertEqual(str(caught.exception), code)
+
+    def test_cutout_keeps_the_subject_and_makes_the_rest_transparent(self):
+        mask = box_mask(1200, 800, MUG)
+        result, report = il.cutout(self.original, mask, feather=2)
+        with Image.open(io.BytesIO(result)) as opened:
+            self.assertEqual((opened.mode, opened.size), ("RGBA", (1200, 800)))
+            data = np.asarray(opened)
+        marked = np.asarray(Image.open(io.BytesIO(mask)).convert("L")) >= 128
+        self.assertEqual(int(data[~marked][:, 3].max()), 0)
+        self.assertTrue(np.array_equal(data[marked][:, :3], self.array[marked]))                 # colours untouched, only the alpha channel changes
+        self.assertEqual(int(data[MUG[1] + 100, MUG[0] + 100, 3]), 255)
+        states = {c["id"]: c["state"] for c in il.verify_cutout(self.original, result, mask)}
+        self.assertEqual((states["outside_mask"], states["colour"]), ("ok", "ok"))
+
+    def test_rotating_mirroring_resizing_and_cropping_are_exact(self):
+        original = Image.open(io.BytesIO(self.original)).convert("RGB")
+        result, _ = il.transform(self.original, {"kind": "rotate", "degrees": 90})
+        self.assertTrue(np.array_equal(np.asarray(Image.open(io.BytesIO(result))), np.asarray(original.transpose(Image.Transpose.ROTATE_270))))
+        result, _ = il.transform(self.original, {"kind": "rotate", "degrees": 180})
+        self.assertTrue(np.array_equal(np.asarray(Image.open(io.BytesIO(result))), np.asarray(original.transpose(Image.Transpose.ROTATE_180))))
+        result, _ = il.transform(self.original, {"kind": "flip", "axis": "horizontal"})
+        self.assertTrue(np.array_equal(np.asarray(Image.open(io.BytesIO(result))), np.asarray(original.transpose(Image.Transpose.FLIP_LEFT_RIGHT))))
+        result, _ = il.transform(self.original, {"kind": "resize", "width": 600, "height": 400})
+        self.assertEqual(Image.open(io.BytesIO(result)).size, (600, 400))
+        result, _ = il.transform(self.original, {"kind": "crop", "aspect": [1, 1]})
+        self.assertEqual(Image.open(io.BytesIO(result)).size, (800, 800))
+        result, report = il.transform(self.original, {"kind": "crop", "box": True}, box_mask(1200, 800, MUG))
+        self.assertEqual(Image.open(io.BytesIO(result)).size, (MUG[2] - MUG[0], MUG[3] - MUG[1]))
+        for check in il.verify_transform(self.original, il.transform(self.original, {"kind": "rotate", "degrees": 90})[0], {"kind": "rotate", "degrees": 90}):
+            self.assertNotEqual(check["state"], "fail", check)
+
+    def test_an_inpainted_result_is_composed_into_the_original_at_its_own_resolution(self):
+        big = encode(mug_picture(1600, 1067), "PNG")
+        original = np.asarray(Image.open(io.BytesIO(big)).convert("RGB"))
+        working = Image.fromarray(np.random.default_rng(5).integers(0, 255, (768, 1024, 3), dtype=np.uint8), "RGB")      # the service's redraw, anything
+        mask = box_mask(1600, 1067, (640, 400, 1000, 760))
+        fit = ie.fit(1600, 1067, [(1024, 768)])
+        composed, report = il.compose_inpaint(big, encode(working, "PNG"), mask, fit, feather=8)
+        got = np.asarray(Image.open(io.BytesIO(composed)).convert("RGB"))
+        self.assertEqual(got.shape, original.shape)                                               # not the 1024-pixel working copy
+        marked = np.asarray(Image.open(io.BytesIO(mask)).convert("L")) >= 128
+        self.assertTrue(np.array_equal(got[~marked], original[~marked]))
+        self.assertGreater(int((got[marked] != original[marked]).any(axis=-1).mean() * 100), 80)
+        states = {c["id"]: c["state"] for c in il.verify_composed(big, composed, mask)}
+        self.assertEqual(states["composed"], "ok")
+
+    def test_colour_words_are_read_in_german_and_english(self):
+        for text, rgb in (("in einen kräftig sonnengelben Becher", (255, 204, 0)), ("Färbe das T-Shirt rot", (210, 30, 30)), ("make the car #00ff00", (0, 255, 0)),
+                          ("Mach den Becher gelb statt blau", (255, 214, 10)), ("den dunkelblauen Becher in einen gelben", (255, 214, 10))):
+            self.assertEqual(il.parse_color(text)[0], rgb, text)
+        self.assertEqual(il.parse_color("Mach das Bild wärmer")[0], None)
+        self.assertEqual(il.parse_source_color("Ändere den dunkelblauen Becher in einen gelben")[0], il.COLORS["dunkelblau"])
+        self.assertEqual(il.parse_source_color("Mach den Becher gelb statt blau")[0], il.COLORS["blau"])
+
+    def test_without_numpy_the_local_operations_say_so_instead_of_falling_back_to_a_model(self):
+        saved = il.np
+        try:
+            il.np = None
+            plan = ie.plan("Färbe das T-Shirt rot", catalog={}, source={"width": 1200, "height": 800, "model": None}, mask_share=0.1)
+            self.assertEqual(plan["refused"], "local_tools_unavailable")
+        finally:
+            il.np = saved
+
+
+class Routing(unittest.TestCase):
+    """What the instruction means. The stored job of the failed run had asked for a recolour; the router read it as a lighting change."""
+    REAL = ("Bearbeite das hochgeladene Bild.\n\nÄndere ausschließlich den dunkelblauen Kaffeebecher rechts auf dem Tisch in einen kräftig sonnengelben Becher.\n\n"
+            "Behalte Form, Größe, Position, Henkel, Lichtreflexionen und Schatten des Bechers bei. Passe die Reflexionen natürlich an die neue Farbe an.\n\n"
+            "Alle anderen Bildbereiche sollen möglichst unverändert bleiben. Besonders die beiden Personen, ihre Gesichter, Hände, Kleidung, der offene Lernordner und der "
+            "Hintergrund dürfen sich nicht verändern.\n\nVerwende kein Preset und behalte die ursprüngliche Bildgröße und das Seitenverhältnis bei.")
+
+    def test_the_failed_instruction_is_a_local_recolour_not_a_lighting_change(self):
+        info = ie.classify(self.REAL)
+        self.assertEqual((info["operation"], info["scope"], info["engine"]), ("recolor", "local", "local"))
+        self.assertEqual((info["color"], info["from_color"]), ("#ffcc00", "#142878"))
+        self.assertIn("Kaffeebecher", info["object"])
+        self.assertTrue(info["exclusive"])
+
+    def test_the_four_kinds_of_edit(self):
+        read = lambda text: (ie.classify(text)["operation"], ie.classify(text)["engine"])      # noqa: E731
+        self.assertEqual(read("Färbe das T-Shirt rot."), ("recolor", "local"))                  # local recolour
+        self.assertEqual(read("Entferne das Fahrrad im Hintergrund."), ("remove", "model"))     # local inpaint
+        self.assertEqual(read("Ändere die Tageszeit auf Abend."), ("lighting", "model"))        # global edit
+        self.assertEqual(read("Verwandle das Bild in eine Anime-Illustration."), ("style", "model"))
+        self.assertEqual(read("Drehe das Bild um 90 Grad."), ("transform", "local"))            # simple operation
+        self.assertEqual(read("Skaliere das Bild auf 50 %."), ("transform", "local"))
+        self.assertEqual(read("Schneide das Bild auf 16:9 zu."), ("transform", "local"))
+        self.assertEqual(read("Mach den Hintergrund transparent."), ("cutout", "local"))
+
+    def test_a_named_part_is_never_a_global_edit_and_the_whole_picture_never_needs_a_mask(self):
+        for text in ("Mach den Becher größer.", "Mach den Himmel dramatischer.", "Ändere das Kleid in ein Hemd."):
+            info = ie.classify(text)
+            self.assertEqual(info["scope"], "local", text)
+        for text in ("Mach das Bild düsterer.", "Ändere nur die Beleuchtung: Es soll Nacht sein.", "Mach es heller.", "Wandle das Foto in Schwarzweiß um."):
+            self.assertNotEqual(ie.classify(text)["scope"], "local", text)
+
+    def test_no_numpy_free_path_for_what_needs_a_mask(self):
+        source = {"width": 1672, "height": 941, "model": None}
+        plan = ie.plan(self.REAL, catalog={}, source=source)                                      # no catalog needed: nothing is generated
+        self.assertEqual((plan["needs"], plan["purpose"]), ("mask", "recolor"))
+        plan = ie.plan(self.REAL, catalog={}, source=source, mask_share=0.04)
+        self.assertEqual((plan["engine"], plan["mode"], plan["model"], plan["size"], plan["strength"]), ("local", "recolor", "local", "1672x941", None))
+        self.assertEqual(plan["local"]["color"], "#ffcc00")
+        plan = ie.plan("Färbe den Becher.", catalog={}, source=source, mask_share=0.04)
+        self.assertEqual(plan["needs"], "color")                                                  # the manual colour choice is offered
+        plan = ie.plan("Färbe den Becher.", catalog={}, source=source, mask_share=0.04, overrides={"color": "#336699"})
+        self.assertEqual(plan["local"]["color"], "#336699")
+
+
+class LocalEditing(IntegrationBase):
+    """The commission's tests A to G through the real studio server. The image service (the fake) must never be asked to draw anything for a local change."""
+    REAL = Routing.REAL
+
+    def setUp(self):
+        super().setUp()
+        self.raw = encode(mug_picture(), "PNG")
+        self.pixels = np.asarray(mug_picture())
+
+    def source(self, raw=None):
+        return {"file_id": self.studio.upload(raw or self.raw)["id"]}
+
+    def stored(self, file_id):
+        return (self.data / "chat-images" / f"{file_id}.png").read_bytes()
+
+    def picture(self, version):
+        status, body = self.studio.call("GET", version["url"].removeprefix("/api"), raw=True)
+        self.assertEqual(status, 200)
+        return Image.open(io.BytesIO(body))
+
+    def run_edit(self, session, text, source, **options):
+        status, doc = self.studio.edit(session, text, source, **options)
+        self.assertIn(status, (200, 202), doc)
+        return doc, self.studio.wait(session, doc["version_id"])
+
+    def test_a_the_mug_becomes_yellow_and_nothing_else_changes(self):
+        session, source = self.studio.chat(), self.source()
+        before_jobs = self.jobs_posted()
+        # Without a marked area the studio asks; it neither guesses nor regenerates the picture.
+        status, doc = self.studio.edit(session, self.REAL, source)
+        self.assertEqual((status, doc["needs"], doc["operation"]), (200, "mask", "recolor"))
+        self.assertEqual(self.studio.ok("GET", f"/sessions/{session}/messages"), [])
+        mask = {"data": b64(box_mask(1200, 800, MUG, margin=20))}
+        doc, version = self.run_edit(session, self.REAL, source, mask=mask)
+        self.assertEqual((version["state"], version["engine"], version["mode"], version["model"]), ("completed", "local", "recolor", "local"))
+        self.assertEqual(self.jobs_posted(), before_jobs)                                  # the image service was not asked to draw anything
+        self.assertEqual(version["size"], "1200x800")                                      # the original's own resolution
+        result = self.picture(version).convert("RGB")
+        self.assertEqual(result.size, (1200, 800))
+        got = np.asarray(result)
+        marked = np.asarray(Image.open(io.BytesIO(base64.b64decode(mask["data"]))).convert("L")) >= 128
+        self.assertTrue(np.array_equal(got[~marked], self.pixels[~marked]))                 # every unmarked pixel is the original's
+        for box in (FACE, SHIRT):                                                           # the people (face, hair) and the clothes stay
+            region = (slice(box[1], box[3]), slice(box[0], box[2]))
+            self.assertTrue(np.array_equal(got[region], self.pixels[region]))
+        body = lab_of(got[MUG[1] + 30:MUG[3] - 30, MUG[0] + 30:MUG[2] - 30])
+        self.assertGreater(float(body[..., 2].mean()), 30)                                  # b* well above zero: yellow
+        states = {c["id"]: c["state"] for c in version["checks"]}
+        self.assertEqual((states["outside_mask"], states["content"], states["mode"]), ("ok", "ok", "ok"))
+        self.assertEqual(version["validation"], {"technical": "passed", "content": "measured", "engine": "local"})
+        self.assertEqual(version["params"]["plan"]["local"]["color"], "#ffcc00")
+        self.assertTrue(version["mask_url"])
+        self.assertEqual(self.studio.call("GET", version["mask_url"].removeprefix("/api"), raw=True)[0], 200)
+
+    def test_b_clothes_change_colour_and_face_hair_hands_and_wall_do_not(self):
+        session, source = self.studio.chat(), self.source()
+        _, version = self.run_edit(session, "Färbe das T-Shirt rot.", source, mask={"data": b64(box_mask(1200, 800, SHIRT))})
+        self.assertEqual((version["state"], version["engine"], version["validation"]["content"]), ("completed", "local", "measured"))
+        got = np.asarray(self.picture(version).convert("RGB"))
+        shirt = lab_of(got[SHIRT[1] + 20:SHIRT[3] - 20, SHIRT[0] + 20:SHIRT[2] - 20])
+        self.assertGreater(float(shirt[..., 1].mean()), 25)                                 # red: a* positive
+        keep = np.ones(got.shape[:2], dtype=bool)
+        keep[SHIRT[1]:SHIRT[3], SHIRT[0]:SHIRT[2]] = False
+        self.assertTrue(np.array_equal(got[keep], self.pixels[keep]))
+
+    def test_c_an_object_is_removed_by_inpainting_and_the_result_is_composed_into_the_original(self):
+        session, source = self.studio.chat(), self.source()
+        mask = box_mask(1200, 800, (500, 330, 760, 620), margin=0)
+        _, version = self.run_edit(session, "Entferne den Becher auf dem Tisch.", source, mask={"data": b64(mask)})
+        self.assertEqual((version["state"], version["engine"], version["mode"], version["model"]), ("completed", "model", "inpaint", "moss"))
+        self.assertEqual(version["size"], "1200x800")                                       # not the working copy of the service
+        got = np.asarray(self.picture(version).convert("RGB"))
+        marked = np.asarray(Image.open(io.BytesIO(mask)).convert("L")) >= 128
+        self.assertTrue(np.array_equal(got[~marked], self.pixels[~marked]))
+        self.assertGreater(float((got[marked] != self.pixels[marked]).any(axis=-1).mean()), 0.5)
+        states = {c["id"]: c["state"] for c in version["checks"]}
+        self.assertEqual((states["composed"], states["mask_used"]), ("ok", "ok"))
+        self.assertEqual(version["validation"]["content"], "unchecked")                     # a model result: the wish itself is not measured
+        self.assertEqual(version["validation"]["engine"], "model")
+        self.assertTrue(version["gallery_url"])                                             # the service's own result stays reachable
+
+    def test_d_a_global_restyle_is_a_model_run_and_says_the_content_is_not_checked(self):
+        session, source = self.studio.chat(), self.source()
+        _, version = self.run_edit(session, "Verwandle das Bild in eine Anime-Illustration.", source)
+        self.assertEqual((version["mode"], version["engine"], version["state"]), ("img2img", "model", "completed"))
+        content = next(c for c in version["checks"] if c["id"] == "content")
+        self.assertEqual(content["state"], "info")
+        self.assertIn("nicht automatisch geprüft", content["text"])
+        self.assertEqual(version["validation"]["content"], "unchecked")
+
+    def test_e_a_local_change_without_a_mask_never_turns_into_a_global_regeneration(self):
+        session, source = self.studio.chat(), self.source()
+        before = self.jobs_posted()
+        for text, operation in ((self.REAL, "recolor"), ("Färbe das T-Shirt rot.", "recolor"), ("Entferne den Becher.", "remove"),
+                                ("Mach den Becher größer.", "generic"), ("Ersetze den Becher durch eine Vase.", "replace")):
+            status, doc = self.studio.edit(session, text, source)
+            self.assertEqual((status, doc["needs"], doc["operation"]), (200, "mask", operation), text)
+        self.assertEqual(self.jobs_posted(), before)
+        self.assertEqual(self.studio.ok("GET", f"/sessions/{session}/messages"), [])
+        self.assertEqual(self.studio.versions(session), [])
+        # Only an explicit choice runs it on the whole picture, and the result says what that cost.
+        _, version = self.run_edit(session, self.REAL, source, scope="global")
+        self.assertEqual((version["mode"], version["engine"]), ("img2img", "model"))
+        states = {c["id"]: c["state"] for c in version["checks"]}
+        self.assertEqual(states["global_run"], "warn")
+        self.assertEqual(version["validation"], {"technical": "warnings", "content": "unchecked", "engine": "model"})
+
+    def test_f_without_a_verified_editing_mode_the_studio_refuses_and_local_changes_still_work(self):
+        for model in ("moss", "anima", "z-image", "z-image-turbo", "flux-pixel"):
+            self.fake.unverify(model, "img2img", "inpaint")
+        session, source = self.studio.chat(), self.source()
+        before = self.jobs_posted()
+        status, doc = self.studio.edit(session, "Verwandle das Bild in eine Anime-Illustration.", source)
+        self.assertEqual((status, doc["error"]), (409, "no_verified_model"))
+        self.assertEqual(self.jobs_posted(), before)
+        self.assertEqual(self.studio.versions(session), [])
+        _, version = self.run_edit(session, self.REAL, source, mask={"data": b64(box_mask(1200, 800, MUG, margin=10))})
+        self.assertEqual((version["state"], version["engine"]), ("completed", "local"))      # needs no model at all
+        self.fake.down = True
+        _, version = self.run_edit(session, "Färbe das T-Shirt rot.", source, mask={"data": b64(box_mask(1200, 800, SHIRT))})
+        self.assertEqual((version["state"], version["engine"]), ("completed", "local"))      # nor the image service
+
+    def test_g_originals_and_every_earlier_result_stay(self):
+        session, source = self.studio.chat(), self.source()
+        original = self.stored(source["file_id"])
+        _, first = self.run_edit(session, self.REAL, source, mask={"data": b64(box_mask(1200, 800, MUG, margin=10))})
+        _, second = self.run_edit(session, "Färbe das T-Shirt rot.", source, mask={"data": b64(box_mask(1200, 800, SHIRT))})
+        _, third = self.run_edit(session, "Drehe das Bild um 90 Grad nach rechts.", {"file_id": first["file_id"], "version_id": first["id"]})
+        self.assertEqual(self.stored(source["file_id"]), original)
+        by_id = {v["id"]: v for v in self.studio.versions(session)}
+        self.assertEqual([by_id[v["id"]]["label"] for v in (first, second, third)], ["Variante 1", "Variante 2", "Variante 1.1"])
+        root = by_id[first["parent_id"]]
+        self.assertEqual((root["kind"], root["label"]), ("original", "Original"))
+        self.assertEqual(self.picture(root).size, (1200, 800))
+        for version in (first, second):
+            self.assertEqual(self.stored(version["file_id"])[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertNotEqual(self.stored(version["file_id"]), original)
+        self.assertEqual(self.picture(third).size, (800, 1200))                              # rotated: the first result is the source, its own result is untouched
+        self.assertEqual(self.picture(first).size, (1200, 800))
+        for version in (first, second, third):
+            self.assertTrue(version["instruction"] and version["job_id"] and version["params"]["report"] and version["created"])
+
+    def test_the_wished_colour_comes_from_the_sentence_or_from_a_manual_choice(self):
+        session, source = self.studio.chat(), self.source()
+        mask = {"data": b64(box_mask(1200, 800, SHIRT))}
+        before = self.jobs_posted()
+        status, doc = self.studio.edit(session, "Färbe das T-Shirt.", source, mask=mask)
+        self.assertEqual((status, doc["needs"]), (200, "color"))
+        self.assertEqual(self.studio.versions(session), [])
+        status, doc = self.studio.edit(session, "Färbe das T-Shirt.", source, mask=mask, advanced={"color": "not-a-colour"})
+        self.assertEqual((status, doc["error"]), (400, "edit_advanced_invalid"))
+        _, version = self.run_edit(session, "Färbe das T-Shirt.", source, mask=mask, advanced={"color": "#2244cc"})
+        self.assertEqual(version["params"]["plan"]["local"]["color"], "#2244cc")
+        self.assertEqual(version["validation"]["content"], "measured")
+        self.assertEqual(self.jobs_posted(), before)
+
+    def test_another_colour_repeats_the_edit_on_the_same_marked_area(self):
+        session, source = self.studio.chat(), self.source()
+        mask = {"data": b64(box_mask(1200, 800, MUG, margin=10))}
+        _, first = self.run_edit(session, "Färbe den Becher rot.", source, mask=mask)
+        before = self.jobs_posted()
+        status, doc = self.studio.call("POST", "/images/edit", {"session_id": session, "request_id": uuid.uuid4().hex, "retry_of": first["id"], "advanced": {"color": "#2244cc"}})
+        self.assertEqual(status, 200, doc)
+        second = self.studio.wait(session, doc["version_id"])
+        self.assertEqual((second["state"], second["engine"], second["parent_id"]), ("completed", "local", first["parent_id"]))
+        self.assertEqual(second["params"]["plan"]["local"]["color"], "#2244cc")
+        self.assertEqual(second["mask_url"] is not None and second["params"]["mask_full_id"] is not None, True)
+        red, blue = (np.asarray(self.picture(v).convert("RGB")) for v in (first, second))
+        self.assertGreater(float(red[MUG[1] + 60:MUG[3] - 60, MUG[0] + 60:MUG[2] - 60, 0].mean()), float(blue[MUG[1] + 60:MUG[3] - 60, MUG[0] + 60:MUG[2] - 60, 0].mean()) + 30)
+        self.assertGreater(float(blue[MUG[1] + 60:MUG[3] - 60, MUG[0] + 60:MUG[2] - 60, 2].mean()), float(red[MUG[1] + 60:MUG[3] - 60, MUG[0] + 60:MUG[2] - 60, 2].mean()) + 30)
+        self.assertEqual(self.jobs_posted(), before)
+
+    def test_simple_operations_need_no_model_and_no_mask(self):
+        session, source = self.studio.chat(), self.source()
+        before = self.jobs_posted()
+        results = {}
+        for text, size in (("Drehe das Bild um 90 Grad nach rechts.", (800, 1200)), ("Spiegele das Bild.", (1200, 800)), ("Skaliere das Bild auf 50 %.", (600, 400)),
+                           ("Schneide das Bild auf 1:1 zu.", (800, 800)), ("Verkleinere das Bild auf 400 Pixel Breite.", (400, 267))):
+            _, version = self.run_edit(session, text, source)
+            self.assertEqual((version["state"], version["engine"], version["model"]), ("completed", "local", "local"), text)
+            self.assertEqual(self.picture(version).size, size, text)
+            self.assertEqual(version["validation"]["content"], "measured")
+            results[text] = version
+        self.assertEqual(self.jobs_posted(), before)
+        flipped = np.asarray(self.picture(results["Spiegele das Bild."]).convert("RGB"))
+        self.assertTrue(np.array_equal(flipped, self.pixels[:, ::-1]))
+        status, doc = self.studio.edit(session, "Drehe das Bild.", source)
+        self.assertEqual((status, doc["error"]), (422, "transform_unclear"))                 # how far? asked, not guessed
+        status, doc = self.studio.edit(session, "Schneide das Bild zu.", source)
+        self.assertEqual((status, doc["needs"], doc["purpose"]), (200, "mask", "crop"))
+
+    def test_a_cut_out_is_a_real_alpha_channel_and_needs_the_subject_marked(self):
+        session, source = self.studio.chat(), self.source()
+        status, doc = self.studio.edit(session, "Mach den Hintergrund transparent.", source)
+        self.assertEqual((status, doc["needs"], doc["purpose"]), (200, "mask", "keep"))
+        mask = box_mask(1200, 800, MUG)
+        _, version = self.run_edit(session, "Mach den Hintergrund transparent.", source, mask={"data": b64(mask)})
+        self.assertEqual((version["state"], version["engine"], version["mode"]), ("completed", "local", "cutout"))
+        result = self.picture(version)
+        self.assertEqual(result.mode, "RGBA")
+        alpha = np.asarray(result)[..., 3]
+        marked = np.asarray(Image.open(io.BytesIO(mask)).convert("L")) >= 128
+        self.assertEqual((int(alpha[~marked].max()), int(alpha[MUG[1] + 100, MUG[0] + 100])), (0, 255))
+        self.assertTrue(all(c["state"] == "ok" for c in version["checks"] if c["id"] in ("outside_mask", "colour")))
+
+    def test_the_task_list_shows_a_local_edit_with_its_real_state(self):
+        session, source = self.studio.chat(), self.source()
+        doc, version = self.run_edit(session, "Färbe das T-Shirt rot.", source, mask={"data": b64(box_mask(1200, 800, SHIRT))})
+        task = next(t for t in self.studio.ok("GET", "/tasks")["tasks"] if t["id"] == doc["id"])
+        self.assertEqual((task["type"], task["status"], task["model"]), ("image", "completed", "local"))
+
+    def test_a_retry_with_the_same_request_id_does_not_edit_twice(self):
+        session, source = self.studio.chat(), self.source()
+        body = {"session_id": session, "request_id": uuid.uuid4().hex, "text": "Färbe das T-Shirt rot.", "source": source, "mask": {"data": b64(box_mask(1200, 800, SHIRT))}}
+        first, second = self.studio.call("POST", "/images/edit", body), self.studio.call("POST", "/images/edit", body)
+        self.assertEqual((first[0], second[0]), (200, 200))
+        self.assertEqual(first[1]["version_id"], second[1]["version_id"])
+        self.assertEqual(len([v for v in self.studio.versions(session) if v["kind"] == "edit"]), 1)
 
 if __name__ == "__main__":
     if len(sys.argv) == 5 and sys.argv[1] == "--serve":

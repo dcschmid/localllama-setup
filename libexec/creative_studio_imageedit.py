@@ -27,6 +27,7 @@ import uuid
 import warnings
 from pathlib import Path
 
+import creative_studio_imagelocal as local
 import creative_studio_organizer as organizer
 import creative_studio_visual as visual
 
@@ -357,6 +358,21 @@ VARIATION = _re(r"\b(?:variant\w*|variation\w*|alternativ\w*|noch eine\w*|anothe
 FOLLOW = _re(r"^\s*(?:bitte\s+)?(?:(?:und|dann|jetzt|nun|and|then)\s+)?(?:etwas|noch|mehr|weniger|ein bisschen|bisschen|leicht|stärker|schwächer|a bit|a little|slightly|more|less|even|bit)\b")
 PRESERVE = _re(r"\b(?:nur|only|ausschließlich|unverändert\w*|unchanged|erhalten|bleib\w*|beibehalt\w*|keep\w*|preserv\w*|same|gleich\w*)\b")
 LOCAL_HINT = _re(r"\b(?:im hintergrund|im vordergrund|links|rechts|oben|unten|in der mitte|am rand|background|foreground|left|right|top|bottom|middle|corner|ecke)\b")
+RECOLOR_VERB = _re(r"\b(?:färb\w*|umfärb\w*|einfärb\w*|recolo\w*|tönen|tönt|(?:ändere\w*|änder\w*|mach\w*|verwandl\w*|wandl\w*|change\w*|make|turn|set|setz\w*|mal\w*|paint\w*|colou?r\w*))\b")
+CHANGE_OBJ = _re(r"\b(?:ändere\w*|änder\w*|verändere\w*|mach\w*|verwandl\w*|wandl\w*|färb\w*|umfärb\w*|recolo\w*|change\w*|make|turn|modify|edit|bearbeite\w*|tausch\w*)\s+"
+                 r"(?:bitte\s+|please\s+)?(?:(?:nur|ausschließlich|lediglich|only|just)\s+)?"
+                 r"(?:(den|die|das|dem|der|einen|eine|ein|the|a|an|this|that|diese[nrms]?|mein\w*|dein\w*|sein\w*|ihr\w*)\s+)?"
+                 r"([^.,;!?:]{2,80}?)(?=\s+(?:in|zu|zur|zum|auf|nach|von|mit|so|damit|rechts|links|oben|unten|im|am|to|into|from|on|at|that|which)\b|[.,;!?:]|$)")
+GLOBAL_NOUN = _re(r"\b(?:bild\w*|foto\w*|aufnahme\w*|szene\w*|gesamt\w*|komplett\w*|ganz\w*|alles|alle[ns]?|stil\w*|stimmung\w*|atmosph\w*|beleuchtung\w*|licht\w*|"
+                  r"farbstimmung|farben|kontrast\w*|helligkeit\w*|tageszeit\w*|wetter\w*|es|ihn|sie|dies\w*|das|image\w*|picture\w*|photo\w*|scene\w*|whole|"
+                  r"entire|style\w*|mood|lighting|light|atmosphere|everything|colou?rs?|contrast|brightness|weather|time of day|it|this|that|vorlage|template|"
+                  r"hochgeladene\w*|uploaded)\b")
+EXCLUSIVE = _re(r"\b(?:ausschließlich|nur|lediglich|only|just|exclusively)\b")
+PROTECT = _re(r"\b(?:alles andere|der rest|den rest|rest des bildes|alle anderen|sonst nichts|everything else|the rest|all other|nothing else)\b")
+ROTATE = _re(r"\b(?:dreh\w*|rotier\w*|rotate\w*|turn\w*|kipp\w*)\b")
+FLIP = _re(r"\b(?:spiegel\w*|flip\w*|mirror\w*)\b")
+RESIZE = _re(r"\b(?:skalier\w*|verkleiner\w*|vergrößer\w*|resize\w*|scale\w*|auf\s+\d+\s*(?:%|prozent|px|pixel)|\d+\s*[x×]\s*\d+)\b|\d+\s*(?:%|prozent)")
+CROP = _re(r"\b(?:zuschneid\w*|beschneid\w*|crop\w*|ausschnitt\w*|trimm\w*|schneid\w*[^.!?]{0,40}\bzu)\b")
 STYLE_MODEL = (
     (_re(r"\b(?:anime\w*|manga\w*|chibi|cel[- ]shad\w*)\b"), "anima", "anime"),
     (_re(r"\b(?:pixel[- ]?art|pixel\w*|8[- ]?bit|16[- ]?bit|sprite\w*)\b"), "flux-pixel", "pixel"),
@@ -398,38 +414,113 @@ def _target(text):
     return _after(r"\b(?:in|zu|into|to|als|as|im)\s+(?:(?:eine|einen|ein|an|a|the|den|die|das)\s+)?([^.,;!?]+)", text)[:120]
 
 
+def _simple_operation(text):
+    """A deterministic whole-picture operation, or None: ``{"kind": rotate|flip|resize|crop, ...}``. Unclear details become ``{"kind": "unclear"}``."""
+    lowered = text.lower()
+    if ROTATE.search(text) and re.search(r"\b(?:bild|foto|picture|image|photo|um\s+\d+|\d+\s*(?:°|grad|degrees?)|links|rechts|left|right|clockwise|uhrzeiger\w*)", lowered) \
+            and not re.search(r"\b(?:turn|make)\b.*\b(?:into|to)\b", lowered):
+        degrees = re.search(r"(\d{1,3})\s*(?:°|grad|degrees?)", lowered)
+        if degrees:
+            value = int(degrees[1]) % 360
+            if re.search(r"\b(?:links|left|gegen den uhrzeigersinn|counter)", lowered) and value in (90, 270):
+                value = 360 - value
+        elif re.search(r"\b(?:um\s+)?(?:eine?n?\s+)?halbe[nr]?\s+(?:umdrehung|drehung)|auf den kopf|upside", lowered):
+            value = 180
+        elif re.search(r"\b(?:links|left|gegen den uhrzeigersinn|counter)", lowered):
+            value = 270
+        elif re.search(r"\b(?:rechts|right|im uhrzeigersinn|clockwise)", lowered):
+            value = 90
+        else:
+            return {"kind": "unclear", "what": "rotate"}
+        return {"kind": "rotate", "degrees": value} if value in (90, 180, 270) else {"kind": "unclear", "what": "rotate"}
+    if FLIP.search(text) and re.search(r"\b(?:bild|foto|picture|image|photo|horizontal|vertikal|vertical|waagerecht|senkrecht)", lowered):
+        return {"kind": "flip", "axis": "vertical" if re.search(r"vertikal|vertical|senkrecht|auf den kopf|upside", lowered) else "horizontal"}
+    if CROP.search(text):
+        ratio = re.search(r"(\d{1,2})\s*[:/]\s*(\d{1,2})", text)
+        if ratio and int(ratio[1]) > 0 and int(ratio[2]) > 0:
+            return {"kind": "crop", "aspect": [int(ratio[1]), int(ratio[2])]}
+        if re.search(r"\b(?:quadrat\w*|square)\b", lowered):
+            return {"kind": "crop", "aspect": [1, 1]}
+        if re.search(r"\b(?:markier\w*|auswahl|ausgewählt\w*|fläche|selection|marked|mask\w*|bereich)\b", lowered):
+            return {"kind": "crop", "box": True}
+        return {"kind": "crop", "box": True, "ask": True}
+    if RESIZE.search(text) and re.search(r"\b(?:skalier\w*|verkleiner\w*|vergrößer\w*|resize\w*|scale\w*|größe|size)\b", lowered):
+        both = re.search(r"(\d{2,5})\s*[x×]\s*(\d{2,5})", text)
+        percent = re.search(r"(\d{1,4})\s*(?:%|prozent)", lowered)
+        width = re.search(r"(\d{2,5})\s*(?:px|pixel)?\s*(?:breite|breit|wide|width)", lowered)
+        height = re.search(r"(\d{2,5})\s*(?:px|pixel)?\s*(?:höhe|hoch|high|height|tall)", lowered)
+        if both:
+            return {"kind": "resize", "width": int(both[1]), "height": int(both[2])}
+        if percent:
+            return {"kind": "resize", "percent": int(percent[1])}
+        if width:
+            return {"kind": "resize", "target_width": int(width[1])}
+        if height:
+            return {"kind": "resize", "target_height": int(height[1])}
+        return {"kind": "unclear", "what": "resize"}
+    return None
+
+
+def _local_objects(text):
+    """The things the instruction says to change ("den Becher", "das T-Shirt"), without the words that name the whole picture."""
+    found = []
+    for match in CHANGE_OBJ.finditer(text):
+        phrase = match[2].strip(" ,.;:!?\"'„“")
+        if re.match(r"(?:in|into|zu|to|als|as|auf|nach|von|mit|so|damit)\b", phrase, re.I):
+            continue                                    # "Turn this into ...": "this" is the thing, and it names no part of the picture
+        if (match[1] or "").lower() in ("das", "dies", "this", "that", "a", "an") and re.fullmatch(r"[a-zäöüß-]+", phrase):
+            continue                                    # "Mach das schöner": a lower-case word after a pronoun is an adjective, not a thing
+        if phrase and not GLOBAL_NOUN.search(phrase) and not re.fullmatch(r"(?:nur|ausschließlich|only)", phrase, re.I):
+            found.append(phrase)
+    return found
+
+
 def classify(text):
     """What the instruction asks for. Rules only; unknown wording becomes a careful generic edit, never a guess of a new task.
 
-    ``kind``: ``edit`` | ``describe`` | ``transparency`` (a refusal: no local model delivers a real alpha channel).
-    ``operation``: remove | replace | add | fix | style | lighting | variation | generic.
+    ``kind``: ``edit`` | ``describe``.
+    ``operation``: transform | cutout | remove | replace | add | fix | recolor | style | lighting | variation | generic.
     ``scope``: local (needs a marked area for exact results), global, variation (keep the picture, change little).
-    """
+    ``engine``: ``local`` for the deterministic operations (transform, cutout, recolor), else ``model``.
+    A change aimed at a named part of the picture is local even when the sentence also mentions light, shade or colour."""
     clean = " ".join(str(text or "").split())
-    if TRANSPARENCY.search(clean):
-        return {"kind": "transparency", "operation": "transparency", "scope": "global", "text": clean}
     if QUESTION.match(clean) and not EDIT_VERB.search(clean):
-        return {"kind": "describe", "operation": "describe", "scope": "global", "text": clean}
-    local = bool(LOCAL_HINT.search(clean))
+        return {"kind": "describe", "operation": "describe", "scope": "global", "engine": "none", "text": clean}
     result = {"kind": "edit", "text": clean, "object": "", "replacement": "", "target": "", "preserve": bool(PRESERVE.search(clean)),
-              "style": next((label for pattern, _, label in STYLE_MODEL if pattern.search(clean)), "")}
+              "style": next((label for pattern, _, label in STYLE_MODEL if pattern.search(clean)), ""), "engine": "model",
+              "exclusive": bool(EXCLUSIVE.search(clean) or PROTECT.search(clean))}
+    simple = _simple_operation(clean)
+    if simple:
+        return {**result, "operation": "transform", "scope": "global", "engine": "local", "transform": simple, "preserve": False}
+    if TRANSPARENCY.search(clean):
+        return {**result, "operation": "cutout", "scope": "local", "engine": "local", "preserve": False}
+    place_hint = bool(LOCAL_HINT.search(clean))
     if REPLACE.search(clean):
-        obj = _object(clean)
-        replacement = _replacement(clean)
-        return {**result, "operation": "replace", "scope": "local", "object": obj, "replacement": replacement}
+        return {**result, "operation": "replace", "scope": "local", "object": _object(clean), "replacement": _replacement(clean)}
     if REMOVE.search(clean):
         return {**result, "operation": "remove", "scope": "local", "object": _object(clean)}
     if FIX_VERB.search(clean) and BODY.search(clean):
         return {**result, "operation": "fix", "scope": "local", "object": (BODY.search(clean) or [""])[0]}
     if ADD.search(clean):
         return {**result, "operation": "add", "scope": "local", "object": ""}
+    objects = _local_objects(clean)
+    color, color_word = local.parse_color(clean)
+    if objects and color and RECOLOR_VERB.search(clean):
+        source, source_word = local.parse_source_color(clean)
+        name = re.sub(r"\s+" + re.escape(color_word) + r"\w*$", "", objects[0], flags=re.I) if color_word else objects[0]
+        return {**result, "operation": "recolor", "scope": "local", "engine": "local", "object": (name or objects[0])[:80], "color": local.hex_of(color),
+                "color_word": color_word, "from_color": local.hex_of(source) if source else None, "from_word": source_word}
+    if objects and re.search(r"\b(?:färb\w*|umfärb\w*|einfärb\w*|recolo\w*|colou?r\w*|farbe\s+(?:ändern|wechseln))\b", clean, re.I) and not re.search(r"\b(?:farbstimmung|farben)\b", clean, re.I):
+        return {**result, "operation": "recolor", "scope": "local", "engine": "local", "object": objects[0][:80], "color": None, "color_word": "", "from_color": None, "from_word": ""}
+    if objects:                                                              # a named part, no colour word or no way to recolour it: a careful local edit
+        return {**result, "operation": "generic", "scope": "local", "object": objects[0][:80]}
     if STYLE_WORDS.search(clean) and (STYLE_VERB.search(clean) or not LIGHT.search(clean) or re.search(r"\bstil\b|\bstyle\b", clean, re.I)):
         return {**result, "operation": "style", "scope": "global", "target": _target(clean)}
     if LIGHT.search(clean):
         return {**result, "operation": "lighting", "scope": "variation"}
     if VARIATION.search(clean):
         return {**result, "operation": "variation", "scope": "variation"}
-    return {**result, "operation": "generic", "scope": "local" if local else "global"}
+    return {**result, "operation": "generic", "scope": "local" if place_hint else "global"}
 
 
 # ---------------------------------------------------------------------------------------------------------------- presets
@@ -552,6 +643,82 @@ def _prompt(info, operation):
     return f"{text}. Keep the subjects and composition."
 
 
+LOCAL_MODEL = {"id": "local", "name": "Lokale Bildverarbeitung"}
+
+
+def resolve_transform(op, width, height):
+    """Fill in what an operation leaves open (percentages, one side) and say what size comes out. Raises ``transform_unclear``."""
+    kind = op["kind"]
+    if kind == "unclear":
+        raise ImageEditError("transform_unclear", 422)
+    if kind == "rotate":
+        return {**op, "out": (height, width) if op["degrees"] in (90, 270) else (width, height)}
+    if kind == "flip":
+        return {**op, "out": (width, height)}
+    if kind == "resize":
+        if "percent" in op:
+            if not 1 <= op["percent"] <= 800:
+                raise ImageEditError("transform_size_invalid", 422)
+            new = (max(1, round(width * op["percent"] / 100)), max(1, round(height * op["percent"] / 100)))
+        elif "target_width" in op:
+            new = (op["target_width"], max(1, round(height * op["target_width"] / width)))
+        elif "target_height" in op:
+            new = (max(1, round(width * op["target_height"] / height)), op["target_height"])
+        else:
+            new = (op["width"], op["height"])
+        if not (16 <= new[0] <= 8192 and 16 <= new[1] <= 8192 and new[0] * new[1] <= MAX_PIXELS):
+            raise ImageEditError("transform_size_invalid", 422)
+        return {"kind": "resize", "width": new[0], "height": new[1], "out": new}
+    if kind == "crop":
+        if op.get("aspect"):
+            aw, ah = op["aspect"]
+            if width * ah > height * aw:
+                new = (round(height * aw / ah), height)
+            else:
+                new = (width, round(width * ah / aw))
+            return {**op, "out": new}
+        return {**op, "out": None}                                   # the mask decides
+    raise ImageEditError("transform_unclear", 422)
+
+
+def _plan_local(info, source, mask_share, overrides):
+    """A plan for the deterministic operations: no model, no GPU, no catalog. Returns a plan, ``{"needs": ...}`` or ``{"refused": ...}``."""
+    ok, _ = local.available()
+    operation = info["operation"]
+    if not ok:
+        return {"refused": "local_tools_unavailable", "info": info}
+    width, height = source["width"], source["height"]
+    fit_info = {"size": f"{width}x{height}", "width": width, "height": height, "source_aspect": ratio_label(width, height), "output_aspect": ratio_label(width, height),
+                "stretch_percent": 0.0, "crop": None, "scale": 1.0}
+    details = {}
+    if operation == "transform":
+        op = info["transform"]
+        if op["kind"] == "crop" and op.get("box") and mask_share is None:
+            return {"needs": "mask", "info": info, "operation": operation, "purpose": "crop"}
+        op = resolve_transform(op, width, height)
+        details = {"transform": {key: value for key, value in op.items() if key != "out"}}
+        out = op["out"] or (width, height)
+        mode = "transform"
+        label = {"rotate": "Drehen", "flip": "Spiegeln", "resize": "Skalieren", "crop": "Zuschneiden"}[op["kind"]]
+    else:
+        if mask_share is None:
+            return {"needs": "mask", "info": info, "operation": operation, "purpose": "keep" if operation == "cutout" else "recolor"}
+        out, mode, label = (width, height), operation, "Freistellen" if operation == "cutout" else "Farbe ändern"
+        if operation == "recolor":
+            target = local.clean_hex(overrides.get("color")) or (local.parse_color(info["color"])[0] if info.get("color") else None)
+            if not target:
+                return {"needs": "color", "info": info, "operation": operation}
+            source_color = local.clean_hex(info.get("from_color")) if info.get("from_color") else None
+            details = {"color": local.hex_of(target), "color_word": info.get("color_word") or None,
+                       "from_color": local.hex_of(source_color) if source_color else None, "from_word": info.get("from_word") or None}
+    fit_info.update({"size": f"{out[0]}x{out[1]}", "width": out[0], "height": out[1], "output_aspect": ratio_label(*out)})
+    return {"info": info, "operation": operation, "engine": "local", "scope": "local" if operation in ("recolor", "cutout") else "global", "mode": mode,
+            "model": LOCAL_MODEL["id"], "model_name": LOCAL_MODEL["name"], "model_reason": "deterministische Bildverarbeitung, kein Bildmodell nötig",
+            "label": label, "prompt": "", "negative_prompt": "", "strength": None, "feather": 3 if operation == "recolor" else 2 if operation == "cutout" else None,
+            "size": fit_info["size"], "fit": fit_info, "preset": None, "notes": [], "mask_share": round(mask_share, 4) if mask_share is not None else None,
+            "local_requested": False, "local": details, "source_size": f"{width}x{height}"}
+
+
 def plan(text, *, catalog, source, mask_share=None, preset=None, scope=None, overrides=None):
     """Turn an instruction and a source picture into everything the editing job needs, or an honest refusal.
 
@@ -561,12 +728,13 @@ def plan(text, *, catalog, source, mask_share=None, preset=None, scope=None, ove
     Returns ``{"refused": code, ...}``, ``{"needs": "mask", ...}`` or a complete plan."""
     overrides = overrides or {}
     info = classify(text)
-    if info["kind"] == "transparency":
-        return {"refused": "transparency_unavailable", "info": info}
     if info["kind"] == "describe":
         return {"refused": "description_unavailable", "info": info}
     if scope not in (None, "auto", "global", "variation", "local"):
         raise ImageEditError("scope_invalid")
+    explicit_global = scope in ("global", "variation")
+    if info["engine"] == "local" and not (explicit_global and info["operation"] == "recolor"):
+        return _plan_local(info, source, mask_share, overrides)
     chosen = find_preset(catalog, preset)
     effective = info["scope"] if scope in (None, "auto") else scope
     operation = info["operation"]
@@ -618,7 +786,7 @@ def plan(text, *, catalog, source, mask_share=None, preset=None, scope=None, ove
         notes.append("stretched")
     if geometry["scale"] > 1.25:
         notes.append("upscaled")
-    return {"info": info, "operation": operation, "scope": "local" if mask_share is not None else effective, "mode": mode,
+    return {"info": info, "operation": operation, "engine": "model", "scope": "local" if mask_share is not None else effective, "mode": mode,
             "model": model["id"], "model_name": model.get("name", model["id"]), "model_reason": reason, "prompt": prompt[:2800],
             "negative_prompt": negative[:2000], "strength": strength, "feather": feather if mode == "inpaint" else None,
             "size": geometry["size"], "fit": geometry, "preset": {"kind": chosen["kind"], "id": chosen["id"], "name": chosen["name"]} if chosen else None,
@@ -702,7 +870,9 @@ def public(row, names, job=None):
     else:
         state = STATES.get(row["state"], "waiting")
     atelier = row["atelier_image_id"]
-    url = f"/api/images/files/{atelier}" if atelier else f"/api/chat-images/{row['file_id']}/file" if row["file_id"] else None
+    url = f"/api/chat-images/{row['file_id']}/file" if row["file_id"] else f"/api/images/files/{atelier}" if atelier else None   # a composed or local result lives in the private store
+    plan = params.get("plan") or {}
+    mask_full = params.get("mask_full_id")
     label = "Original" if not row["parent_id"] else names.get(row["id"], "Versuch")
     if row["kind"] == "generated" and not row["parent_id"]:
         label = "Original (erzeugtes Bild)"
@@ -710,6 +880,9 @@ def public(row, names, job=None):
             "session_id": row["session_id"], "instruction": row["instruction"], "preset": json.loads(row["preset"]) if row["preset"] else None,
             "model": row["model"], "mode": row["mode"], "size": row["size"], "params": params, "checks": json.loads(row["checks"] or "[]"),
             "job_id": row["job_id"], "atelier_image_id": atelier, "file_id": row["file_id"], "mask_id": row["mask_id"], "url": url,
+            "engine": plan.get("engine") or ("model" if row["kind"] == "edit" else None), "validation": params.get("validation"),
+            "mask_url": f"/api/chat-images/{mask_full}/file" if mask_full else None,
+            "gallery_url": f"/api/images/files/{atelier}" if atelier and row["file_id"] and row["kind"] == "edit" else None,
             "error": row["error"], "created": row["created"], "finished": row["finished"],
             "download": re.sub(r"[^A-Za-z0-9._-]+", "-", label.lower()).strip("-") + ".png"}
 

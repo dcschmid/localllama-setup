@@ -75,6 +75,26 @@ main.drop-active .composer::after { content: "Bild hier ablegen"; display: block
 .cmp-foot { margin-block-start: var(--space-1); }
 @media (max-width: 38rem) { .cmp-side { grid-template-columns: minmax(0, 1fr); } }
 
+/* ---- what an edit shows: the wish, the original, the allowed area, the result, and what was really checked ---------------------- */
+.edit-wish { margin: 0; font-size: var(--text-sm); color: var(--muted); overflow-wrap: anywhere; }
+.edit-label { font-weight: 600; color: var(--ink); margin-inline-end: .25rem; }
+.edit-strip { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.strip-item { margin: 0; inline-size: min(11rem, 44%); display: grid; gap: .2rem; }
+.strip-item figcaption { font-size: var(--text-sm); color: var(--muted); }
+.strip-item img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius); border: 1px solid var(--line); }
+.mask-overlay { position: relative; display: block; }
+.mask-overlay .mask-layer { position: absolute; inset: 0; border: 0; border-radius: var(--radius); mix-blend-mode: screen; opacity: .8; filter: sepia(1) saturate(6) hue-rotate(-30deg); }
+.edit-result img { background: repeating-conic-gradient(var(--soft) 0 25%, var(--surface) 0 50%) 0 0 / 1rem 1rem; }   /* a cut-out shows its transparency */
+.swatch { display: inline-block; inline-size: .9rem; block-size: .9rem; margin-inline-end: .4rem; vertical-align: -.1rem; border-radius: 50%; border: 1px solid var(--ink); }
+.edit-validation { display: grid; gap: .1rem; margin: 0; padding: .45rem .7rem; border-inline-start: 3px solid var(--line); background: var(--soft); border-radius: var(--radius); font-size: var(--text-sm); }
+.edit-validation[data-technical="passed"] { border-inline-start-color: var(--state-ok); }
+.edit-validation[data-technical="warnings"], .edit-validation[data-content="doubtful"] { border-inline-start-color: var(--state-warn); }
+.edit-validation[data-technical="failed"] { border-inline-start-color: var(--state-bad); }
+.edit-validation[data-content="unchecked"] span:last-child { font-weight: 600; }
+.needs-color { display: grid; gap: var(--space-2); }
+.color-row { display: flex; align-items: center; gap: var(--space-2); }
+.color-row input[type="color"] { inline-size: 4rem; block-size: 2.6rem; padding: 0; border: 1px solid var(--control-line); border-radius: var(--radius); background: transparent; }
+
 /* ---- the mask editor ------------------------------------------------------------------------------------------------------ */
 .mask-editor { display: grid; gap: var(--space-2); }
 .mask-intro { margin: 0; font-size: var(--text-sm); color: var(--muted); }

@@ -165,9 +165,9 @@ await check('6 a plain instruction without a preset edits the picture in the cha
   await waitForResult();
   const card = page.locator('.edit-card[data-state="completed"]').last();
   await loaded(card.locator('.edit-result img'));
-  await expect(card.locator('figcaption')).toContainText('Variante 1');
-  await expect(card.locator('figcaption')).toContainText('1024 × 768');
-  for (const name of ['Original ansehen', 'Vergleichen', 'Erneut bearbeiten', 'In Bibliothek öffnen']) await expect(card.getByRole('button', { name, exact: true })).toBeVisible();
+  await expect(card.locator('.edit-result figcaption')).toContainText('Variante 1');
+  await expect(card.locator('.edit-result figcaption')).toContainText('1024 × 768');
+  for (const name of ['Original ansehen', 'Vorher/Nachher', 'Erneut bearbeiten', 'In Bibliothek öffnen']) await expect(card.getByRole('button', { name, exact: true })).toBeVisible();
   await expect(card.getByRole('link', { name: 'Herunterladen' })).toHaveAttribute('download', 'variante-1.png');
   await expect(page.locator('.attach')).toHaveCount(0);
   session = await sessionFromUrl();
@@ -189,8 +189,10 @@ await check('8 the checks and the settings of a version are shown, without inven
   await card.locator('.edit-checks summary').click();
   await expect(card.locator('.edit-checks')).toContainText('Die hochgeladene Vorlage wurde verwendet');
   await expect(card.locator('.edit-checks')).toContainText('Bearbeitungsmodus img2img ausgeführt');
-  await expect(card.locator('.edit-checks')).toContainText('Anatomie, Gesichtern oder Bildqualität findet nicht statt');
-  await card.locator('summary', { hasText: 'Einstellungen dieser Version' }).click();
+  await expect(card.locator('.edit-checks')).toContainText('Ob die Anweisung inhaltlich erfüllt ist, prüft das Studio nicht');
+  await expect(card.locator('.edit-validation')).toContainText('Technisch geprüft: bestanden');
+  await expect(card.locator('.edit-validation')).toContainText('Inhalt nicht automatisch geprüft');
+  await card.locator('summary', { hasText: 'Technische Details dieser Version' }).click();
   await expect(card.locator('.imgd-facts')).toContainText('Ändere nur die Beleuchtung');
   await expect(card.locator('.imgd-facts')).toContainText('MOSS SFT');
   await expect(card.locator('.imgd-facts')).toContainText('Seed');
@@ -198,7 +200,7 @@ await check('8 the checks and the settings of a version are shown, without inven
 });
 
 await check('9 the comparison shows original and result, switches versions and modes, and downloads', async () => {
-  await page.locator('.edit-card[data-state="completed"]').last().getByRole('button', { name: 'Vergleichen', exact: true }).click();
+  await page.locator('.edit-card[data-state="completed"]').last().getByRole('button', { name: 'Vorher/Nachher', exact: true }).click();
   const dialog = page.locator('#details');
   await expect(dialog.locator('.cmp-side img')).toHaveCount(2);
   await expect(dialog.locator('#cmp-left')).toHaveValue(/./);
@@ -250,8 +252,8 @@ await check('11 a result is edited again with an optional preset: a new variant 
   await send();
   await expect(page.locator('.edit-card[data-state="completed"]')).toHaveCount(2, { timeout: 40_000 });
   const card = page.locator('.edit-card[data-state="completed"]').last();
-  await expect(card.locator('figcaption')).toContainText('Variante 1.1');
-  await card.locator('summary', { hasText: 'Einstellungen dieser Version' }).click();
+  await expect(card.locator('.edit-result figcaption')).toContainText('Variante 1.1');
+  await card.locator('summary', { hasText: 'Technische Details dieser Version' }).click();
   await expect(card.locator('.imgd-facts')).toContainText('Anime · cel shading');
   await expect(card.locator('.imgd-facts')).toContainText('anime illustration');
   const versions = await api('GET', `/sessions/${session}/image-versions`);
@@ -299,16 +301,16 @@ await check('14 a local instruction without a marked area asks for one and does 
   await typeText('Entferne den Transporter im Hintergrund. Die Personen sollen unverändert bleiben.');
   await send();
   const dialog = page.locator('#details');
-  await expect(dialog).toContainText('brauche ich eine markierte Fläche');
-  await expect(dialog.getByRole('button', { name: 'Fläche markieren' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: /Ganzes Bild bearbeiten/ })).toBeVisible();
+  await expect(dialog).toContainText('benötigt eine Bereichsauswahl');
+  await expect(dialog.getByRole('button', { name: 'Bereich markieren' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /Globale Neugenerierung/ })).toBeVisible();
   assert.equal((await fake('reset')).posts, before, 'no job was started');
   await audit('needs-mask question');
   await shot('14-needs-mask');
 });
 
 await check('15 the mask editor: brush, size, undo, redo, clear, reset, zoom, pan, preview and the share of the marked area', async () => {
-  await page.locator('#details').getByRole('button', { name: 'Fläche markieren' }).click();
+  await page.locator('#details').getByRole('button', { name: 'Bereich markieren' }).click();
   const stage = page.locator('#mask-stage');
   await expect(stage).toBeVisible();
   await expect(page.locator('#mask-share')).toHaveText('Noch nichts markiert.');
@@ -364,7 +366,7 @@ await check('15 the mask editor: brush, size, undo, redo, clear, reset, zoom, pa
 
 await check('15b the way from the question to the job: mark the area in the editor, apply, and the edit starts as inpainting', async () => {
   await send();
-  await page.locator('#details').getByRole('button', { name: 'Fläche markieren' }).click();
+  await page.locator('#details').getByRole('button', { name: 'Bereich markieren' }).click();
   await expect(page.locator('#mask-stage')).toBeVisible();
   await page.waitForTimeout(600);                                                      // a late "close" of the question must not end the editor
   await expect(page.locator('#mask-stage')).toBeVisible();
@@ -374,13 +376,13 @@ await check('15b the way from the question to the job: mark the area in the edit
   await expect(page.locator('#details')).not.toBeVisible();
   await expect(page.locator('.edit-card').first()).toBeVisible({ timeout: 20_000 });
   await waitForResult();
-  await expect(page.locator('.edit-card[data-state="completed"]').last().locator('figcaption')).toContainText('inpaint');
+  await expect(page.locator('.edit-card[data-state="completed"]').last().locator('.edit-result figcaption')).toContainText('inpaint');
   await expect(page.locator('.attach')).toHaveCount(0);
   await fresh();
   await attach(await file('strasse2.png', 'image/png', 1600, 1200));
   await typeText('Entferne den Transporter im Hintergrund. Die Personen sollen unverändert bleiben.');
   await send();
-  await expect(page.locator('#details')).toContainText('brauche ich eine markierte Fläche');
+  await expect(page.locator('#details')).toContainText('benötigt eine Bereichsauswahl');
   await page.locator('#details').getByRole('button', { name: 'Abbrechen' }).click();
   await expect(page.locator('#prompt')).toHaveValue(/Transporter/);
   await expect(page.locator('.attach-chip img')).toBeVisible();
@@ -453,9 +455,9 @@ await check('16 the mask is exported on the pixels that were drawn, also after z
   await waitForResult();
   const card = page.locator('.edit-card[data-state="completed"]').last();
   await card.locator('.edit-checks summary').click();
-  await expect(card.locator('.edit-checks')).toContainText('Außerhalb der Markierung unverändert');
-  await expect(card.locator('.edit-checks')).toContainText('Markierung auf 1024×768 abgebildet');
-  await expect(card.locator('figcaption')).toContainText('inpaint');
+  await expect(card.locator('.edit-checks')).toContainText('außerhalb der Markierung Pixel für Pixel unverändert');
+  await expect(card.locator('.edit-checks')).toContainText('Auflösung und Seitenverhältnis wie das Original (1600×1200)');   // composed into the original, not left at the 1024-pixel working copy
+  await expect(card.locator('.edit-result figcaption')).toContainText('inpaint');
   await shot('16-inpaint-result');
 });
 
@@ -481,11 +483,11 @@ await check('17 the keyboard can place the brush and mark an area', async () => 
 await check('18 "Ganzes Bild bearbeiten" runs img2img and flags what an unmarked local edit cannot promise', async () => {
   await typeText('Entferne die Person rechts.');
   await send();
-  await page.locator('#details').getByRole('button', { name: /Ganzes Bild bearbeiten/ }).click();
+  await page.locator('#details').getByRole('button', { name: /Globale Neugenerierung/ }).click();
   await waitForResult();
   const card = page.locator('.edit-card[data-state="completed"]').last();
   await expect(card.locator('.edit-notes')).toContainText('Die Änderung gilt dem ganzen Bild');
-  await expect(card.locator('figcaption')).toContainText('img2img');
+  await expect(card.locator('.edit-result figcaption')).toContainText('img2img');
 });
 
 await check('18b after an unmarked local edit the card offers the exact way: the same text and source, with a marked area', async () => {
@@ -499,19 +501,22 @@ await check('18b after an unmarked local edit the card offers the exact way: the
   await expect(page.locator('#prompt')).toHaveValue('Entferne die Person rechts.');
   await send();
   await expect(page.locator('.edit-card[data-state="completed"]')).toHaveCount(2, { timeout: 40_000 });
-  await expect(page.locator('.edit-card[data-state="completed"]').last().locator('figcaption')).toContainText('inpaint');
+  await expect(page.locator('.edit-card[data-state="completed"]').last().locator('.edit-result figcaption')).toContainText('inpaint');
 });
 
-await check('19 the instruction decides: transparency and questions about the picture are refused with a reason, nothing starts', async () => {
+await check('19 transparency needs the subject marked and offers no global regeneration; questions about the picture are refused, nothing starts', async () => {
   await fresh();
   const posts = (await fake('reset')).posts;
   await attach(await file('freisteller.png', 'image/png', 1000, 800));
   await typeText('Mach den Hintergrund transparent.');
   await send();
-  await expect(page.locator('.message.assistant .prose').last()).toContainText('Alpha-Kanal', { timeout: 20_000 });
-  await expect(page.locator('.edit-card')).toHaveCount(0);
+  const dialog = page.locator('#details');
+  await expect(dialog).toContainText('markiere das Motiv, das erhalten bleiben soll');
+  await expect(dialog.getByRole('button', { name: 'Bereich markieren' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /Globale Neugenerierung/ })).toHaveCount(0);       // a model cannot make a real alpha channel
   assert.equal((await fake('reset')).posts, posts);
-  await expect(page.locator('.attach')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+  await page.locator('[data-action="remove-attachment"]').click();
   await attach(await file('frage.png', 'image/png', 1000, 800));
   await typeText('Was ist auf dem Bild zu sehen?');
   await send();
@@ -624,8 +629,8 @@ await check('26 advanced settings are optional and sent only when set', async ()
   await send();
   await waitForResult();
   const card = page.locator('.edit-card[data-state="completed"]').last();
-  await expect(card.locator('figcaption')).toContainText('1024 × 768');
-  await card.locator('summary', { hasText: 'Einstellungen dieser Version' }).click();
+  await expect(card.locator('.edit-result figcaption')).toContainText('1024 × 768');
+  await card.locator('summary', { hasText: 'Technische Details dieser Version' }).click();
   await expect(card.locator('.imgd-facts')).toContainText('Z-Image');
   await expect(card.locator('.imgd-facts')).toContainText('0.4');
 });
@@ -650,7 +655,7 @@ await check('28 accessibility: the composer with a picture, the result card and 
   await waitForResult();
   await audit('result card, mobile');
   await shot('28-mobile-result');
-  await page.locator('.edit-card[data-state="completed"]').first().getByRole('button', { name: 'Vergleichen', exact: true }).click();
+  await page.locator('.edit-card[data-state="completed"]').first().getByRole('button', { name: 'Vorher/Nachher', exact: true }).click();
   await audit('comparison, mobile');
   await shot('28-mobile-compare');
   await page.keyboard.press('Escape');
@@ -661,7 +666,140 @@ await check('28 accessibility: the composer with a picture, the result card and 
   await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
 });
 
-await check('29 no script errors on the way', async () => {
+// A dark blue mug on a brown table, a face and a white shirt: pixels that can be checked after a local recolouring.
+const mugPicture = (width, height) => page.evaluate(([w, h]) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const c = canvas.getContext('2d');
+  c.fillStyle = '#d6c8b2'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#80542e'; c.fillRect(0, h * .62, w, h * .38);
+  const body = c.createLinearGradient(w * .42, 0, w * .62, 0);
+  body.addColorStop(0, '#15244f'); body.addColorStop(.35, '#3a5a9a'); body.addColorStop(.5, '#aab2c4'); body.addColorStop(.6, '#2a4686'); body.addColorStop(1, '#101c40');
+  c.fillStyle = body; c.fillRect(w * .42, h * .36, w * .2, h * .42);
+  c.strokeStyle = '#1c2f66'; c.lineWidth = w * .02; c.beginPath(); c.ellipse(w * .63, h * .5, w * .035, h * .09, 0, -1.57, 1.57); c.stroke();
+  c.fillStyle = '#e0ac8c'; c.beginPath(); c.ellipse(w * .15, h * .3, w * .07, h * .13, 0, 0, 7); c.fill();
+  c.fillStyle = '#ececee'; c.fillRect(w * .05, h * .6, w * .22, h * .4);
+  return new Promise(resolve => canvas.toBlob(blob => blob.arrayBuffer().then(buffer => resolve(Array.from(new Uint8Array(buffer)))), 'image/png'));
+}, [width, height]);
+const markMug = async () => {                                   // a brush stroke zig-zag over the mug and its handle, drawn in the real editor
+  const stage = page.locator('#mask-stage');
+  await expect(stage).toBeVisible();
+  await page.locator('#mask-size').fill('40');
+  const rect = await stage.boundingBox();
+  const at = (x, y) => [rect.x + rect.width * x, rect.y + rect.height * y];
+  for (let row = 0; row <= 8; row += 1) {
+    const y = .38 + row * .05;
+    const [from, to] = row % 2 ? [.675, .43] : [.43, .675];
+    await page.mouse.move(...at(from, y)); await page.mouse.down();
+    await page.mouse.move(...at(to, y), { steps: 8 }); await page.mouse.up();
+  }
+};
+const pixel = (url, fx, fy) => page.evaluate(async ([address, x, y]) => {
+  const image = new Image();
+  image.src = address;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+  const c = canvas.getContext('2d');
+  c.drawImage(image, 0, 0);
+  return Array.from(c.getImageData(Math.round(canvas.width * x), Math.round(canvas.height * y), 1, 1).data);
+}, [url, fx, fy]);
+const REAL = 'Bearbeite das hochgeladene Bild.\n\nÄndere ausschließlich den dunkelblauen Kaffeebecher rechts auf dem Tisch in einen kräftig sonnengelben Becher.\n\n' +
+  'Behalte Form, Größe, Position, Henkel, Lichtreflexionen und Schatten des Bechers bei.\n\nAlle anderen Bildbereiche sollen möglichst unverändert bleiben. Besonders die beiden Personen, ihre Gesichter und der Hintergrund dürfen sich nicht verändern.';
+
+await check('29 the mug is recoloured locally: the studio asks for the area, no model is asked to draw, only the mug changes', async () => {
+  await fresh();
+  const mug = Buffer.from(await mugPicture(1200, 800));
+  await attach({ name: 'becher.png', mimeType: 'image/png', buffer: mug });
+  const posts = (await fake('reset')).posts;
+  await typeText(REAL);
+  await send();
+  const dialog = page.locator('#details');
+  await expect(dialog).toContainText('benötigt eine Bereichsauswahl');
+  await expect(dialog).toContainText('ohne Bildmodell');
+  await expect(dialog.getByRole('button', { name: /Globale Neugenerierung/ })).toBeVisible();
+  assert.equal((await fake('reset')).posts, posts, 'nothing was started');
+  await audit('needs-mask question for a recolour');
+  await dialog.getByRole('button', { name: 'Bereich markieren' }).click();
+  await markMug();
+  await shot('29-mug-mask');
+  await page.locator('[data-mask="apply"]').click();
+  const card = page.locator('.edit-card[data-engine="local"][data-state="completed"]').last();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  assert.equal((await fake('reset')).posts, posts, 'the image service was not asked to draw anything');
+  await loaded(card.locator('.edit-result img'));
+  await expect(card.locator('.edit-result figcaption')).toContainText('Lokale Bildverarbeitung');
+  await expect(card.locator('.edit-strip')).toContainText('Originalbild');
+  await expect(card.locator('.edit-strip')).toContainText('Bearbeiteter Bereich');
+  await expect(card.locator('.edit-wish')).toContainText('Gewünschte Änderung');
+  await expect(card.locator('.edit-validation')).toContainText('Technisch geprüft: bestanden');
+  await expect(card.locator('.edit-validation')).toContainText('Inhalt gemessen');
+  for (const name of ['Original ansehen', 'Vorher/Nachher', 'Erneut bearbeiten', 'Andere Farbe']) await expect(card.getByRole('button', { name, exact: true })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Stärker ändern' })).toHaveCount(0);                  // a local change has no strength to raise
+  await expect(card.getByRole('button', { name: /Anderes Ergebnis/ })).toHaveCount(0);                 // and no seed: the same input gives the same picture
+  await card.locator('.edit-checks summary').click();
+  await expect(card.locator('.edit-checks')).toContainText('Pixel für Pixel unverändert');
+  // The pixels: the mug is yellow now; face, shirt, wall and table are exactly what they were.
+  const session = await sessionFromUrl();
+  const versions = await api('GET', `/sessions/${session}/image-versions`);
+  const original = versions.find(v => v.kind === 'original'), result = versions.find(v => v.kind === 'edit');
+  assert.equal(result.size, '1200x800');
+  const [r, g, b] = await pixel(result.url, .45, .6);
+  assert.ok(r > 150 && g > 110 && b < 90 && r > b + 90, `mug centre is yellow, got ${[r, g, b]}`);
+  for (const [x, y] of [[.15, .3], [.15, .8], [.9, .1], [.9, .9], [.3, .7]]) {
+    assert.deepEqual(await pixel(result.url, x, y), await pixel(original.url, x, y), `pixel ${x},${y} is the original's`);
+  }
+  await shot('29-mug-result');
+  await audit('local recolour card');
+});
+
+await check('30 without a colour in the sentence the studio asks for one; a second colour is another version of the same area', async () => {
+  await fresh();
+  await attach({ name: 'becher2.png', mimeType: 'image/png', buffer: Buffer.from(await mugPicture(1200, 800)) });
+  await page.locator('[data-action="edit-mask"]').click();
+  await markMug();
+  await page.locator('[data-mask="apply"]').click();
+  await expect(page.locator('.attach-mask')).toBeVisible();
+  const posts = (await fake('reset')).posts;
+  await typeText('Färbe den Becher.');
+  await send();
+  const dialog = page.locator('#details');
+  await expect(dialog).toContainText('Welche Farbe soll es sein');
+  await audit('colour question');
+  await dialog.locator('#needs-color-input').fill('#cc2222');
+  await expect(dialog.locator('#needs-color-value')).toHaveText('#cc2222');
+  await dialog.getByRole('button', { name: 'Farbe übernehmen' }).click();
+  const card = page.locator('.edit-card[data-engine="local"][data-state="completed"]').last();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  assert.equal((await fake('reset')).posts, posts);
+  await card.locator('summary', { hasText: 'Technische Details dieser Version' }).click();
+  await expect(card.locator('.imgd-facts')).toContainText('#cc2222');
+  await expect(card.locator('.swatch')).toBeVisible();
+  await card.getByRole('button', { name: 'Andere Farbe', exact: true }).click();
+  await page.locator('#details #needs-color-input').fill('#2255cc');
+  await page.locator('#details').getByRole('button', { name: 'Farbe übernehmen' }).click();
+  await expect(page.locator('.edit-card[data-engine="local"][data-state="completed"]')).toHaveCount(2, { timeout: 20_000 });
+  const session = await sessionFromUrl();
+  const versions = (await api('GET', `/sessions/${session}/image-versions`)).filter(v => v.kind === 'edit');
+  assert.deepEqual(versions.map(v => v.label), ['Variante 1', 'Variante 2']);
+  assert.equal(new Set(versions.map(v => v.parent_id)).size, 1, 'both are variants of the same original');
+  assert.deepEqual(versions.map(v => v.params.plan.local.color), ['#cc2222', '#2255cc']);
+});
+
+await check('31 simple operations run at once without a mask, and the result is a new version', async () => {
+  await fresh();
+  const posts = (await fake('reset')).posts;
+  await attach(await file('drehen.png', 'image/png', 1200, 800));
+  await typeText('Drehe das Bild um 90 Grad nach rechts.');
+  await send();
+  const card = page.locator('.edit-card[data-engine="local"][data-state="completed"]').last();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await expect(card.locator('.edit-result figcaption')).toContainText('800 × 1200');
+  await expect(card.locator('.edit-validation')).toContainText('Inhalt gemessen');
+  assert.equal((await fake('reset')).posts, posts);
+});
+
+await check('32 no script errors on the way', async () => {
   assert.deepEqual(errors, []);
 });
 

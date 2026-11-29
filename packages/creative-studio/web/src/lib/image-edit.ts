@@ -16,16 +16,20 @@ export type Version = {
   state: 'original' | 'waiting' | 'running' | 'completed' | 'failed' | 'cancelled'; session_id: string; instruction: string;
   preset: { kind: string; id: string; name: string } | null; model: string | null; mode: string | null; size: string | null;
   params: { seed?: number; steps?: number; cfg_scale?: number; sampler?: string; strength?: number; feather?: number; prompt?: string;
-    negative_prompt?: string; seconds?: number | null; plan?: Plan };
+    negative_prompt?: string; seconds?: number | null; plan?: Plan; validation?: Validation };
   checks: Check[]; job_id: string | null; atelier_image_id: string | null; file_id: string | null; mask_id: string | null;
-  url: string | null; error: string | null; created: number; finished: number | null; download: string };
-export type Plan = { operation: string; scope: string; mode: string; model: string; model_name: string; model_reason: string; prompt: string;
+  url: string | null; error: string | null; created: number; finished: number | null; download: string;
+  engine: 'model' | 'local' | null; validation: Validation | null; mask_url: string | null; gallery_url: string | null };
+/** What was verified: the file (technical) and the wish itself (content). A model result never claims its content was checked. */
+export type Validation = { technical: 'passed' | 'warnings' | 'failed'; content: 'measured' | 'unchecked' | 'doubtful'; engine: 'model' | 'local' };
+export type Plan = { operation: string; scope: string; engine?: 'model' | 'local'; label?: string; mode: string; model: string; model_name: string; model_reason: string; prompt: string;
+  local?: { color?: string; color_word?: string | null; from_color?: string | null; from_word?: string | null; transform?: { kind: string } };
   negative_prompt: string; strength: number | null; feather: number | null; size: string; notes: string[]; mask_share: number | null;
   local_requested?: boolean;
   fit: { source_aspect: string; output_aspect: string; stretch_percent: number; crop: { percent: number } | null; scale: number } };
-export type Advanced = { model?: string; size?: string; prompt?: string; strength?: number; feather?: number; seed?: number };
-export type EditResult = { handled: true; id?: string; version_id?: string; status?: string; plan?: Plan; needs?: 'mask'; operation?: string;
-  source?: EditSource; refused?: string };
+export type Advanced = { model?: string; size?: string; prompt?: string; strength?: number; feather?: number; seed?: number; color?: string };
+export type EditResult = { handled: true; id?: string; version_id?: string; status?: string; plan?: Plan; needs?: 'mask' | 'color'; operation?: string;
+  purpose?: string; object?: string | null; color?: string | null; source?: EditSource; refused?: string };
 
 export const ACCEPT = 'image/png,image/jpeg,image/webp';
 const TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -64,6 +68,10 @@ export const imageErrors: Record<string, string> = {
   edit_advanced_invalid: 'Prüfe die erweiterten Einstellungen.',
   edit_request_conflict: 'Diese Anfrage wurde schon mit anderem Inhalt gesendet. Versuche es noch einmal.',
   edit_request_invalid: 'Die Anfrage ist unvollständig.',
+  local_tools_unavailable: 'Diese Änderung wird ohne Bildmodell lokal berechnet und braucht NumPy (python3-numpy) auf diesem Rechner. Sie ist deshalb nicht verfügbar.',
+  recolor_no_target: 'In der Markierung habe ich keine Fläche gefunden, deren Farbe sich ändern lässt. Markiere den Gegenstand genauer.',
+  transform_unclear: 'Das habe ich nicht eindeutig verstanden. Sage zum Beispiel „Drehe das Bild um 90 Grad nach rechts“, „Skaliere auf 50 %“ oder „Schneide auf 16:9 zu“.',
+  transform_size_invalid: 'Diese Größe ist nicht möglich (16 bis 8192 Pixel je Seite, höchstens 16 Megapixel).',
 };
 
 /** The notes of a plan, in words. Each one says what the edit does not promise. */
@@ -77,10 +85,12 @@ export const noteText: Record<string, string> = {
 };
 
 export const operationLabel: Record<string, string> = {
+  recolor: 'Farbe ändern', cutout: 'Freistellen', transform: 'Bild drehen, skalieren oder zuschneiden',
   remove: 'Objekt entfernen', replace: 'Objekt ersetzen', add: 'Objekt hinzufügen', fix: 'Detail korrigieren', style: 'Stil ändern',
   lighting: 'Licht oder Farben ändern', variation: 'Variante erstellen', generic: 'Bild bearbeiten',
 };
-export const modeLabel: Record<string, string> = { img2img: 'Bild neu gestalten (img2img)', inpaint: 'Fläche bearbeiten (Inpainting)' };
+export const modeLabel: Record<string, string> = { img2img: 'Bild neu gestalten (img2img)', inpaint: 'Fläche bearbeiten (Inpainting)',
+  recolor: 'Lokale Farbkorrektur (ohne KI-Modell)', cutout: 'Lokale Freistellung (ohne KI-Modell)', transform: 'Lokale Bildverarbeitung (ohne KI-Modell)' };
 
 export const state = {
   options: undefined as EditOptions | undefined,

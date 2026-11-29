@@ -19,7 +19,7 @@ import { applyLibraryFilter, attachmentsView, bindLibrary, docsView, galleryView
 import { TERMINAL, errorResolvers, mountTray, statusInfo, store as taskStore, taskHost, trayButton, typeLabel, type TaskRecord } from './tasks';
 import { projectTitle, routeIntent, suggestions, tools, type Intent, type Mode, type Tool } from './intent';
 import * as ie from './image-edit';
-import { advancedFields, compareMarkup, composerTray, editCard, needsMaskMarkup, userImages } from './image-edit-ui';
+import { advancedFields, compareMarkup, composerTray, editCard, needsColorMarkup, needsMaskMarkup, userImages } from './image-edit-ui';
 import { openMaskEditor } from './mask-editor';
 import { $, announce, button, describe, details, dialogForm, download, formatDate, iconButton, imageUrl, main, mark, markdown, plainTitle, safeImageId, showDialog, sourceLink, visualErrors } from './studio-ui';
 
@@ -1321,6 +1321,7 @@ async function submit(text: string, selection?: Intent, chosen?: { context_id?: 
 // ---- editing pictures ---------------------------------------------------------------------------------------------------
 let pendingEdit: { key: string; id: string } | undefined;      // the request id stays the same while the same input is sent again
 let needMask: { text: string } | undefined;
+let needColor: { text?: string; retry?: string } | undefined;
 type Compare = { root: string; left: string; right: string; mode: 'side' | 'slider'; zoomed: string };
 let cmpView: Compare | undefined;
 const newId = () => crypto.randomUUID().replaceAll('-', '');
@@ -1344,7 +1345,12 @@ async function submitEdit(text: string): Promise<Outcome> {
     if (epoch !== revision) return outcome;
     if (result.needs === 'mask' && result.source) {
       draft = text; outcome = 'pending'; needMask = { text };
-      showDialog('Fläche markieren?', needsMaskMarkup(result.source, result.operation));
+      showDialog('Bereich markieren?', needsMaskMarkup(result.source, result.operation, result.purpose, result.object));
+      return outcome;
+    }
+    if (result.needs === 'color') {
+      draft = text; outcome = 'pending'; needColor = { text };
+      showDialog('Welche Farbe?', needsColorMarkup(result.object));
       return outcome;
     }
     pendingEdit = undefined;
@@ -1352,7 +1358,8 @@ async function submitEdit(text: string): Promise<Outcome> {
     messages = await api.messages(sid);
     await ie.loadVersions(sid).catch(() => []);
     await refreshChatContext(sid, epoch);
-    announce(result.refused ? 'Die Anfrage wurde nicht ausgeführt. Die Begründung steht im Chat.' : 'Die Bildbearbeitung wurde gestartet.');
+    announce(result.refused ? 'Die Anfrage wurde nicht ausgeführt. Die Begründung steht im Chat.'
+      : result.status === 'completed' ? 'Die Bearbeitung ist fertig und geprüft.' : result.status === 'failed' ? 'Die Bearbeitung hat die Prüfung nicht bestanden.' : 'Die Bildbearbeitung wurde gestartet.');
   } catch (error) {
     if (epoch === revision) {
       outcome = 'failed';
@@ -1459,17 +1466,18 @@ function renderCompare(focus?: string) {
 }
 
 /** Repeats an edit. `stronger` keeps the seed and raises the strength by 0.2, so the reader sees what the setting does. */
-async function retryEdit(id: string, stronger = false) {
+async function retryEdit(id: string, stronger = false, advanced: ie.Advanced = {}) {
   const sid = session?.id;
   if (!sid) return;
   const strength = ie.versionOf(sid, id)?.params.strength;
+  const extra = { ...(stronger && typeof strength === 'number' ? { strength: Math.min(1, Math.round((strength + 0.2) * 100) / 100) } : {}), ...advanced };
   await post('/api/images/edit', { session_id: sid, request_id: newId(), retry_of: id, reseed: !stronger,
-    ...(stronger && typeof strength === 'number' ? { advanced: { strength: Math.min(1, Math.round((strength + 0.2) * 100) / 100) } } : {}) });
+    ...(Object.keys(extra).length ? { advanced: extra } : {}) });
   messages = await api.messages(sid);
   await ie.loadVersions(sid);
   renderTranscript();
   refreshJobs();
-  announce('Ein neuer Versuch mit anderem Seed wurde gestartet.');
+  announce(advanced.color ? 'Das Bild wurde mit der neuen Farbe bearbeitet.' : 'Ein neuer Versuch mit anderem Seed wurde gestartet.');
 }
 
 async function enqueue(kind: 'research' | 'image', text: string, retry?: { id: string; variant: boolean }) {
@@ -2841,7 +2849,24 @@ async function handle(action: string, value: string) {
       if (text) await submitEdit(text);
       break;
     }
-    case 'needs-mask-cancel': needMask = undefined; details.close(); $('#prompt')?.focus(); break;
+    case 'needs-mask-cancel': needMask = undefined; needColor = undefined; details.close(); $('#prompt')?.focus(); break;
+    case 'needs-color-apply': {
+      const color = $<HTMLInputElement>('#needs-color-input', details)?.value;
+      const pending = needColor;
+      needColor = undefined;
+      if (!color || !pending) break;
+      details.close();
+      if (pending.retry) { await retryEdit(pending.retry, false, { color }); break; }
+      ie.state.advanced = { ...ie.state.advanced, color };
+      if (pending.text) await submitEdit(pending.text);
+      break;
+    }
+    case 'edit-other-color': {
+      needColor = { retry: value };
+      const from = ie.versionOf(session?.id, value)?.params.plan?.local?.color;
+      showDialog('Welche Farbe?', needsColorMarkup(undefined, from ?? '#ffcc00'));
+      break;
+    }
     case 'services': {
       const available = await api.status();
       const upstream = available.upstream as Array<{ service: string; ok: boolean }>;
@@ -3045,6 +3070,7 @@ details.addEventListener('change', event => {
 details.addEventListener('input', event => {
   const field = event.target as HTMLInputElement;
   if (field.id === 'cmp-range') $<HTMLElement>('#cmp-over', details)!.style.clipPath = `inset(0 ${100 - Number(field.value)}% 0 0)`;
+  if (field.id === 'needs-color-input') { const out = $<HTMLOutputElement>('#needs-color-value', details); if (out) out.value = field.value; }
 });
 details.addEventListener('close', () => { cmpView = undefined; });
 // The editing options are read when the composer is first used, not at start-up: an extra request while the lists load only moves their timing.
