@@ -37,7 +37,14 @@ type QualityReceipt = { language: string; profile: string; skill_version?: strin
   audit: { completed: boolean; models: string[]; calls: number; limits: string[]; findings: { confirmed: number } };
   passes: Array<{ pass: number; accepted: boolean; reason?: string | null; applied: unknown[]; rejected: Array<{ error: string }> }>;
   recheck: { required: boolean; completed: boolean; remaining: Array<{ quote: string; issue: string }> };
-  final: { changed: boolean; confirmed_before: number; corrected: number; sha256_after: string } };
+  final: { changed: boolean; confirmed_before: number; corrected: number; sha256_after: string; sha256_before?: string };
+  status?: 'completed' | 'generation_failed';
+  generation?: { verdict: string; reasons: string[]; clean_prefix_words?: number | null } | null;
+  fidelity?: { verdict: string; improved: boolean; hard_failures: Array<{ check: string; detail: string }>; warnings: Array<{ check: string; detail: string }>;
+    length: { before: number; after: number; deviation: number } } | null;
+  report?: { overall: { score: number | null; pattern_weight_before?: number; pattern_weight_after?: number };
+    dimensions: Record<string, { score: number | null; basis: string; reason?: string }>;
+    findings: Array<{ quote: string; problem: string; reason: string; severity: string; suggestion: string; status: string; fixed: boolean }>; notes: string[] } };
 type Task = { status: string; project_id?: string; document_id?: string; error?: string; image?: ImageJob;
   knowledge?: { folders: string[]; entries: Array<{ title: string; status: string }> };
   quality?: QualityReceipt;
@@ -368,9 +375,29 @@ const passReason: Record<string, string> = { no_valid_edit: 'keine sichere Ände
   markup_changed: 'hätte Struktur verändert', quote_changed: 'hätte ein Zitat verändert', number_changed: 'hätte eine Zahl verändert', term_changed: 'hätte einen Namen verändert' };
 const profileLabel: Record<string, string> = { general: 'Allgemein', story: 'Erzähltext', dialogue: 'Dialog', article: 'Sachtext', essay: 'Essay',
   blog: 'Blog', technical: 'Technik', marketing: 'Werbetext' };
-function qualityDetails(q: QualityReceipt) {
+const dimensionLabel: Record<string, string> = { natural_language: 'Natürliche Sprache', ai_pattern_detection: 'KI-typische Muster', repetition: 'Wiederholungen',
+  grammar: 'Grammatik', clarity: 'Klarheit', voice_consistency: 'Stimmkonsistenz', instruction_following: 'Auftragstreue', factual_fidelity: 'Inhaltstreue',
+  narrative_continuity: 'Erzählkontinuität' };
+const severityLabel: Record<string, string> = { high: 'hoch', med: 'mittel', low: 'niedrig' };
+const fidelityLabel: Record<string, string> = { length: 'Länge', 'numbers-missing': 'fehlende Zahl', 'numbers-added': 'neue Zahl', 'names-missing': 'fehlender Name', 'names-added': 'neuer Name',
+  'quotes-changed': 'geänderte wörtliche Rede', vocabulary: 'Wortschatz', 'new-content': 'neuer Inhalt', order: 'Reihenfolge', repetition: 'mehr Wiederholung' };
+function qualityReport(q: QualityReceipt, documentId?: string) {
+  const r = q.report;
+  if (!r) return '';
+  const dimension = Object.entries(r.dimensions).map(([key, d]) =>
+    `<li>${esc(dimensionLabel[key] ?? key)}: ${d.score === null ? '<span class="muted">nicht gemessen</span>' : `<strong>${d.score}</strong>`}${d.score === null && d.reason ? ` <span class="muted">(${esc(d.reason)})</span>` : ''}</li>`).join('');
+  const items = r.findings.slice(0, 14).map(f => `<li><strong>${esc(severityLabel[f.severity] ?? f.severity)}</strong> · „${esc(f.quote)}“ – ${esc(f.problem)}${f.suggestion ? ` <span class="muted">Vorschlag: ${esc(f.suggestion)}</span>` : ''}${f.fixed ? ' <em>(korrigiert)</em>' : ''}</li>`).join('');
+  const checks = q.fidelity ? `<p>Gegenprüfung mit dem Original: ${q.fidelity.verdict === 'accept' ? 'bestanden' : 'abgelehnt'}${q.fidelity.hard_failures.length ? ' (' + q.fidelity.hard_failures.map(h => esc(fidelityLabel[h.check] ?? h.check)).join(', ') + ')' : ''}${q.fidelity.warnings.length ? ' · Hinweise: ' + q.fidelity.warnings.map(w => esc(fidelityLabel[w.check] ?? w.check)).join(', ') : ''}</p>` : '';
+  return `<details data-job-detail="quality-report"><summary>Prüfbericht</summary>
+    <p class="muted">Die Zahlen zählen Befunde. Sie sind kein Beleg für die Urheberschaft und keine Erkennungswahrscheinlichkeit.</p>
+    <ul>${dimension}</ul>${checks}
+    ${items ? `<p>Befunde (${r.findings.length}):</p><ol>${items}</ol>` : '<p>Keine Befunde.</p>'}
+    ${documentId && q.final.changed ? `<p class="editor-actions">${button('quality-original', 'Original ansehen', undefined, 'button quiet', documentId)}${button('quality-diff', 'Unterschiede', undefined, 'button quiet', documentId)}</p>` : ''}</details>`;
+}
+function qualityDetails(q: QualityReceipt, documentId?: string) {
+  const failed = q.status === 'generation_failed' ? `<p class="mc-error">Der Text ist ein Wiederholungsfehler des Modells (${esc((q.generation?.reasons ?? []).join('; '))}). Er wurde nicht bearbeitet und bleibt als Original erhalten${q.generation?.clean_prefix_words ? `; die ersten ${q.generation.clean_prefix_words} Wörter sind noch brauchbar` : ''}.</p>` : '';
   const skill = q.skills.map(s => s.name + ' ' + s.version).join(' · ') || 'kein Skill nachgewiesen';
-  return `<details data-job-detail="quality-receipt"><summary>Nachweis der Qualitätsprüfung</summary>
+  return failed + qualityReport(q, documentId) + `<details data-job-detail="quality-receipt"><summary>Nachweis der Qualitätsprüfung</summary>
     <ul><li>${esc(q.language)} · ${esc(profileLabel[q.profile] ?? q.profile)} · ${esc(skill)}</li>
     <li>${q.audit.completed ? 'Sprachprüfung abgeschlossen' : 'Sprachprüfung unvollständig'} · ${q.audit.calls} Modellaufruf${q.audit.calls === 1 ? '' : 'e'}${q.audit.models.length ? ' (' + esc(q.audit.models.join(', ')) + ')' : ''}</li>
     <li>${q.final.confirmed_before} bestätigt · ${q.final.corrected} korrigiert · ${q.recheck.remaining.length} offen</li>
@@ -454,7 +481,7 @@ function taskContent(id: string) {
       <p>Text gespeichert${writing?.diagnostics?.at(-1) ? ' · ' + writing.diagnostics.at(-1)!.validation.words + ' Wörter' : ''}</p>
       <div class="prose" lang="${doc.lang === 'en' ? 'en' : 'de'}">${markdown(doc.body)}</div>
       ${button('open-doc', 'Entwurf öffnen', 'text', 'button', doc.id)}</section>` : ''}
-    ${task.quality ? qualityDetails(task.quality) : ''}
+    ${task.quality ? qualityDetails(task.quality, task.document_id) : ''}
     ${review?.status === 'completed' ? `<p>${review.corrections ? `${review.corrections} Textbefund${review.corrections === 1 ? '' : 'e'} automatisch korrigiert.` :
       'Die Prüfung hat keinen Befund korrigiert.'}${review.remaining ? ` ${review.remaining} Hinweis${review.remaining === 1 ? '' : 'e'} bleib${review.remaining === 1 ? 't' : 'en'} offen.` : ''}</p>` : ''}
     ${review?.status === 'failed' ? '<p>' + esc(taskFailure(review.error) || 'Die Prüfung konnte nicht abgeschlossen werden.') + '</p>' : ''}
@@ -576,6 +603,7 @@ function transcript() {
         ${editing ? '' : button('version-latest', isUser ? 'Zur aktuellen Fassung' : 'Zur aktuellen Version', undefined, 'button quiet', version!.group)}</div>` : ''}
       ${m.content && !['image', 'image-edit', 'research', 'chat-task', 'comparison'].includes(String(kind)) ? `<div class="prose"${kind === 'production-job' && validId(meta.job_id) ? ` data-job-label="${meta.job_id}"` : ''}>${isUser ? '<p class="user-text">' + esc(m.content) + '</p>' : markdown(m.content, !meta.model, true)}</div>` : ''}
       ${isUser ? userImages(meta, ie.versions.get(session?.id ?? '')) : ''}
+      ${meta.generation_collapse ? '<p class="mc-error">Das Modell ist beim Schreiben in eine Wiederholungsschleife geraten und wurde gestoppt. Der Text bis dahin bleibt erhalten; sende den Auftrag erneut, wenn du eine vollständige Antwort möchtest.</p>' : ''}
       ${meta.unverified_production ? `<p>In diesem Chat stehen Platzhalter aus Modellantworten. Für diese Antworten gibt es keinen belegten Produktionsabschluss.
         ${meta.saved_chapters === 0 ? 'Die Texte stehen im Chatverlauf. Es sind keine Kapitel als Dokumente gespeichert.' : ''}</p>` : ''}
       ${attachment}${regen?.id === m.id ? (regen.failed ? regenerationFailureMarkup(m.id, regen.failed) : regenerationMarkup()) : ''}${regenChoice?.id === m.id ? regenerationChoiceMarkup(m.id, regenChoice.info) : ''}
@@ -2099,6 +2127,27 @@ function renderComparisonDialog(id: string, run?: string, focus?: string) {
   } else showDialog('Modellvergleich', markup, true);
 }
 
+async function qualityView(action: string, documentId: string) {
+  try {
+    const list = await json<Array<{ id: string; version: number; note?: string; origin?: string }>>(`/api/documents/${documentId}/versions`);
+    const ordered = [...list].sort((a, b) => b.version - a.version);
+    const finalIndex = ordered.findIndex(item => (item.note ?? '').startsWith('Human Writing'));
+    const original = finalIndex >= 0 ? ordered[finalIndex + 1] : undefined;
+    if (!original) { announce('Die Originalfassung wurde nicht gefunden.'); return; }
+    const [before, after] = await Promise.all([json<{ body: string }>(`/api/documents/${documentId}/versions/${original.id}`), api.document(documentId)]);
+    if (action === 'quality-original') {
+      showDialog('Originalfassung', `<p class="muted">Die Fassung vor der Qualitätsprüfung, unverändert gespeichert (Version ${original.version}).</p><div class="mc-original" tabindex="0">${esc(before.body)}</div>`, true);
+      return;
+    }
+    const { diffWordsWithSpace } = await import('diff');
+    const parts = diffWordsWithSpace(before.body, after.body, { timeout: 200, maxEditLength: 4000 }) ?? [];
+    showDialog('Unterschiede', `<p class="muted">Gelöscht ist durchgestrichen, Neues ist unterstrichen.</p>
+      <div class="mc-original qd" tabindex="0">${parts.map(part => part.added ? `<ins>${esc(part.value)}</ins>` : part.removed ? `<del>${esc(part.value)}</del>` : esc(part.value)).join('')}</div>`, true);
+  } catch (error) {
+    announce(describe(error, 'Die Fassungen konnten nicht geladen werden.'));
+  }
+}
+
 async function modelsAction(action: string, value: string) {
   const show = (busy = '') => {
     const registry = md.registry.value;
@@ -2816,6 +2865,7 @@ async function handle(action: string, value: string) {
       void comparisonAction(action, value);
       break;
     case 'models-open': case 'model-default': case 'model-verify': void modelsAction(action, value); break;
+    case 'quality-original': case 'quality-diff': void qualityView(action, value); break;
     case 'research-options': toolsOptions('research'); break;
     case 'image-options': toolsOptions('image'); break;
     case 'game-role':

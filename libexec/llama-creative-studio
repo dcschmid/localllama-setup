@@ -1268,6 +1268,15 @@ def rendered_writing(payload, context):
     return applied
 
 
+def collapse_of(text):
+    """The repetition check of the Human Writing skill on generated prose: a dict with the reasons when the text is a generation collapse, else None."""
+    try:
+        report = quality_tools().repetition.analyse(text)
+    except (PlanError, AttributeError):
+        return None
+    return report if report["collapse"] else None
+
+
 def model_reply(payload, context, lang, mode, timeout=240):
     with _llm_lock:
         rendered_writing(payload, context)
@@ -1277,6 +1286,17 @@ def model_reply(payload, context, lang, mode, timeout=240):
         gpu_log("llm", payload["model"], "acquire", mode)
         try:
             _, answer = http_json(ROUTER + "/v1/chat/completions", "POST", payload, timeout=timeout)
+            prose = "response_format" not in payload and mode in ("generate", "rewrite")
+            looped = collapse_of(((answer.get("choices") or [{}])[0].get("message") or {}).get("content") or "") if prose else None
+            if looped:
+                # One calm retry (more repetition penalty, another seed). A second collapse is a failure, not another attempt.
+                gpu_log("llm", payload["model"], "generation_collapse", "; ".join(looped["reasons"])[:200])
+                retry = {**payload, "repeat_penalty": max(float(payload.get("repeat_penalty", 1.0)), 1.2), "seed": int(time.time()) % 2**31}
+                _, answer = http_json(ROUTER + "/v1/chat/completions", "POST", retry, timeout=timeout)
+                again = collapse_of(((answer.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+                if again:
+                    gpu_log("llm", payload["model"], "generation_collapse", "retry failed: " + "; ".join(again["reasons"])[:180])
+                    raise PlanError("generation_collapse")
         finally:
             gpu_log("llm", payload["model"], "release", mode)
     choice = (answer.get("choices") or [{}])[0]
@@ -1415,6 +1435,14 @@ def production_model(lang, role, prompt, tokens, schema=None, *, domain="story")
         try:
             with ACTIVITY.model_request(alias, role, prompt_tokens, limit) as request:
                 _, answer = http_json(ROUTER + "/v1/chat/completions", "POST", payload, timeout=limit)
+                looped = collapse_of(((answer.get("choices") or [{}])[0].get("message") or {}).get("content") or "") if not schema and role in ("write", "rewrite") else None
+                if looped:
+                    gpu_log("story-production", alias, "generation_collapse", "; ".join(looped["reasons"])[:200])
+                    payload.update(repeat_penalty=1.2, seed=int(time.time()) % 2**31)
+                    _, answer = http_json(ROUTER + "/v1/chat/completions", "POST", payload, timeout=limit)
+                    if collapse_of(((answer.get("choices") or [{}])[0].get("message") or {}).get("content") or ""):
+                        gpu_log("story-production", alias, "generation_collapse", "retry failed")
+                        raise PlanError("generation_collapse")
                 if request is not None:
                     reply = ((answer.get("choices") or [{}])[0].get("message") or {}).get("content")
                     request.update(completion_tokens=(answer.get("usage") or {}).get("completion_tokens"),
@@ -2084,7 +2112,17 @@ def quality_tools():
 QUALITY_GENRE = {"story": "fiction", "dialogue": "fiction", "article": "editorial", "essay": "editorial"}
 
 
-def quality_ask(lang, profile):
+AUDITORS = ("human-audit", "research-code", "story", "vain", "vesper", "orion")
+
+
+def quality_auditor():
+    """The router alias that reads and judges texts. human-audit (the Gemory weights with the Human Writing template) is the default; the
+    environment can name another registered model. Writing and judging are separate calls, so the auditor need not be the writer."""
+    chosen = os.environ.get("CREATIVE_STUDIO_AUDITOR", "human-audit")
+    return chosen if chosen in AUDITORS else "human-audit"
+
+
+def quality_ask(lang, profile, auditor=None):
     """The model transport of the central quality pipeline: the Human Writing rules with the loaded skill references.
 
     Every role uses one router alias and one writing mode, so all calls of a run share the same system prompt and the
@@ -2093,10 +2131,13 @@ def quality_ask(lang, profile):
     genre = QUALITY_GENRE.get(profile.name, "general")
     tag = "editorial" if genre == "general" else genre
 
+    alias = auditor if auditor in AUDITORS else quality_auditor()
+    templated = alias == "human-audit"        # only the Human Writing profile reads the mode tag; other models get the plain request
+
     def ask(role, prompt, schema, tokens):
         answer, evidence, finish = model_reply({
-            "model": "human-audit", "stream": False, "temperature": 0 if role in ("proofread", "choose") else .2,
-            "max_tokens": tokens, "messages": [{"role": "user", "content": f"[{lang}][rewrite][{tag}]\n" + prompt}],
+            "model": alias, "stream": False, "temperature": 0 if role in ("proofread", "choose") else .2,
+            "max_tokens": tokens, "messages": [{"role": "user", "content": (f"[{lang}][rewrite][{tag}]\n" if templated else "") + prompt}],
             "chat_template_kwargs": {"enable_thinking": False, "writing_genre": "fiction" if genre == "fiction" else "editorial",
                                      "writing_mode": "rewrite"},
             "response_format": {"type": "json_schema", "schema": schema}},
@@ -2111,13 +2152,17 @@ def quality_ask(lang, profile):
     return ask
 
 
-def quality_run(text, lang, *, kind, locale=None, terms=(), constraints=None, auto_correct=True, progress=None):
+def quality_run(text, lang, *, kind, locale=None, terms=(), constraints=None, auto_correct=True, progress=None, auditor=None):
     """Run the central pipeline on a text. The same entry point serves every writing workflow."""
     profile = quality.profile_for(kind)
-    pipeline = quality.Pipeline(quality_ask(lang, profile), quality_tools(), lang, locale=locale, kind=kind, terms=terms,
+    pipeline = quality.Pipeline(quality_ask(lang, profile, auditor), quality_tools(), lang, locale=locale, kind=kind, terms=terms,
                                 constraints=constraints, skill_version=skill_version(), progress=progress,
                                 max_passes=quality.MAX_PASSES if auto_correct else 0)
     return pipeline.run(text)
+
+
+def _no_model(role, prompt, schema, tokens):
+    raise PlanError("quality_model_unavailable")
 
 
 def quality_note(info, receipt):
@@ -2616,6 +2661,11 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             collected = []
             aborted = False
+            looped, checked = None, 0
+            try:
+                repetition = quality_tools().repetition
+            except PlanError:
+                repetition = None
             try:
                 for line in upstream:
                     self.wfile.write(b"%x\r\n" % len(line) + line + b"\r\n")
@@ -2629,6 +2679,13 @@ class Handler(BaseHTTPRequestHandler):
                                     collected.append(delta)
                         except json.JSONDecodeError:
                             pass
+                    if repetition is not None and not looped and len(collected) - checked >= 120:
+                        checked = len(collected)
+                        looped = repetition.live("".join(collected))
+                        if looped:
+                            # The model is stuck in a loop: stop it instead of letting it fill the output budget. The text so far is kept.
+                            gpu_log("llm", payload.get("model", "?"), "generation_collapse", f"{looped['reason']}: {looped['sample'][:80]}")
+                            break
             except (BrokenPipeError, ConnectionResetError):
                 self.close_connection = True
                 aborted = True
@@ -2644,13 +2701,13 @@ class Handler(BaseHTTPRequestHandler):
             session_id, role = persist
             with _lock, db() as conn:
                 try:
-                    store_message(conn, session_id, role, "".join(collected), {"model": payload.get("model"), **meta})
+                    store_message(conn, session_id, role, "".join(collected), {"model": payload.get("model"), **meta, **({"generation_collapse": looped} if looped else {})})
                 except organizer.OrganizerError:
                     # A stream can contain stale links to images deleted before it started.
                     text = re.sub(r"/api/images/files/([a-f0-9]{32})",
                                   lambda match: "" if organizer.purged_image(conn, match[1]) else match[0],
                                   "".join(collected))
-                    store_message(conn, session_id, role, text, {"model": payload.get("model"), **meta})
+                    store_message(conn, session_id, role, text, {"model": payload.get("model"), **meta, **({"generation_collapse": looped} if looped else {})})
         # A client requesting Connection: close still expects the final chunk.
         try:
             self.wfile.write(b"0\r\n\r\n")
@@ -2787,21 +2844,25 @@ class Handler(BaseHTTPRequestHandler):
             if comparison_active():
                 raise cmodels.ModelError("comparison_running", 409)
             original = run["text"]
+            spec = cmodels.TEST_BY_ID.get(conn.execute("SELECT test_id FROM comparisons WHERE id=?", (identifier,)).fetchone()[0] or "")
+            kind = {"story": "story", "game": "dialogue", "dialogue": "dialogue", "rewrite": "article"}.get(spec["kind"], "story") if spec else "story"
             if action == "audit":
-                report = style_audit(original, "en", "fiction")
-                lines = [f"- line {f.get('line')}: {f.get('rule')} ({f.get('severity')}): {f.get('excerpt')} - {f.get('why')}" for f in report.get("findings", [])]
-                body_text = "Human-writing audit (rule matches, detection only; the original output is unchanged)\n\n" + ("\n".join(lines) or "No findings.")
-                meta = {"tool": "human-writing lint_text.py", "skill_version": report.get("skill_version"), "categories": report.get("categories"), "findings": len(lines)}
+                # Rules only: no model is loaded, so the audit is fast, reproducible and cannot swap the GPU under a running comparison.
+                outcome = quality.Pipeline(_no_model, quality_tools(), "en", kind=kind, skill_version=skill_version(), max_passes=0).run(original)
+                receipt = outcome["receipt"]
+                body_text = quality.audit_text(receipt)
+                meta = {"tool": "human-writing quality pipeline (rules only)", "skill_version": receipt["skill_version"], "status": receipt["status"],
+                        "report": receipt["report"], "generation": receipt["generation"], "profile": receipt["profile"]}
             else:
-                prompt = ("Revise the following English text so it reads as natural, fluent prose. Keep every fact, name, event and the order of events; "
-                          "remove generic phrases and repeated sentence patterns; keep the voices of the characters. Return only the revised text.\n\n" + original)
                 try:
-                    revised, evidence, finish = story_model("en", "rewrite", prompt, 8192)
+                    outcome = quality_run(original, "en", kind=kind, auto_correct=True, constraints=None)
                 except (PlanError, OSError, ValueError) as exc:
                     raise cmodels.ModelError("revision_failed", 502) from exc
-                body_text = revised
-                meta = {"model": evidence.get("model"), "skill_version": evidence.get("skill_version"), "finish_reason": finish,
-                        "lint_after": style_audit(revised, "en", "fiction").get("categories")}
+                receipt = outcome["receipt"]
+                body_text = outcome["text"]
+                meta = {"tool": "human-writing quality pipeline", "skill_version": receipt["skill_version"], "status": receipt["status"], "changed": outcome["changed"],
+                        "report": receipt["report"], "fidelity": receipt["fidelity"], "passes": receipt["passes"], "models": receipt["audit"]["models"],
+                        "sha256_before": receipt["final"]["sha256_before"], "sha256_after": receipt["final"]["sha256_after"]}
             with _lock, conn:
                 conn.execute("INSERT INTO comparison_variants(id,run_id,kind,body,meta,created) VALUES(?,?,?,?,?,?)",
                              (uuid.uuid4().hex, run_id, action, body_text, json.dumps(meta), cmodels.now()))
@@ -3782,11 +3843,11 @@ class Handler(BaseHTTPRequestHandler):
                 or len(doc["body"]) > 200_000 or not isinstance(locale, (str, type(None)))
                 or not isinstance(terms, list) or len(terms) > 30
                 or any(not isinstance(term, str) or not 0 < len(term) <= 80 for term in terms)
-                or body.get("lang", "auto") not in ("auto", "de", "en")):
+                or body.get("lang", "auto") not in ("auto", "de", "en") or body.get("auditor") not in (None, *AUDITORS)):
             return self._json({"error": "quality_request_invalid"}, 422)
         try:
             lang = editorial_language(doc["body"], doc["lang"], body.get("lang", "auto"))
-            outcome = quality_run(doc["body"], lang, kind=kind, locale=locale, terms=terms, auto_correct=mode == "fix")
+            outcome = quality_run(doc["body"], lang, kind=kind, locale=locale, terms=terms, auto_correct=mode == "fix", auditor=body.get("auditor"))
         except PlanError as exc:
             return self._json({"error": str(exc)}, 502 if str(exc).startswith(("writing_template", "writing_skill")) else 422)
         except (OSError, ValueError, KeyError, StopIteration):
@@ -4993,8 +5054,12 @@ def serve_data():
     threading.Thread(target=task_worker, daemon=True, name="chat-task").start()
     threading.Thread(target=story_worker.run, daemon=True, name="story").start()
     global compare_worker
+    try:
+        repetition = quality_tools().repetition
+    except PlanError:
+        repetition = None                                    # the skill is missing: runs are not checked for collapse, and doctor says so
     compare_worker = cmodels.Worker(db, _lock, _llm_lock, router=ROUTER, http_json=http_json, files=MODEL_FILES, skills_dir=SKILLS,
-                                    wait_for_resources=compare_resources, gpu_log=gpu_log)
+                                    wait_for_resources=compare_resources, gpu_log=gpu_log, repetition=repetition, opener=lambda request, timeout: open_upstream(request, timeout))
     threading.Thread(target=compare_worker.run, daemon=True, name="model-comparison").start()
     production_thread = threading.Thread(target=production_worker.run, daemon=True, name="story-production")
     production_thread.start()

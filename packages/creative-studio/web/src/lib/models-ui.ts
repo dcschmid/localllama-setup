@@ -24,6 +24,7 @@ const FAILURE: Record<string, string> = {
   model_load_failed: 'Das Modell ließ sich nicht laden.',
   model_unload_failed: 'Das vorige Modell ließ sich nicht entladen. Es wurde deshalb kein zweites geladen.',
   context_mismatch: 'Der Server stellt nicht den vollen Kontext von 262.144 Tokens bereit. Das Modell wurde nicht benutzt; der Kontext wird nie verkleinert.',
+  generation_collapse: 'Das Modell ist in eine Wiederholungsschleife geraten und wurde gestoppt. Der Text bis dahin ist als Original gespeichert, wird aber nicht als Ergebnis gewertet. Es gab keinen stillen zweiten Versuch.',
   generation_interrupted: 'Das Modell hat mitten im Text abgebrochen. Ein abgeschnittener Text wird nicht als Ergebnis gespeichert.',
   generation_failed: 'Die Erzeugung ist fehlgeschlagen.',
   empty_output: 'Das Modell hat keinen Text geliefert.',

@@ -765,8 +765,10 @@ def set_state(conn, identifier):
 class Worker:
     """Runs queued comparisons one model at a time. Restart-safe: a run that was interrupted starts again from its request."""
 
-    def __init__(self, db, lock, llm_lock, *, router, http_json, files, skills_dir, wait_for_resources, gpu_log=lambda *_: None, store_message=None):
+    def __init__(self, db, lock, llm_lock, *, router, http_json, files, skills_dir, wait_for_resources, gpu_log=lambda *_: None, store_message=None,
+                 repetition=None, opener=None):
         self.db, self.lock, self.llm_lock = db, lock, llm_lock
+        self.repetition, self.opener = repetition, opener      # hw_repetition of the Human Writing skill; the studio's loopback-only opener
         self.router, self.http_json, self.files, self.skills_dir = router, http_json, files, skills_dir
         self.wait_for_resources, self.gpu_log, self.store_message = wait_for_resources, gpu_log, store_message
         self.current = None
@@ -836,10 +838,11 @@ class Worker:
                 return
             self.one(identifier, run)
 
-    def fail(self, run_id, code, state="failed", metrics=None):
+    def fail(self, run_id, code, state="failed", metrics=None, text=None, reason=None):
+        """A failed run. ``text`` keeps what was written up to the failure (a collapse is kept for diagnosis, never presented as a result)."""
         with self.lock, self.db() as conn:
-            conn.execute("UPDATE comparison_runs SET state=?,error=?,finished=?,metrics=COALESCE(?,metrics) WHERE id=?",
-                         (state, code, now(), json.dumps(metrics) if metrics else None, run_id))
+            conn.execute("UPDATE comparison_runs SET state=?,error=?,finished=?,metrics=COALESCE(?,metrics),text=COALESCE(?,text),finish_reason=COALESCE(?,finish_reason) WHERE id=?",
+                         (state, code, now(), json.dumps(metrics) if metrics else None, text, reason, run_id))
 
     def one(self, identifier, run):
         conn = self.db()
@@ -885,7 +888,19 @@ class Worker:
                 with self.lock, self.db() as c:
                     c.execute("UPDATE comparison_runs SET state='generating',request=?,config=? WHERE id=?", (json.dumps(payload), json.dumps(config), run["id"]))
                 generation_started = time.monotonic()
-                result = stream_chat(self.router, payload, cancel=lambda: self.cancelled(identifier))
+                collapse = {}
+                checked = [0]
+
+                def watch(text):
+                    # A loop is stopped as soon as it is clear, so the run does not spend the whole output budget on it. Not retried here:
+                    # a model comparison must show what each model really does.
+                    if self.repetition is not None and not collapse and len(text) - checked[0] >= 600:
+                        checked[0] = len(text)
+                        found = self.repetition.live(text)
+                        if found:
+                            collapse.update(found)
+
+                result = stream_chat(self.router, payload, cancel=lambda: self.cancelled(identifier) or bool(collapse), on_text=watch, opener=self.opener)
                 seconds = time.monotonic() - generation_started
             except ModelError as exc:
                 self.fail(run["id"], exc.code, "cancelled" if exc.code == "cancelled" else "failed", {"peaks": peaks.stop()})
@@ -897,6 +912,11 @@ class Worker:
                 self.gpu_log("compare", run["alias"], "release", identifier)
         measured = peaks.stop()
         text = result["text"].strip()
+        if collapse:
+            diagnosis = {**metrics_from(result, seconds, load, measured, text), "collapse": collapse}
+            self.gpu_log("compare", run["alias"], "generation_collapse", f"{collapse.get('reason')}: {collapse.get('sample', '')[:80]}")
+            self.fail(run["id"], "generation_collapse", "failed", diagnosis, text=text, reason="collapse")
+            return
         if result["cancelled"]:
             self.fail(run["id"], None, "cancelled")
             return
@@ -907,6 +927,14 @@ class Worker:
             # The stream ended without the server's closing block: the model broke off. A cut text is not stored as a result.
             self.fail(run["id"], "generation_interrupted", "failed", metrics_from(result, seconds, load, measured, text))
             return
+        if self.repetition is not None:
+            analysis = self.repetition.analyse(text)
+            if analysis["collapse"]:
+                diagnosis = {**metrics_from(result, seconds, load, measured, text), "collapse": {"reason": "; ".join(analysis["reasons"]), "evidence": analysis["evidence"][:3],
+                                                                                              "clean_prefix_words": analysis["clean_prefix_words"]}}
+                self.gpu_log("compare", run["alias"], "generation_collapse", "; ".join(analysis["reasons"])[:200])
+                self.fail(run["id"], "generation_collapse", "failed", diagnosis, text=text, reason=result["finish_reason"])
+                return
         spec = TEST_BY_ID.get(header["test_id"] or "")
         auto = auto_scores(text, self.skills_dir, spec["words"] if spec else None)
         with self.lock, self.db() as c:

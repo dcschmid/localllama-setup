@@ -479,6 +479,21 @@ class SeamTests(unittest.TestCase):
         self.assertEqual(quality.sentence_around("Nur ein Satz ohne Punkt", 4, 7), "Nur ein Satz ohne Punkt")
 
 
+SUBJECTS = ["Der Hafenmeister", "Die Schneiderin", "Ein alter Fischer", "Die Lehrerin", "Der Bäcker", "Ein junger Maler", "Die Schaffnerin", "Der Uhrmacher", "Die Nachbarin"]
+VERBS = ["zählte", "versteckte", "reparierte", "vermisste", "beobachtete", "verkaufte", "zeichnete", "trug", "suchte"]
+OBJECTS = ["drei rostige Schlüssel", "einen zerrissenen Fahrplan", "die letzten Kerzen", "ein winziges Messingrad", "zwei verregnete Briefe", "den schweren Koffer",
+           "eine blaue Schürze", "das alte Fernglas", "vier frische Brote"]
+PLACES = ["am Ufer", "im Keller", "vor dem Bahnhof", "hinter der Kirche", "auf dem Dachboden", "neben dem Brunnen", "unter der Brücke", "in der Werkstatt", "am Markt"]
+
+
+def varied(index):
+    """A different, ordinary sentence for every index: nine nouns, verbs, objects and places combined so that no phrase repeats."""
+    syllables = ["ka", "ri", "mo", "bel", "vu", "na", "tho", "lis", "dre", "pan", "sol", "jen"]
+    name = (syllables[index % 12] + syllables[(index // 12 + 3 * index) % 12] + syllables[(index // 7 + 5) % 12]).capitalize()
+    return (f"{name}, {SUBJECTS[index % 9]}, {VERBS[(index * 4 + index // 9) % 9]} {OBJECTS[(index * 2 + index // 7) % 9]} {PLACES[(index * 5 + index // 5) % 9]}, "
+            f"als Tag {index % 28 + 1} im {['Frühling', 'Sommer', 'Herbst', 'Winter'][index % 4]} begann.")
+
+
 class WindowTests(unittest.TestCase):
     def test_windows_are_ordered_slices_that_map_back_to_the_text(self):
         long = "Ein langer Satz folgt dem anderen. " * 120
@@ -492,7 +507,7 @@ class WindowTests(unittest.TestCase):
             self.assertTrue(all(len(window) <= quality.WINDOW_LIMIT + 400 for _, window in parts))
 
     def test_a_short_paragraph_is_audited_on_its_own_context_not_with_the_whole_text(self):
-        paragraphs = [f"Absatz {i} erzählt etwas über das Thema und enthält mehrere vollständige Sätze für den Test. " * 3 for i in range(8)]
+        paragraphs = [" ".join(varied(i * 5 + j) for j in range(5)) for i in range(8)]
         editor = Editor()
         run("\n\n".join(paragraphs), "de", "general", editor)
         audits = [prompt for role, prompt in editor.calls if role == "audit"]
@@ -501,7 +516,7 @@ class WindowTests(unittest.TestCase):
 
     def test_an_unchanged_paragraph_is_not_audited_again_after_a_repair(self):
         def paragraph(name, extra=""):
-            return f"{name}: " + " ".join(f"Satz {number} dieses Teils steht ordentlich geschrieben da." for number in range(1, 24)) + extra
+            return f"{name}: " + " ".join(varied(number + 300 * ("Erster Teil", "Mittlerer Teil", "Letzter Teil").index(name)) for number in range(1, 15)) + extra
         first, last = paragraph("Erster Teil"), paragraph("Letzter Teil")
         middle = paragraph("Mittlerer Teil", " Wegen den vielen Pendlern bleibt die Werkstatt lange offen.")
         text = "\n\n".join((first, middle, last))

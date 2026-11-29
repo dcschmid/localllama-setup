@@ -25,6 +25,7 @@ class FakeRouter:
         self.delay = 0.0                   # seconds per streamed chunk
         self.max_loaded = 0
         self.requests = []                 # every chat request body, in order
+        self.chunks = {}                   # alias -> words streamed so far (to see that a runaway was stopped early)
         self.lock = threading.Lock()
         self.text = lambda alias, _payload: f"{alias} wrote a short story. “We should go,” she said. He did not move. The light changed twice before anyone spoke."
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
@@ -128,6 +129,7 @@ class FakeRouter:
                             self.wfile.write(b"0\r\n\r\n")
                             raise ConnectionAbortedError
                         write({"choices": [{"delta": {"content": word + ("" if index == len(words) - 1 else " ")}}]})
+                        router.chunks[alias] = router.chunks.get(alias, 0) + 1
                         if router.delay:
                             time.sleep(router.delay)
                     write({"choices": [{"delta": {}, "finish_reason": "stop"}]})

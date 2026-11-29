@@ -23,7 +23,7 @@ import creative_studio_story as story
 from creative_studio_plan import PlanError, check_text
 from creative_studio_production import WaitForResource, array, dump, enum, fields
 
-VERSION = 1
+VERSION = 2
 MAX_PASSES = 2
 BATCH = 8
 CHOICES = 24   # replacement findings judged per audit, one short call each
@@ -58,7 +58,7 @@ VARIANT_RULES = {
 }
 
 AI_PATTERNS = frozenset(("signposting", "promotional-inflation", "synthetic-enthusiasm", "empty-conclusion", "pseudo-profundity"))
-MECHANICAL = frozenset(("punctuation", "repetition"))
+MECHANICAL = frozenset(("punctuation", "repetition", "consistency"))
 GLUE = frozenset(("generic-transition", "hedging"))
 
 
@@ -110,7 +110,8 @@ STRUCTURE_TERMS = ("quote", "code", "link", "number", "term", "markup")
 QUOTE = re.compile(r'„[^“\n]+“|“[^”\n]+”|"[^"\n]+"|«[^»\n]+»|»[^«\n]+«|‚[^‘\n]+‘|‘[^’\n]+’')
 NUMBER = re.compile(r"\d+(?:[.,:/-]\d+)*")
 # Structural observations without a safe local repair, and a join that the mechanical repair already owns.
-SKIPPED_RULES = frozenset(("rhythm", "formatting", "enthusiasm-punct", "damaged-join"))
+SKIPPED_RULES = frozenset(("rhythm", "formatting", "enthusiasm-punct", "damaged-join", "collapse", "repeated-line", "variant-mix", "dash-density",
+                           "intensifier"))
 digest = correction.digest
 
 
@@ -132,6 +133,10 @@ class Tools:
     fiction: object   # fiction_audit: anchoring, mechanical local repairs and the patch contract
     language: object  # hw_text: protected spans, word counts, language detection, German orthography
     rules: object     # hw_rules: the pattern registry that detects generic AI phrasing
+    repetition: object = None   # hw_repetition: repetition and generation-collapse detection
+    fidelity: object = None     # hw_fidelity: does a revision still say what the original said
+    variant: object = None      # hw_variant: American or British spelling
+    scoring: object = None      # hw_report: the density score over all findings
 
 
 def load_tools(root):
@@ -140,13 +145,17 @@ def load_tools(root):
     sys.path.insert(0, str(directory))
     try:
         import fiction_audit
+        import hw_fidelity
+        import hw_repetition
+        import hw_report
         import hw_rules
         import hw_text
+        import hw_variant
     except ImportError as exc:
         raise PlanError("writing_skill_missing:human-writing") from exc
     finally:
         sys.path.remove(str(directory))
-    return Tools(fiction_audit, hw_text, hw_rules)
+    return Tools(fiction_audit, hw_text, hw_rules, hw_repetition, hw_fidelity, hw_variant, hw_report)
 
 
 def spans_of(text, tools):
@@ -369,6 +378,7 @@ class Pipeline:
         self.skill_version = skill_version
         self.max_passes = max(0, min(MAX_PASSES, max_passes))
         self.calls, self.limits, self.cache = [], [], {}
+        self.generation = None
 
     # ---- model transport -----------------------------------------------------
     def ask(self, role, prompt, schema, tokens):
@@ -384,7 +394,7 @@ class Pipeline:
     def audit(self, text):
         """Deterministic rules, mechanical repairs, orthography and the language-model audit, all verified."""
         protected = spans_of(text, self.tools)
-        findings = self.rule_findings(text) + self.local_findings(text) + self.orthography(text)
+        findings = self.rule_findings(text) + self.local_findings(text) + self.variant_findings(text) + self.orthography(text)
         model = self.model_findings(text)
         findings += model["findings"]
         for item in findings:
@@ -438,6 +448,26 @@ class Pipeline:
                           "issue": check["issue"], "correction": check["correction"], "quote": check["quote"],
                           "start": check["start"], "end": check["end"], "status": "confirmed", "severity": "note",
                           "method": "human-writing:local_quality", "edit": edit})
+        return found
+
+    def variant_findings(self, text):
+        """Spellings that break the variant of an English text, with the exact repair. Quoted speech is never touched."""
+        if self.lang != "en" or self.tools.variant is None:
+            return []
+        report = self.tools.variant.analyse(text)
+        if report["variant"] != "mixed":
+            return []
+        target = report["dominant"]
+        found = []
+        for word, entry in report["minority"].items():
+            for match in re.finditer(r"\b" + re.escape(word) + r"\b", text, re.I):
+                better = self.tools.variant.convert(match[0], target)
+                if better:
+                    found.append({"source": "local", "rule_category": "consistency", "category": "consistency",
+                                  "issue": f"The text is written in {target}; this is {'British' if target == 'en-US' else 'American'} spelling.",
+                                  "correction": better, "quote": match[0], "start": match.start(), "end": match.end(), "status": "confirmed",
+                                  "severity": "note", "method": "human-writing:variant",
+                                  "edit": {"before": match[0], "after": better, "start": match.start()}})
         return found
 
     def orthography(self, text):
@@ -800,6 +830,11 @@ class Pipeline:
         old, new = seams(before), seams(after)
         if any(new[name] > old[name] for name in SEAMS):
             return False, "seam_damaged"
+        if self.tools.fidelity is not None and self.lang == "en":
+            judged = self.tools.fidelity.compare(before, after, lang=self.lang, max_length_deviation=None,
+                                                  strict_quotes=True, strict_names=True)
+            if judged["verdict"] == "reject":
+                return False, "fidelity_" + judged["hard_failures"][0]["check"]
         was = [f for f in reports[before]["findings"] if f["automatic"]]
         now = [f for f in reports[after]["findings"] if f["automatic"]]
         introduced = [f for f in now if f["quote"] and not present(f["quote"], before)]
@@ -812,6 +847,14 @@ class Pipeline:
         original, current = text, text
         started = time.time()
         self.progress("validating")
+        self.generation = self.tools.repetition.analyse(text) if self.tools.repetition is not None else None
+        if self.generation and self.generation["collapse"]:
+            # A collapsed generation is not edited: the loop is a generation failure, not a style problem. The original stays as it is.
+            empty = {"findings": [], "llm_completed": False, "windows": 0}
+            out = self.finalize(original, original, empty, empty, [], time.time() - started)
+            out["receipt"]["status"] = "generation_failed"
+            out["receipt"]["audit"]["limits"].append("generation_collapse")
+            return out
         report = self.audit(current)
         first = report
         reports = {current: report}
@@ -878,7 +921,97 @@ class Pipeline:
                       "sha256_before": digest(original),
                       "sha256_after": digest(final), "seconds": round(seconds, 2)},
         }
+        receipt["status"] = "completed"
+        receipt["generation"] = self.generation
+        receipt["fidelity"] = self.tools.fidelity.compare(original, final, lang=self.lang, max_length_deviation=0.10) if (
+            self.tools.fidelity is not None and self.lang == "en" and final != original) else None
+        receipt["report"] = self.editorial_report(original, final, first, last, open_items, passes)
         return {"text": final, "changed": final != original, "receipt": receipt, "remaining": remaining}
+
+    # ---- the quality report ------------------------------------------------------
+    SEVERITY_OF = {"grammar": "high", "punctuation": "med", "repetition": "med", "consistency": "med", "naturalness": "med", "style": "low"}
+
+    def editorial_report(self, original, final, first, last, open_items, passes):
+        """Dimensions, findings and what was done, read off the texts and the audit. Nothing here proves who wrote the text: it counts findings.
+        A dimension the studio could not measure says so and gives no number."""
+        words = max(len(self.tools.language.words(final)), 1)
+        rules = self.tools.rules
+        scan = rules.scan(final, self.lang, max_findings=400)
+        weights = {"high": 3, "med": 2, "low": 1}
+
+        def weighted(categories):
+            return sum(weights[rules.RULES[f.rule][1]] for f in scan if rules.RULES[f.rule][0] in categories and f.rule not in SKIPPED_RULES)
+
+        def score(weight, scale=None):
+            return max(0, 100 - round(100 * weight / max(scale or words / 4, 8)))
+
+        generation = self.generation or {}
+        repetition = {"clean": 100, "refrain": 90, "repetitive": 55, "collapse": 0}.get(generation.get("verdict", "clean"), 100)
+        grammar_open = sum(1 for f in open_items.values() if f["category"] in ("grammar", "punctuation") and f["status"] == "confirmed")
+        overall_scan = self.tools.scoring.scores(scan, words)["overall"] if self.tools.scoring is not None else None
+        fidelity = self.tools.fidelity.compare(original, final, lang=self.lang) if self.tools.fidelity is not None and self.lang == "en" else None
+        dimensions = {
+            "natural_language": {"score": score(weighted({"filler", "generic-transition", "synthetic-enthusiasm", "consistency"}) + 3 * grammar_open),
+                                 "basis": "rule findings and open grammar findings in the final text"},
+            "ai_pattern_detection": {"score": score(weighted(AI_PATTERNS | {"artificial-contrast", "formulaic-structure", "emotional-overstatement"})),
+                                     "basis": "generic phrasing, empty conclusions, contrast frames, stock emotions (weighted by severity)"},
+            "repetition": {"score": repetition, "basis": f"verdict of the repetition check on the original: {generation.get('verdict', 'not checked')}"},
+            "grammar": {"score": max(0, 100 - 25 * grammar_open), "basis": f"{grammar_open} confirmed grammar or punctuation finding(s) still open"},
+            "clarity": {"score": score(weighted({"signposting", "hedging", "overexplaining"})), "basis": "signposting, hedging and over-explaining"},
+            "voice_consistency": {"score": None, "basis": "not measured by rules alone", "reason": "needs a reader; the audit reports voice findings in the list"},
+            "instruction_following": {"score": None, "basis": "not measured", "reason": "the caller gave no word or format target to check"
+                                      if not self.constraints else "see the constraint check"},
+            "factual_fidelity": ({"score": 100 if fidelity["verdict"] == "accept" else 0, "basis": "numbers, names, quotes, order and length against the original"}
+                                 if fidelity and final != original else
+                                 {"score": None, "basis": "not measured", "reason": "no revision was made, or no source text to compare with"}),
+            "narrative_continuity": {"score": None, "basis": "not measured", "reason": "needs the story bible and the earlier chapters"},
+        }
+        measured = [d["score"] for d in dimensions.values() if d["score"] is not None]
+        findings = []
+        for f in first["findings"]:
+            if f["status"] == "info" and f["source"] == "rule":
+                continue
+            severity = (rules.RULES[f["rule"]][1] if f.get("rule") in rules.RULES else self.SEVERITY_OF.get(f["category"], "low"))
+            findings.append({"id": f.get("id"), "quote": f["quote"][:160], "problem": f["issue"][:200],
+                             "reason": (f.get("verification") or f.get("method") or "")[:200], "severity": severity,
+                             "suggestion": (f.get("replacement") or f.get("correction") or "")[:200], "status": f["status"],
+                             "fixed": not present(f["quote"], final) if f["quote"] else False})
+        before_scan = rules.scan(original, self.lang, max_findings=400) if original != final else scan
+        overall_before = self.tools.scoring.scores(before_scan, max(len(self.tools.language.words(original)), 1))["overall"] if self.tools.scoring is not None else None
+        return {"overall": {"score": min(round(sum(measured) / len(measured)), overall_scan) if measured and overall_scan is not None else None,
+                            "rule_density_before": overall_before, "rule_density_after": overall_scan,
+                            "pattern_weight_before": sum(weights[rules.RULES[f.rule][1]] for f in before_scan if f.rule not in SKIPPED_RULES | {"rhythm"}),
+                            "pattern_weight_after": sum(weights[rules.RULES[f.rule][1]] for f in scan if f.rule not in SKIPPED_RULES | {"rhythm"}),
+                            "basis": "average of the measured dimensions, capped by the density of rule findings in the final text"},
+                "dimensions": dimensions, "findings": findings[:60], "passes": len(passes),
+                "notes": ["The numbers count findings. They are not evidence of who wrote the text and not a detector probability.",
+                          "A text is not pushed towards 100: findings that are style choices are reported and left alone."]}
+
+
+def audit_text(receipt):
+    """The report of a run as plain text: dimensions, generation check and every finding with passage, problem, reason, severity and suggestion."""
+    report = receipt.get("report") or {}
+    out = ["Human-writing audit" + (" (rules only; the original output is unchanged)" if not receipt["audit"]["completed"] else ""), ""]
+    generation = receipt.get("generation") or {}
+    if generation:
+        out.append(f"Generation check: {generation.get('verdict', 'not checked')}" + (" - " + "; ".join(generation["reasons"]) if generation.get("reasons") else ""))
+    overall = (report.get("overall") or {}).get("score")
+    out.append(f"Overall (counted findings, not a measure of authorship): {overall if overall is not None else 'not measured'}")
+    for name, item in (report.get("dimensions") or {}).items():
+        label = name.replace("_", " ")
+        out.append(f"- {label}: {item['score'] if item['score'] is not None else 'not measured'}" + (f" ({item['reason']})" if item.get("reason") else ""))
+    out.append("")
+    findings = report.get("findings") or []
+    out.append(f"Findings: {len(findings)}")
+    for f in findings:
+        out.append(f"- [{f['severity']}] \"{f['quote']}\"")
+        out.append(f"  problem: {f['problem']}")
+        if f.get("reason"):
+            out.append(f"  reason: {f['reason']}")
+        if f.get("suggestion"):
+            out.append(f"  suggestion: {f['suggestion']}")
+    out += ["", *report.get("notes", [])]
+    return "\n".join(out)
 
 
 def summary(receipt):

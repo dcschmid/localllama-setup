@@ -344,6 +344,34 @@ class Comparison(unittest.TestCase):
         self.assertEqual(runs_by_model(again)["vesper"]["state"], "completed")
         self.assertEqual(runs_by_model(again)["vain"]["text"], by_model["vain"]["text"])       # finished texts stayed
 
+    def test_a_looping_model_is_stopped_early_kept_for_diagnosis_and_not_retried(self):
+        loop = "The workshop was quiet. Clara waited.\n\n\"Why won't you tell me?\"\n\n" + "\"I'm not talking.\"\n\n" * 4000
+        self.router.text = lambda alias, _payload: loop if alias == "story" else f"{alias} wrote a short story. \u201cWe should go,\u201d she said. He did not move."
+        before = len(self.router.requests)
+        found = self.studio.wait(self.start())
+        run = runs_by_model(found)["gemory"]
+        self.assertEqual((run["state"], run["error"]), ("failed", "generation_collapse"))
+        self.assertIn("I'm not talking", run["text"])                                         # what was written is kept, as the original
+        self.assertLess(self.router.chunks["story"], 3000)                                     # stopped long before the end of the 4000 lines
+        self.assertEqual(len([r for r in self.router.requests[before:] if r["model"] == "story"]), 1)     # no silent second attempt
+        self.assertIn("collapse", run["metrics"])
+        self.assertEqual(found["state"], "partial")
+        for other in ("hauhau", "vain", "vesper", "orion"):
+            self.assertEqual(runs_by_model(found)[other]["state"], "completed")
+        self.assertEqual(self.router.max_loaded, 1)
+
+    def test_an_audit_variant_is_a_rules_only_report_stored_apart_from_the_original(self):
+        found = self.studio.wait(self.start(test_id="E"))
+        run = found["runs"][0]
+        updated = next(r for r in self.studio.call(f"/comparisons/{found['id']}/runs/{run['id']}/audit", {})["runs"] if r["id"] == run["id"])
+        variant = updated["variants"][0]
+        self.assertEqual(updated["text"], run["text"])
+        self.assertIn("Human-writing audit", variant["body"])
+        self.assertIn("rules only", variant["body"])
+        self.assertIsNotNone(variant["meta"]["report"]["dimensions"]["natural_language"]["score"])
+        self.assertEqual(variant["meta"]["status"], "completed")
+        self.assertEqual([m for m in self.router.requests if m["model"] == "human-audit"], [])    # the audit did not call any model
+
     def test_empty_output_is_a_failure_not_a_result(self):
         self.router.empty.add("orion")
         found = self.studio.wait(self.start())
@@ -527,6 +555,18 @@ class ChatIntegration(unittest.TestCase):
         self.assertEqual(self.studio.error("/models/default", {"model_id": "gpt"})[0], 400)
         self.studio.call("/models/default", {"model_id": None})
         self.assertIsNone(self.studio.call("/sessions/" + self.studio.chat("third"))["writer_model"])
+
+    def test_a_looping_chat_answer_is_stopped_and_marked(self):
+        self.router.text = lambda alias, _payload: "She looked at him.\n" + "\"I'm not talking.\"\n" * 4000
+        sid = self.studio.chat()
+        request = urllib.request.Request(self.studio.url + "/api/chat", json.dumps({"model": "vain", "session_id": sid,
+                                         "messages": [{"role": "user", "content": "Write a scene."}]}).encode(), {"Content-Type": "application/json"})
+        urllib.request.urlopen(request, timeout=30).read()
+        stored = self.messages(sid)[-1]
+        self.assertEqual(stored["role"], "assistant")
+        self.assertIn("generation_collapse", stored["meta"])
+        self.assertIn("same line", stored["meta"]["generation_collapse"]["reason"])
+        self.assertLess(self.router.chunks["vain"], 4000)
 
     def test_the_human_writing_profiles_keep_their_tag(self):
         sid = self.studio.chat()

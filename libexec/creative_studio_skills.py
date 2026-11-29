@@ -83,6 +83,8 @@ def resolve(root, language, domain, phase, *, lane="combined"):
         references = [f"style-{language}"]
         if phase in ("audit", "rewrite"):
             references += ["patterns-core", "fidelity-rules"]
+            if language == "en":
+                references.append("editorial-profiles-en")
         if phase in ("generate", "audit", "rewrite"):
             references.append("quality-gates")
             if domain == "story":

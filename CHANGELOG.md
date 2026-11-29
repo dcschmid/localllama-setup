@@ -1,4 +1,18 @@
 # Changelog
+## 2026.11-editorial-en - Englische Redaktionsprüfung
+
+- Neu im zentralen Skill `human-writing` 1.4.0 (`~/dev/github/skillset`): `hw_repetition` (Wiederholungs- und Generation-Collapse-Erkennung, Kehrreim gegen Schleife), `hw_fidelity` (Gegenprüfung einer
+  Überarbeitung: Zahlen, Namen, wörtliche Rede, Reihenfolge, Wortschatz, Länge, Wiederholung), `hw_variant` (amerikanisch oder britisch), mehr englische Muster (gestapelte Verstärker, selbstbeantwortete Fragen,
+  erbauliche Schlusssätze, Standardgefühle, Gedankenstrich-Dichte, „paradigm shift“, „rich tapestry“, „delve“, „leverage“ …), dichtebasierte Bewertung (Test E von 98 auf 17 von 100, ein kollabierter Text auf 10) und
+  `references/editorial-profiles-en.md`.
+- Neu in der Studio-Pipeline (Version 2): Wiederholungsschutz vor dem Audit (ein kollabierter Text wird nicht bearbeitet, kostet keinen Modellaufruf, Receipt `status: generation_failed`), Gegenprüfung jeder Korrektur
+  mit `hw_fidelity` (harter Fehler verwirft die Korrektur, das Original bleibt), mechanische Reparatur gemischter Schreibweise, strukturierter Bericht (`receipt.report`: Dimensionen, Befunde mit Stelle, Problem, Begründung,
+  Schweregrad und Vorschlag; nicht Messbares steht als „nicht gemessen“ da).
+- Neu: Generation-Collapse-Schutz im Chat-Stream (Abbruch, Text bleibt, Hinweis), in Schreibaufträgen (ein ruhiger zweiter Versuch, dann Fehler `generation_collapse`) und im Modellvergleich (Abbruch, Lauf `failed`, Text
+  und Diagnose bleiben, kein stiller zweiter Versuch).
+- Geändert: Der Audit eines Modellvergleichs läuft nur mit Regeln (kein Modell, keine GPU) und die überarbeitete Fassung nutzt die Pipeline; beides liegt als Variante neben dem unveränderten Original. Der Prüfer ist wählbar
+  (`CREATIVE_STUDIO_AUDITOR`, Parameter `auditor`). Die Chat-Karte zeigt Prüfbericht, „Original ansehen“ und „Unterschiede“.
+- Dokumentation: `docs/creative-studio/QUALITY_PIPELINE.md` (englische Redaktionsprüfung). Tests: `creative-studio-editorial-en.py` (16), Skill `tests/test_repetition_fidelity.py` (34), `creative-studio-editorial-real.py` (echte Läufe).
 ## 2026.11-model-comparison - Fünf Gemma-4-Modelle wählbar, Modellvergleich im Chat
 
 - Neu: Drei weitere Gemma-4-26B-A4B-Modelle (Vain, Vesper, Orion; zusammen 51,6 GB, Revision, Größe und SHA-256 gegen Hugging Face geprüft) neben HauhauCS und Gemory.

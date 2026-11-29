@@ -404,7 +404,9 @@ class PlanningTests(unittest.TestCase):
         skills = runpy.run_path(str(ROOT / "libexec/creative_studio_skills.py"))
         for language in ("de", "en"):
             context = skills["resolve"](root, language, "story", "plan")
-            self.assertEqual(context.versions, {"human-writing": "1.3.0", "story-writing": "1.0.0"})
+            declared = {name: re.search(r"(?m)^\s+version:\s*['\"]?([0-9.]+)", (root / name / "SKILL.md").read_text(encoding="utf-8"))[1]
+                        for name in ("human-writing", "story-writing")}       # the versions the installed skills declare, not a fixed number
+            self.assertEqual(context.versions, declared)
             self.assertEqual(sorted(context.rules), sorted([
                 "human-writing/SKILL.md", f"human-writing/references/style-{language}.md", "story-writing/SKILL.md",
                 "story-writing/references/story-bible.md", "story-writing/references/story-planning.md"]))

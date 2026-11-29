@@ -39,3 +39,6 @@
 .mm-model { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-2) var(--space-3); background: var(--surface); }
 .mm-model h3 { margin: 0; font-size: var(--text-lg, 1.1rem); display: flex; flex-wrap: wrap; gap: .4rem; align-items: baseline; }
 .mm-model > p { margin: .3rem 0; font-size: var(--text-sm); }
+
+.qd ins { text-decoration: underline; background: var(--accent-wash); }
+.qd del { text-decoration: line-through; color: var(--muted); }

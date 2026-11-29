@@ -116,6 +116,71 @@ Fällt das Modell aus, meldet das Receipt `audit.completed: false` mit dem Grund
 - Faktische Richtigkeit prüft sie nicht. Das tut die Belegprüfung der Artikelproduktion.
 - Stilentscheidungen (Rhythmus, Satzbau-Muster) werden gemeldet, aber nicht automatisch geändert.
 
+## Englische Redaktionsprüfung (seit Pipeline 2, Skill 1.4.0)
+
+Die Pipeline ist weiterhin eine Komponente: `libexec/creative_studio_quality.py` im Studio und der Skill `human-writing` im zentralen Repository
+`~/dev/github/skillset`. Der Skill liefert alle Regeln und Messungen (`hw_rules`, `hw_repetition`, `hw_fidelity`, `hw_variant`, `hw_report`), das Studio ruft sie
+über `load_tools()` auf. Es gibt keine zweite Implementierung.
+
+```
+Original → Audit → gezielte Korrektur → Gegenprüfung → Bericht
+```
+
+**Original bleibt Original.** Das Studio speichert den erzeugten Text als Dokumentversion; die korrigierte Fassung wird eine neue Version mit Notiz
+(`Human Writing …, sha256 …`). Das Receipt (`result.quality`) trägt SHA-256 von Vor- und Endfassung, alle Befunde, jeden Durchlauf, die Gegenprüfung und das Modell.
+Im Chat öffnen „Original ansehen“ und „Unterschiede“ (Wortvergleich) die beiden Fassungen. Zurückgehen geht über die Versionen des Dokuments.
+
+### Was zusätzlich geprüft wird (Englisch)
+
+| Bereich | Mittel | Wirkung |
+|---|---|---|
+| KI-typische Muster | Regelregister mit Dichte- und Kontextlogik: Eröffnungsfloskeln, leere Schlüsse, Kontrastgerüste, Übergangsleim, Werbesprache, gestapelte Verstärker, selbstbeantwortete Fragen, erbauliche Schlusssätze, Standardgefühle („heart pounded“, „shiver ran down“), Gedankenstrich-Dichte | Befund mit Stelle, Begründung, Schweregrad; automatisch korrigiert nur, was das Profil erlaubt |
+| Natürliches Englisch | Korrekturlauf des Modells, Sprachaudit mit blindem Vergleich, mechanische Reparaturen | exakte Satz- oder Spanänderungen, jede wird gegengeprüft |
+| Spielart | `hw_variant`: amerikanische und britische Schreibweisen aus Paaren, die nur in einer Variante richtig sind (`grey`, `check`, `program` zählen nie) | gemischte Schreibweise wird mechanisch auf die vorherrschende Variante gebracht, wörtliche Rede bleibt |
+| Wiederholung | `hw_repetition`: gleiche Zeilen in Folge, kreisende Blöcke, identische Absätze, Sechs-Wort-Wiederholung, Kompression, kein neuer Wortschatz im letzten Drittel | Urteil `clean`, `refrain`, `repetitive` oder `collapse` mit Beleg; ein Kehrreim ist kein Fehler |
+| Inhaltstreue der Korrektur | `hw_fidelity`: Zahlen, Namen, wörtliche Rede, Wortschatz, Reihenfolge der Punkte, Wiederholung, Länge | eine Korrektur mit hartem Fehler wird verworfen, das Original bleibt; „verbessert“ gilt nur, wenn das gewichtete Musterergebnis fiel oder ein Wiederholungsproblem verschwand |
+
+**Länge:** „about the same length“ heißt Ziel 10 %. Eine Abweichung darüber ist eine Warnung (Füllwörter zu streichen verkürzt einen Text), über 25 % wird die
+Korrektur abgelehnt. Innerhalb der Pipeline sind Satzkorrekturen durch ihr eigenes Änderungsbudget begrenzt.
+
+### Textarten
+
+Die Profile aus der Tabelle oben gelten für Englisch unverändert; `references/editorial-profiles-en.md` im Skill liefert dem Audit die Prüfpunkte je Art
+(Erzähltext, lange Prosa, NPC-Dialog und Game Narrative, Artikel und Devlog, Website-Texte, Rewrite-Aufträge). Erzähltext und Dialog ändern nichts am Stil: Rhythmus,
+Fragmente, Kehrreime und Dialekt bleiben, wörtliche Rede ist geschützt. Artikel und Essays nutzen den strengen Patch-Vertrag: Jede Behauptung bleibt, deshalb
+werden Floskelsätze mit Aussage dort gemeldet und nicht umgeschrieben. Blog, Devlog und allgemeine Texte erlauben das Umschreiben eines Floskelsatzes,
+sofern Zahlen, Namen und Zitate gleich bleiben. Die Pipeline erfindet nie Erfahrungen, Messwerte, Quellen oder Zitate; fehlt ein Beleg, steht der Befund im Bericht.
+
+### Wiederholungsschutz (Generation Collapse)
+
+* Der Chat-Stream, die Schreibaufträge und die Modellvergleiche prüfen die Ausgabe laufend (`hw_repetition.live`, alle paar hundert Zeichen). Eine Schleife wird
+  abgebrochen, statt das ganze Ausgabebudget zu füllen; der Text bis dahin bleibt gespeichert (Chat: `meta.generation_collapse`).
+* **Schreibaufträge** (Geschichte, Kapitel, Artikel): ein ruhiger zweiter Versuch (höhere Wiederholungsstrafe, anderer Seed); kollabiert auch er, scheitert der Auftrag mit
+  `generation_collapse` und die Ursache steht im GPU-Protokoll (`gpu_log`, Ereignis `generation_collapse`). Keine weiteren Versuche.
+* **Modellvergleich:** kein zweiter Versuch, nie unbemerkt. Der Lauf ist `failed` mit `generation_collapse`, der Text bleibt als Original, die Diagnose (Grund, Beleg, brauchbare
+  Wörter vor der Schleife) steht in den Messwerten. Er zählt nicht als Ergebnis.
+* **Qualitätsprüfung:** ein kollabierter Text wird nicht bearbeitet und kostet keinen Modellaufruf; das Receipt hat `status: generation_failed`.
+* Code in Markdown-Blöcken und Szenentrenner (`***`) zählen nicht als Wiederholung.
+
+### Bericht
+
+`result.quality.report`: `overall` (Zahl aus dem Durchschnitt der gemessenen Dimensionen, begrenzt durch die Dichte der Regelbefunde; dazu die absolute Befundsumme vor
+und nach der Korrektur), `dimensions` (natürliche Sprache, KI-typische Muster, Wiederholungen, Grammatik, Klarheit, Stimmkonsistenz, Auftragstreue, Inhaltstreue, Erzählkontinuität)
+und `findings` mit Stelle, Problem, Begründung, Schweregrad, Vorschlag, Status und ob korrigiert. **Eine Dimension, die die Regeln nicht messen können (Stimme, Auftragstreue ohne
+Vorgabe, Kontinuität ohne Story-Bibel), steht als „nicht gemessen“ mit Grund da und bekommt keine Zahl.** Die Zahlen zählen Befunde; sie sind kein Beleg für Urheberschaft und
+keine Erkennungswahrscheinlichkeit. Ein Text wird nicht auf 100 getrieben.
+
+### Prüfmodell
+
+Der Prüfer ist ein eigener Aufruf: Schreiben und Beurteilen sind getrennt. Standard ist `human-audit` (Gemory-Gewichte mit dem Human-Writing-Profil). Mit
+`CREATIVE_STUDIO_AUDITOR=research-code` (HauhauCS) oder im Aufruf `auditor` können die anderen Modelle prüfen (`story`, `vain`, `vesper`, `orion`). Es ist immer nur ein
+großes Modell geladen; ein Wechsel zwischen Schreiber und Prüfer lädt das andere Modell nach.
+
+### Modellvergleich bleibt fair
+
+Originale werden nie angefasst. Die Funktion „Human-Writing-Audit“ eines Vergleichs läuft nur mit Regeln (kein Modell, keine GPU) und legt den Bericht als Variante neben das
+Original; „Überarbeitete Fassung“ führt die Pipeline aus und legt das Ergebnis als zweite Variante ab. Menschliche Bewertungen gehören zum Original. Kein Modell sieht die Ausgabe eines anderen.
+
 ## Tests
 
 `python3 tests/creative-studio-quality.py` deckt zwölf voneinander unabhängige Texte ab (Deutsch und Englisch: Beschreibung,
