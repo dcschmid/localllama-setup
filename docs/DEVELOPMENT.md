@@ -1,9 +1,9 @@
 # Development & maintenance
 
 - Validate changes: `bash -n` + `shellcheck` + `bash tests/unit.sh` +
-  `python3 .github/links.py`; CI mirrors the same gates (GitHub Actions,
-  `ci.yml`). CUDA/Fedora integration lanes stay local: GPU results must come
-  from the real laptop, so CI never fakes them and never downloads GGUFs.
+  `python3 .github/links.py`. There is no hosted CI; all gates run locally.
+  CUDA/Fedora integration lanes need the real laptop: GPU results are never
+  faked and GGUFs are never downloaded by a pipeline.
 - Release bumps: edit the pinned versions in `setup.sh`
   (`release`, `pi_version`), manifest rows (`packages/models.tsv`,
   `artifacts.tsv`, lockfiles), then `./setup.sh` twice (gate + install) and
