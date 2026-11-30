@@ -7,3 +7,7 @@ node_modules/
 __pycache__/
 *.pyc
 benchmarks/__pycache__/
+
+# Astro build output of the Creative Studio web package (recreated by install)
+packages/creative-studio/web/dist/
+packages/creative-studio/web/.astro/
