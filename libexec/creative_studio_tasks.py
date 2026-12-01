@@ -91,7 +91,8 @@ def from_production(row, job):
     health = monitor.get("health") or {}
     state = monitor.get("state") or "running"
     status = PRODUCTION_STATE.get(state, "running")
-    if row["state"] == "queued":
+    if row["state"] == "queued" and not activity.get("active"):
+        # The stored state turns to "running" only with the first checkpoint. While the worker executes this very job, it is not waiting.
         status = "queued"
     if status in ("running", "starting") and job.get("image_waiting") and job.get("image_state") in ("waiting_gpu", "queued"):
         status = "waiting_for_resources"

@@ -89,6 +89,13 @@ class Production(unittest.TestCase):
         self.assertEqual(task["status"], "queued")
         self.assertEqual(task["waiting"]["reason"], "worker_busy")
 
+    def test_a_queued_row_the_worker_is_executing_is_not_waiting(self):
+        """The stored state turns to running only with the first checkpoint; the worker's live activity decides until then."""
+        task = self.build("model_wait", raw="queued", activity={"active": True, "heartbeat_at": NOW - 1, "progress_at": NOW - 5,
+                                                                "model": {"state": "generating", "alias": "orion"}})
+        self.assertEqual(task["status"], "waiting_for_model")
+        self.assertEqual(task["waiting"], {"reason": "generating", "model": "orion"})
+
     def test_image_wait_is_a_resource_wait(self):
         task = self.build("running", image={"image_state": "waiting_gpu", "image_waiting": "gpu_occupied"})
         self.assertEqual(task["status"], "waiting_for_resources")
