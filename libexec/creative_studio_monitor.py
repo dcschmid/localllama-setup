@@ -23,6 +23,8 @@ def awaiting(status, result, *, language_retry, recheck):
     if status != "paused":
         return None
     reason = result.get("pause_reason")
+    if reason == "canon":
+        return "plan_decision"     # a plan conflict that the review could not settle: the author decides
     if reason == "blocker":
         return "language_retry" if language_retry else "recheck" if recheck else "decision"
     return {"chapter": "chapter_approval", "art": "art_review", "user": "user"}.get(reason, "user")
@@ -33,7 +35,7 @@ def derive_state(status, result, phase, *, waiting_for, model_active, kind):
     if status in ("cancelled", "completed", "incomplete", "failed"):
         return status
     if status == "paused":
-        return "needs_decision" if waiting_for == "decision" else "paused"
+        return "needs_decision" if waiting_for in ("decision", "plan_decision") else "paused"
     if status == "queued" or (status == "running" and not result.get("events") and kind == "story" and phase in (None, "writing")
                               and not result.get("current")):
         return "preparing"

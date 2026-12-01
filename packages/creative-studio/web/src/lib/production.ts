@@ -409,6 +409,23 @@ export function imagesDialog(job: ProductionJob, media: (id: string, alt: string
     : '<p>Für diese Produktion sind keine geprüften Bilder gespeichert.</p>', true);
 }
 
+/** The structured findings in a job's detail. A plan conflict stores plain sentences there, which are no findings. */
+const detailFindings = (job: ProductionJob): Finding[] => Array.isArray(job.detail)
+  ? (job.detail as unknown[]).filter((item): item is Finding => !!item && typeof item === 'object' && typeof (item as Finding).issue === 'string') : [];
+
+/** A plan conflict that the automatic review could not settle: show it and let the author decide. */
+function planConflict(job: ProductionJob) {
+  const conflicts = Array.isArray(job.detail) ? (job.detail as unknown[]).filter((item): item is string => typeof item === 'string') : [];
+  return `<div class="plan-conflict" data-plan-conflict="${esc(job.id)}"><p><strong>Deine Entscheidung ist nötig.</strong> Die Prüfung hat in der Planung einen Widerspruch gefunden,
+    den sie nach zwei Korrekturrunden nicht selbst lösen kann.</p>
+    ${conflicts.length ? '<ul>' + conflicts.map(item => `<li>${esc(item)}</li>`).join('') + '</ul>' : ''}
+    <label for="plan-note-${esc(job.id)}">Hinweis für die Korrektur (optional)</label>
+    <textarea class="field" id="plan-note-${esc(job.id)}" data-prod-note="${esc(job.id)}" rows="2" maxlength="600"
+      placeholder="Zum Beispiel: Mika bleibt in der ersten Runde auf Platz zwei."></textarea>
+    <div class="editor-actions">${button('production-plan-revise', 'Plan mit diesem Hinweis überarbeiten', undefined, 'button primary', job.id)}
+      ${button('production-plan-accept', 'Widerspruch übergehen und Plan übernehmen', undefined, 'button', job.id)}</div></div>`;
+}
+
 export function productionCard(job: ProductionJob | undefined, chapters: Map<string, { body: string; version: number }>,
   media: (id: string, alt: string, actions?: boolean) => string, link: Link = liveLink) {
   if (!job) return '<p>Produktionsstatus wird geladen …</p>';
@@ -434,6 +451,7 @@ export function productionCard(job: ProductionJob | undefined, chapters: Map<str
     button('production-approve-art', 'Illustrationen prüfen', undefined, 'button primary', job.id)
     : job.status === 'completed' && job.art_review_pending ? button('production-approve-art', 'Illustrationen prüfen', undefined, 'button quiet', job.id)
     : job.language_retry_available ? button('production-retry', 'Sprachkorrektur erneut versuchen', undefined, 'button', job.id)
+    : job.status === 'paused' && job.pause_reason === 'canon' ? ''
     : job.status === 'paused' ?
     button('production-resume', job.pause_reason === 'chapter' ? 'Kapitel freigeben und fortsetzen' :
       job.recheck_available ? 'Gespeichertes Kapitel erneut prüfen' : 'Fortsetzen', undefined, 'button', job.id)
@@ -457,11 +475,11 @@ export function productionCard(job: ProductionJob | undefined, chapters: Map<str
     ${job.last_completed && job.step !== 'advance' ? `<p>Kapitel ${job.last_completed} abgeschlossen.</p>` : ''}
     ${job.corrections ? `<p>${job.corrections} Textfehler automatisch korrigiert.</p>` : ''}
     ${job.pause_reason === 'blocker' && !job.recheck_available && !job.language_retry_available ? '<p>Ein bestätigter Konflikt braucht eine Entscheidung.</p>' : ''}
+    ${job.status === 'paused' && job.pause_reason === 'canon' ? planConflict(job) : ''}
     ${job.language_retry_available ? '<p>Ein bestätigter Sprachfehler lässt sich automatisch korrigieren. Die Produktion wird danach fortgesetzt.</p>' : ''}
     ${job.recheck_available ? '<p>Das gespeicherte Kapitel kann mit der aktualisierten Qualitätsprüfung fortgesetzt werden.</p>' : ''}
-    ${(skillMarkup(job.skills) || job.findings?.length || Array.isArray(job.detail)) ? '<details data-job-detail="current-quality"><summary>Prüfdetails</summary>'
-      + skillMarkup(job.skills) + (job.findings?.length ? issueMarkup(job.findings) :
-        Array.isArray(job.detail) ? issueMarkup(job.detail as Finding[]) : '') + '</details>' : ''}
+    ${(skillMarkup(job.skills) || job.findings?.length || detailFindings(job).length) ? '<details data-job-detail="current-quality"><summary>Prüfdetails</summary>'
+      + skillMarkup(job.skills) + (job.findings?.length ? issueMarkup(job.findings) : issueMarkup(detailFindings(job))) + '</details>' : ''}
     <div class="editor-actions">${controls}${job.pause_reason === 'blocker' && !job.recheck_available && job.draft_document_id ?
       button('production-edit-chapter', 'Konflikt im Kapitel bearbeiten', undefined, 'button', job.draft_document_id) : ''}
     ${job.draft_document_id && !items.some(ch => ch.id === job.draft_document_id) ?

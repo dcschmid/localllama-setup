@@ -80,6 +80,7 @@ const waitReasons: Record<string, string> = {
 };
 const attentionText: Record<string, string> = {
   decision: 'Ein bestätigter Konflikt lässt sich nicht selbstständig lösen. Bitte entscheide, wie es weitergeht.',
+  plan_decision: 'Die Planung enthält einen Widerspruch, den die Prüfung nicht selbst lösen kann. Entscheide, wie es weitergeht.',
   chapter_approval: 'Das Kapitel wartet auf deine Freigabe.', art_review: 'Die Bildserie wartet auf deine Sichtprüfung.',
   plan_review: 'Die gewünschte Planung liegt zur Ansicht bereit.', quality_review: 'Die Qualitätsprüfung benötigt weitere Belege oder einen erneuten Versuch.',
   language_retry: 'Ein bestätigter Sprachfehler lässt sich automatisch korrigieren. Starte die Korrektur.',

@@ -29,7 +29,7 @@ PRODUCTION_STATE = {"preparing": "starting", "running": "running", "model_wait":
                     "correcting": "auto_fixing", "retrying": "retrying", "paused": "paused", "needs_decision": "blocked_user",
                     "failed": "failed", "completed": "completed", "incomplete": "partial", "cancelled": "cancelled"}
 # A paused production waits for the user, not only for a resume click, when it waits for one of these.
-USER_ACTIONS = {"decision": "decision", "chapter_approval": "chapter_approval", "art_review": "art_review"}
+USER_ACTIONS = {"decision": "decision", "plan_decision": "plan_decision", "chapter_approval": "chapter_approval", "art_review": "art_review"}
 CHAPTER_STEPS = ("generate", "human_audit", "story_audit", "correction", "final_check", "image", "image_check", "finish")
 CONTENT_STEPS = ("project", "writing", "document", "review", "export", "image")
 RESEARCH_STAGES = ("plan", "search", "read", "verify", "synthesize")

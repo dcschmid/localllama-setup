@@ -200,6 +200,29 @@ def image_slot(result):
     return result.get(key, {})
 
 
+def plan_decision(result, body):
+    """The author's answer to a plan conflict that the automatic review could not settle.
+
+    ``revise``: one more correction round with the conflict (and the author's note) as the claim to settle.
+    ``accept``: the conflict stays as it is and the plan moves on. Both are recorded in ``author_decisions``.
+    Resuming without an answer would only repeat the same verification, so it is refused."""
+    decision = body.get("decision")
+    if decision not in ("revise", "accept"):
+        story.error("production_decision_required", 409)
+    detail = result.get("detail")
+    conflicts = [str(item) for item in detail] if isinstance(detail, list) else []
+    note = story.clean(body.get("note", ""), 600)
+    result.setdefault("author_decisions", []).append({"decision": decision, "note": note, "conflicts": conflicts, "at": time.time()})
+    result.pop("plan_budget_review", None)
+    if decision == "accept":
+        result.update(outline_review=[], step="planning_review")
+        return
+    claims = [{"chapter": "0", "quote": "", "issue": item} for item in conflicts]
+    if note:
+        claims.append({"chapter": "0", "quote": "", "issue": "Author decision on the conflict: " + note})
+    result.update(outline_review=claims or result.get("outline_review", []), plan_passes=1, step="planning_repair")
+
+
 def work_phase(result):
     step = result.get("step")
     if step in ("illustrating", "cover", "art_variant"):
@@ -677,6 +700,8 @@ def mutate(conn, pid, action, body, save_document, store_message, *, artifact_va
             payload = json.loads(job["payload"])
             if payload["kind"] == "plan":
                 result.pop("bible_repairs", None)   # an explicit retry may complete missing bible fields again
+                if result.get("pause_reason") == "canon":
+                    plan_decision(result, body)
             if payload["kind"] == "story":
                 check_checkpoint(conn, pid, payload, result)
                 desired = body.get("plan_version")

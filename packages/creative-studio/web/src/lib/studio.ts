@@ -1996,7 +1996,9 @@ function watchProduction(id: string) {
   source.addEventListener('heartbeat', event => {
     entry.last = Date.now();
     const job = productionJobs.get(id);
-    const live = parse(event) as { server_time: number; health: Monitor['health']; activity: Monitor['activity'] };
+    const live = parse(event) as { server_time: number; status?: string; health: Monitor['health']; activity: Monitor['activity'] };
+    // A heartbeat that names another state than the card shows means a state event was missed: fetch the job again.
+    if (job && live.status && live.status !== job.status) void poll('production-job', id, true);
     const link = linkFor(id);
     if (link.state === 'lost') {
       link.failures = 0;
@@ -2089,9 +2091,13 @@ async function poll(kind: string, id: string, force = false) {
       if (JSON.stringify(job) !== JSON.stringify(previous)) updateJobCard(id, kind);
       if (job.status === 'completed' && previous?.status !== job.status) announce('Das Recherchedossier ist fertig.');
     }
-  } catch {
+  } catch (error) {
     const card = main.querySelector(`[data-job="${id}"]`);
     if (!previous && card) card.textContent = 'Auftragsstatus vorübergehend nicht erreichbar. Das Studio versucht es erneut.';
+    // A card that cannot be drawn must not keep showing an old state as if it were current.
+    else if (card && kind === 'production-job' && !(error instanceof ApiError)) {
+      card.textContent = 'Der Auftragsstatus kann gerade nicht dargestellt werden. Lade die Seite neu, der Auftrag selbst ist davon nicht betroffen.';
+    }
   } finally { polling.delete(id); }
 }
 
@@ -2732,6 +2738,23 @@ async function handleProduction(action: string, value: string) {
   }
   if (job && action === 'production-view-images') {
     imagesDialog(job, imageMedia);
+    return;
+  }
+  if (job && (action === 'production-plan-revise' || action === 'production-plan-accept')) {
+    const key = 'production-plan|' + value;
+    if (controlBusy.has(key)) return;
+    controlBusy.add(key);
+    main.querySelectorAll<HTMLButtonElement>(`[data-plan-conflict="${value}"] button`).forEach(b => { b.disabled = true; });
+    const note = main.querySelector<HTMLTextAreaElement>(`[data-prod-note="${value}"]`)?.value.trim() ?? '';
+    try {
+      await productionAct(job.project_id, 'resume', { job_id: value, decision: action === 'production-plan-accept' ? 'accept' : 'revise', note });
+      announce(action === 'production-plan-accept' ? 'Der Widerspruch wird übergangen, die Planung wird abgeschlossen.' : 'Die Planung wird mit deinem Hinweis überarbeitet.');
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 409)) throw error;
+    } finally {
+      controlBusy.delete(key);
+      await poll('production-job', value, true);
+    }
     return;
   }
   if (job && ['production-pause', 'production-resume', 'production-retry', 'production-cancel'].includes(action)) {

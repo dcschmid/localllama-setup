@@ -74,6 +74,7 @@ export const visualErrors: Record<string, string> = {
 export const productionErrors: Record<string, string> = {
   ...visualErrors,
   production_approval_required: 'Gib zuerst die Story-Planung frei.',
+  production_decision_required: 'Entscheide, ob der Plan überarbeitet oder der Widerspruch übergangen werden soll.',
   production_plan_changed: 'Die Planung oder ein Kapitel wurde geändert. Öffne die aktuelle Planversion.',
   production_plan_checkpoint_conflict: 'Dieser Entwurf betrifft bereits begonnene Kapitel oder die Grundplanung. Die Produktion bleibt pausiert und beim bisherigen Plan.',
   production_plan_invalid: 'Prüfe die Planung, Wortzahlen und Kapitelüberschriften.',

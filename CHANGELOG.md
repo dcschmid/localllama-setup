@@ -1,4 +1,15 @@
 # Changelog
+
+## 2026.12-plan-conflict - Entscheidung bei Planungswiderspruch, veraltete Karte behoben
+
+- Behoben: Ein Planungsauftrag, der wegen eines ungelösten Widerspruchs anhält (`pause_reason: canon`), liess die Karte im Chat veraltet auf „läuft“ stehen. Ursache: Die Darstellung
+  behandelte die Widerspruchssätze als strukturierte Befunde und warf einen Fehler; die Karte blieb auf dem letzten bekannten Stand. Jetzt zeigt sie die Widersprüche im Klartext.
+- Neu: Der Widerspruch ist eine Entscheidung („Deine Entscheidung ist nötig“): „Plan mit diesem Hinweis überarbeiten“ (genau eine weitere Korrekturrunde, optionaler Hinweis, der Widerspruch und der Hinweis
+  stehen im Auftrag) oder „Widerspruch übergehen und Plan übernehmen“. Beides steht in `author_decisions` des Auftrags. Ein bloßes „Fortsetzen“ wird mit `production_decision_required` abgelehnt,
+  weil es nur dieselbe Prüfung wiederholen würde.
+- Neu: Kann eine Karte nicht gezeichnet werden, ersetzt eine Meldung den alten Stand; ein Herzschlag mit abweichendem Status lädt den Auftrag neu.
+- Tests: `creative-studio-production.py` (drei neue Fälle: Entscheidung, Übergehen, Überarbeiten mit Hinweis).
+
 ## 2026.11-editorial-en - Englische Redaktionsprüfung
 
 - Neu im zentralen Skill `human-writing` 1.4.0 (`~/dev/github/skillset`): `hw_repetition` (Wiederholungs- und Generation-Collapse-Erkennung, Kehrreim gegen Schleife), `hw_fidelity` (Gegenprüfung einer

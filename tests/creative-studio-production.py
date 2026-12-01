@@ -251,6 +251,75 @@ class AutonomousProductionTests(unittest.TestCase):
             self.assertTrue(all("orbital schwebende Schmiede" in p for p in seen))
             self.assertEqual(len(production.managed_docs(f.conn, f.pid)), 0)
 
+    def conflicted_plan(self, f, *, settle_after=None):
+        """A plan job that ends paused on a conflict the review cannot settle. Returns the prompts the model saw."""
+        f.create()
+        underlying = planning_model()
+        seen = []
+
+        def model(lang, role, prompt, tokens, schema=None):
+            seen.append(prompt)
+            props = schema["properties"]
+            if "unresolved" in props:
+                if "changes" not in props:
+                    return json.dumps({"unresolved": ["Kapitel 2 widerspricht dem Ende."]}), PLAN_PROOF, "stop"
+                return json.dumps({"changes": [{"section": "chapter", "chapter": "1", "field": "beats",
+                                                "value": "Handlung 1 korrigiert " + str(len(seen))}], "unresolved": []}), PLAN_PROOF, "stop"
+            if "Critique this completed" in prompt:
+                return json.dumps({"findings": [{"chapter": "1", "quote": "Handlung 1", "issue": "Der Widerspruch bleibt offen."}]}), PLAN_PROOF, "stop"
+            return underlying(lang, role, prompt, tokens, schema)
+
+        f.worker.call = model
+        f.change("propose", brief="Write the story.", language="en", count=3, production_mode="auto_production")
+        job = f.drive(checkpoints=20)
+        self.assertEqual(job["state"], "paused", job["result"])
+        self.assertEqual(json.loads(job["result"])["pause_reason"], "canon")
+        return job, seen
+
+    def test_a_plan_conflict_is_a_decision_and_a_bare_resume_is_refused(self):
+        with Fixture() as f:
+            job, _ = self.conflicted_plan(f)
+            result = json.loads(job["result"])
+            self.assertEqual(production.monitor.awaiting("paused", result, language_retry=False, recheck=False), "plan_decision")
+            self.assertEqual(production.monitor.derive_state("paused", result, "planning_repair", waiting_for="plan_decision",
+                                                             model_active=False, kind="plan"), "needs_decision")
+            with self.assertRaises(production.organizer.OrganizerError) as caught:
+                f.change("resume", job_id=job["id"])
+            self.assertEqual(str(caught.exception), "production_decision_required")
+            self.assertEqual(production.job_state(f.conn, f.pid)["state"], "paused")
+
+    def test_accepting_the_conflict_finishes_the_plan_without_another_review(self):
+        with Fixture() as f:
+            job, seen = self.conflicted_plan(f)
+            before = len(seen)
+            f.change("resume", job_id=job["id"], decision="accept")
+            for _ in range(20):         # auto production turns the same job into the story job; only the planning part is judged here
+                f.worker.tick()
+                row = f.conn.execute("SELECT * FROM jobs WHERE id=?", (job["id"],)).fetchone()
+                result = json.loads(row["result"])
+                if "planning_checkpoint" in result or row["state"] in ("failed", "paused"):
+                    break
+            self.assertIn("planning_checkpoint", result, "the plan did not finish")
+            self.assertEqual(result["planning_checkpoint"]["step"], "plan_ready")
+            result = result["planning_checkpoint"]
+            self.assertEqual(result["author_decisions"][0]["decision"], "accept")
+            self.assertEqual(result["author_decisions"][0]["conflicts"], ["Kapitel 2 widerspricht dem Ende."])
+            self.assertFalse(any("Verify each cited planning defect" in p or "Critique this completed" in p for p in seen[before:]))
+
+    def test_revising_runs_exactly_one_more_round_with_the_authors_note(self):
+        with Fixture() as f:
+            job, seen = self.conflicted_plan(f)
+            before = len(seen)
+            f.change("resume", job_id=job["id"], decision="revise", note="Mika bleibt in der ersten Runde auf Platz zwei.")
+            again = f.drive(checkpoints=20)
+            repairs = [p for p in seen[before:] if "Verify each cited planning defect" in p]
+            self.assertEqual(len(repairs), 1)
+            self.assertIn("Mika bleibt in der ersten Runde auf Platz zwei.", repairs[0])
+            self.assertIn("Kapitel 2 widerspricht dem Ende.", repairs[0])
+            self.assertEqual(again["state"], "paused", again["result"])      # still unsettled: asks the author again
+            self.assertEqual(json.loads(again["result"])["pause_reason"], "canon")
+            self.assertEqual(len(json.loads(again["result"])["author_decisions"]), 1)
+
     def test_plan_errors_are_repaired_and_explicit_approval_starts_production(self):
         with Fixture() as f:
             f.create()
