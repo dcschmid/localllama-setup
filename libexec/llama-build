@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Build the pinned official llama.cpp revision with native CUDA into
+# ~/.local/opt/llama.cpp/<tag>. It never touches the "current" link; setup.sh
+# switches that only after the new build lists CUDA0.
+#
+#   llama-build [--lock FILE] [--jobs N]
+#
+# CUDA toolkit (nvcc): $CUDA_TOOLKIT_ROOT, else the user-space toolkit of
+# local-image-ai-service, else /usr/local/cuda. No system package is changed.
+set -euo pipefail
+umask 077
+
+fail() { printf 'Fehler: %s\n' "$*" >&2; exit 1; }
+
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+lock=$here/../packages/llama.cpp.lock
+jobs=8
+while (( $# )); do
+    case $1 in
+        --lock) lock=$2; shift ;;
+        --jobs) jobs=$2; shift ;;
+        *) fail "unknown option: $1" ;;
+    esac
+    shift
+done
+[[ -r $lock ]] || fail "lock file missing: $lock"
+# shellcheck disable=SC1090
+source "$lock"
+[[ ${LLAMA_TAG:-} =~ ^b[0-9]+$ && ${LLAMA_COMMIT:-} =~ ^[0-9a-f]{40}$ ]] || fail "invalid lock file: $lock"
+
+opt=$HOME/.local/opt/llama.cpp
+target=$opt/$LLAMA_TAG
+source_dir=${LLAMA_SETUP_SOURCE:-$HOME/.cache/llama.cpp/src/llama.cpp}
+
+if [[ -x $target/llama-server ]]; then
+    printf 'llama.cpp %s already built: %s\n' "$LLAMA_TAG" "$target"
+    exit 0
+fi
+
+toolkit=
+for candidate in "${CUDA_TOOLKIT_ROOT:-}" "$HOME/.local/share/local-image-ai/engines/cuda" /usr/local/cuda; do
+    if [[ -n $candidate && -x $candidate/bin/nvcc ]]; then toolkit=$candidate; break; fi
+done
+[[ -n $toolkit ]] || fail 'no CUDA toolkit (nvcc) found; set CUDA_TOOLKIT_ROOT to a CUDA 12.8 or newer toolkit'
+cmake=/usr/bin/cmake
+[[ -x $cmake ]] || cmake=$(command -v cmake) || fail 'cmake missing'
+command -v ninja >/dev/null || fail 'ninja missing'
+command -v git >/dev/null || fail 'git missing'
+# The web UI is built from the pinned sources. Without that CMake would fetch a
+# prebuilt "latest" UI, which changes silently between two installations.
+# Node pinned by setup.sh first: upstream's lock file needs its newer npm.
+[[ ! -x $opt/node/bin/npm ]] || PATH="$opt/node/bin:$PATH"
+command -v npm >/dev/null || fail 'npm missing (needed to build the llama.cpp web UI)'
+
+if [[ ! -d $source_dir/.git ]]; then
+    mkdir -p -- "${source_dir%/*}"
+    git clone --filter=blob:none https://github.com/ggml-org/llama.cpp.git "$source_dir"
+fi
+git -C "$source_dir" cat-file -e "$LLAMA_COMMIT^{commit}" 2>/dev/null || git -C "$source_dir" fetch --tags origin
+git -C "$source_dir" -c advice.detachedHead=false checkout --quiet "$LLAMA_COMMIT"
+[[ $(git -C "$source_dir" rev-parse HEAD) == "$LLAMA_COMMIT" ]] || fail 'checkout does not match the pinned commit'
+
+build=$HOME/.cache/llama.cpp/build/$LLAMA_TAG
+mkdir -p -- "$build" "$opt"
+printf 'building %s (%s) with %s\n' "$LLAMA_TAG" "${LLAMA_COMMIT:0:9}" "$("$toolkit/bin/nvcc" --version | tail -2 | head -1)"
+export PATH="$toolkit/bin:$PATH"
+# Some user-space toolkits keep the libraries in lib/ while nvcc only searches lib64/.
+export LIBRARY_PATH="$toolkit/lib:$toolkit/lib64${LIBRARY_PATH:+:$LIBRARY_PATH}"
+"$cmake" -S "$source_dir" -B "$build" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DGGML_CUDA=ON -DGGML_NATIVE=ON -DGGML_CUDA_NCCL=OFF \
+    -DCMAKE_CUDA_COMPILER="$toolkit/bin/nvcc" -DCUDAToolkit_ROOT="$toolkit" \
+    -DCMAKE_CUDA_ARCHITECTURES=120 -DCMAKE_CUDA_FLAGS=-allow-unsupported-compiler \
+    -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_IS_DEV=OFF \
+    -DLLAMA_BUILD_UI=ON -DLLAMA_USE_PREBUILT_UI=OFF \
+    "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath-link,$toolkit/lib" \
+    -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON "-DCMAKE_INSTALL_RPATH=\$ORIGIN"
+"$cmake" --build "$build" -j "$jobs" | tee "$build/build.log"
+[[ -f $build/ui/stamp || -n $(find "$build" -name index.html -path '*ui*' -print -quit) ]] ||
+    fail 'the web UI was not built from the sources'
+! grep -q 'UI: npm .*failed\|UI: npm not found\|UI: HF download succeeded' "$build/build.log" ||
+    fail 'the web UI was not built from the sources'
+
+stage=$(mktemp -d "$opt/.build.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+cp -a -- "$build/bin/." "$stage/"
+cp -- "$source_dir/LICENSE" "$stage/"
+# The CUDA runtime libraries are copied next to the binaries, so the install does
+# not depend on the toolkit of another project at run time.
+for library in libcudart libcublas libcublasLt; do
+    soname=$(find "$toolkit/lib" "$toolkit/lib64" -maxdepth 1 -name "$library.so.[0-9]*" 2>/dev/null |
+        grep -E "/$library\.so\.[0-9]+$" | head -1) || true
+    [[ -n $soname ]] || fail "CUDA library missing in toolkit: $library"
+    cp -L --reflink=auto -- "$soname" "$stage/"
+done
+"$stage/llama-server" --list-devices > "$stage/devices.txt" 2>&1 || { cat "$stage/devices.txt" >&2; fail 'new build does not start'; }
+grep -q 'CUDA0:' "$stage/devices.txt" || { cat "$stage/devices.txt" >&2; fail 'CUDA0 was not detected'; }
+{
+    printf 'tag=%s\ncommit=%s\n' "$LLAMA_TAG" "$LLAMA_COMMIT"
+    printf 'built=%s\n' "$(date -Is)"
+    "$toolkit/bin/nvcc" --version | tail -2 | head -1
+    g++ --version | head -1
+} > "$stage/BUILD-INFO.txt"
+mv -T -- "$stage" "$target"
+trap - EXIT
+printf 'built %s\n' "$target"
+cat "$target/devices.txt"

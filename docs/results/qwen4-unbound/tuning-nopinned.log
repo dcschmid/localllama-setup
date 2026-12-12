@@ -1,0 +1,16 @@
+ub64 {"ok": true, "load_seconds": 10.1, "cold": {"prompt_tokens": 16010, "prompt_tps": 97.3, "decode_tps": 36.91}, "second": {"prompt_tokens": 16016, "prompt_tps": 100.0, "decode_tps": 35.12}, "ssd_read_mib": 23054, "min_available_mib": 43023, "vram": 7180}
+ub128 {"ok": true, "load_seconds": 2.4, "cold": {"prompt_tokens": 16010, "prompt_tps": 152.2, "decode_tps": 33.97}, "second": {"prompt_tokens": 16016, "prompt_tps": 153.8, "decode_tps": 35.0}, "ssd_read_mib": 684, "min_available_mib": 42961, "vram": 7186}
+base-ub256 {"ok": true, "load_seconds": 2.4, "cold": {"prompt_tokens": 16010, "prompt_tps": 241.3, "decode_tps": 32.35}, "second": {"prompt_tokens": 16016, "prompt_tps": 233.4, "decode_tps": 35.82}, "ssd_read_mib": 673, "min_available_mib": 43322, "vram": 7340}
+ub256-t8 {"ok": true, "load_seconds": 2.4, "cold": {"prompt_tokens": 16010, "prompt_tps": 241.5, "decode_tps": 36.99}, "second": {"prompt_tokens": 16016, "prompt_tps": 254.1, "decode_tps": 35.96}, "ssd_read_mib": 639, "min_available_mib": 43166, "vram": 7340}
+ub256-t16 {"ok": true, "load_seconds": 2.4, "cold": {"prompt_tokens": 16010, "prompt_tps": 238.1, "decode_tps": 32.39}, "second": {"prompt_tokens": 16016, "prompt_tps": 242.5, "decode_tps": 34.89}, "ssd_read_mib": 639, "min_available_mib": 42925, "vram": 7340}
+ub256-t8-tb24 {"ok": true, "load_seconds": 2.4, "cold": {"prompt_tokens": 16010, "prompt_tps": 244.2, "decode_tps": 37.1}, "second": {"prompt_tokens": 16016, "prompt_tps": 245.2, "decode_tps": 34.51}, "ssd_read_mib": 639, "min_available_mib": 43025, "vram": 7340}
+ub256-lazy-off {"ok": true, "load_seconds": 14.1, "cold": {"prompt_tokens": 16010, "prompt_tps": 248.3, "decode_tps": 34.93}, "second": {"prompt_tokens": 16017, "prompt_tps": 247.2, "decode_tps": 34.67}, "ssd_read_mib": 13437, "min_available_mib": 44217, "vram": 7340}
+ub256-lazy-on {"ok": true, "load_seconds": 2.6, "cold": {"prompt_tokens": 16010, "prompt_tps": 242.3, "decode_tps": 34.4}, "second": {"prompt_tokens": 16017, "prompt_tps": 248.4, "decode_tps": 36.19}, "ssd_read_mib": 728, "min_available_mib": 46435, "vram": 7340}
+Traceback (most recent call last):
+  File "/home/danielschmid/dev/github/localllma-setup/tests/llama-tuning.py", line 170, in <module>
+    main()
+    ~~~~^^
+  File "/home/danielschmid/dev/github/localllma-setup/tests/llama-tuning.py", line 161, in main
+    short["vram"] = row["peaks"]["vram_mib"]
+                    ~~~^^^^^^^^^
+KeyError: 'peaks'

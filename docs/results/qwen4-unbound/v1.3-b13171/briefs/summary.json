@@ -1,0 +1,65 @@
+{
+ "model": "qwen4-unbound",
+ "system": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process.",
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.0,
+  "repeat_penalty": 1.0,
+  "seed": 20261129,
+  "max_tokens": 8192
+ },
+ "runs": [
+  {
+   "test": "A",
+   "finish": "stop",
+   "words": 2151,
+   "target": 1500,
+   "tok_s": 33.76074745835543,
+   "seconds": 84.39,
+   "loop": false,
+   "lint": null
+  },
+  {
+   "test": "B",
+   "finish": "stop",
+   "words": 3792,
+   "target": 2400,
+   "tok_s": 33.42132776365527,
+   "seconds": 158.11,
+   "loop": false,
+   "lint": null
+  },
+  {
+   "test": "C",
+   "finish": "stop",
+   "words": 1348,
+   "target": 900,
+   "tok_s": 33.30675212023866,
+   "seconds": 57.13,
+   "loop": false,
+   "lint": null
+  },
+  {
+   "test": "D",
+   "finish": "stop",
+   "words": 2046,
+   "target": 1500,
+   "tok_s": 32.89219254718011,
+   "seconds": 80.01,
+   "loop": false,
+   "lint": null
+  },
+  {
+   "test": "E",
+   "finish": "stop",
+   "words": 87,
+   "target": 350,
+   "tok_s": 31.52934492322917,
+   "seconds": 4.67,
+   "loop": false,
+   "lint": null
+  }
+ ]
+}

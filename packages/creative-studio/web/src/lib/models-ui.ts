@@ -21,6 +21,7 @@ const FAILURE: Record<string, string> = {
   model_file_missing: 'Die Modelldatei fehlt auf diesem Rechner.',
   model_file_incomplete: 'Die Modelldatei ist unvollständig.',
   model_not_configured: 'Der Router kennt dieses Modell nicht (models.ini).',
+  model_retired: 'Dieses Modell ist nicht mehr aktiv. Der Lauf wurde nicht gestartet.',
   model_load_failed: 'Das Modell ließ sich nicht laden.',
   model_unload_failed: 'Das vorige Modell ließ sich nicht entladen. Es wurde deshalb kein zweites geladen.',
   context_mismatch: 'Der Server stellt nicht den vollen Kontext von 262.144 Tokens bereit. Das Modell wurde nicht benutzt; der Kontext wird nie verkleinert.',
@@ -49,7 +50,15 @@ const num = (value: number | null | undefined, digits = 1) => value == null ? 'n
 const gigabytes = (bytes: number) => (bytes / 1e9).toFixed(1) + ' GB';
 
 /** The model choice of a chat: "Automatisch" keeps the studio's own role models. Models that cannot run are shown, not hidden. */
-export function pickerMarkup(models: ModelInfo[], selected: string | null) {
+export function pickerMarkup(models: ModelInfo[], selected: string | null, retired: Registry['retired'] = []) {
+  const only = models.length === 1 ? models[0] : undefined;
+  if (only) {
+    // One active model: the field stays, with nothing to choose. A chat of a retired model says what it used before.
+    const earlier = retired?.find(item => item.id === selected);
+    const title = earlier ? `Dieser Chat nutzte früher ${earlier.name}. Neue Antworten schreibt ${only.short}.` : 'Das aktive Modell';
+    return `<label for="chat-model" class="sr-only">Modell für diesen Chat</label><select id="chat-model" class="field chat-model" title="${esc(title)}">
+    <option value="${esc(only.id)}" selected${only.usable ? '' : ' disabled'}>${esc(only.name)}${only.usable ? '' : ' (nicht verfügbar)'}</option></select>`;
+  }
   const options = models.map(item => `<option value="${esc(item.id)}"${item.id === selected ? ' selected' : ''}${item.usable ? '' : ' disabled'}>${esc(item.name)}${item.usable ? '' : ' (nicht verfügbar)'}</option>`).join('');
   return `<label for="chat-model" class="sr-only">Modell für diesen Chat</label><select id="chat-model" class="field chat-model" title="Modell für diesen Chat">
     <option value=""${selected ? '' : ' selected'}>Modell: automatisch</option>${options}</select>`;
@@ -181,7 +190,7 @@ export function modelsDialog(registry: Registry, busy = '') {
       <h3>${esc(model.name)} <span class="mc-state" data-state="${model.usable ? 'completed' : 'failed'}">${model.usable ? 'verfügbar' : 'nicht verfügbar'}</span>${isDefault ? ' <span class="mc-state">Standard für neue Chats</span>' : ''}</h3>
       <p>${esc(model.role)}. ${esc(model.strengths)}.</p>
       <dl class="mc-facts">
-        <dt>Datei</dt><dd>${esc(model.file)}, ${gigabytes(model.size)}${file.present ? (file.complete ? ', vollständig' : ', UNVOLLSTÄNDIG') : ''}</dd>
+        <dt>Datei</dt><dd>${esc(model.file)}, ${gigabytes(file.expected_size)}${file.present ? (file.complete ? ', vollständig' : ', UNVOLLSTÄNDIG') : ''}</dd>
         <dt>Prüfsumme (SHA-256)</dt><dd>${esc(checksum)}</dd>
         <dt>Router</dt><dd>${esc(router)}</dd>
         <dt>256K-Nachweis</dt><dd>${esc(longContext)}</dd>
@@ -193,6 +202,6 @@ export function modelsDialog(registry: Registry, busy = '') {
         ${isDefault ? button('model-default', 'Standard aufheben', undefined, 'button quiet', '') : ''}
         ${file.present ? button('model-verify', busy === model.id ? 'Prüfsumme wird berechnet …' : 'Prüfsumme prüfen', undefined, 'button quiet', model.id) : ''}</p></section>`;
   }).join('');
-  return `<div class="mm"><p class="muted">Alle Modelle laufen über denselben llama.cpp-Router, immer nur eines im Speicher, mit festem Kontext von 262.144 Tokens. Das Prüfen der Prüfsumme liest die ganze Datei (rund 17 GB) und dauert etwa eine Minute.</p>
+  return `<div class="mm"><p class="muted">Die Modelle laufen über denselben llama.cpp-Router, immer nur eines im Speicher, mit festem Kontext von 262.144 Tokens. Das Prüfen der Prüfsumme liest alle Modelldateien und dauert ein bis zwei Minuten.</p>
     ${registry.router_reachable ? '' : '<p class="mc-error">Der Router ist gerade nicht erreichbar.</p>'}${items}</div>`;
 }

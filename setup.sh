@@ -18,18 +18,13 @@ Commands
   benchmark  run the reproducible benchmark scripts in benchmarks/
   backup     versioned backup of managed configs into ~/.local/state/localllma-setup
   restore    restore a previous backup after validation
+  rollback   [DIR] put back the llama.cpp build, presets and studio from before the last switch
   creative-studio {install|update|serve|status|doctor|test|backup|restore|uninstall}
              optional Local Creative Studio (127.0.0.1:8700, user data is kept)
 
 Install options
-  --download-models   download missing GGUF files (up to 37.1 GB)
-  --coding-candidates install or update the five opt-in coding candidate models
-                      (packages/models-coding-candidates.tsv, about 70 GB)
-  --writing-candidates install or update the three opt-in Gemma-4 writing candidates
-                      Vain, Vesper, Orion (packages/models-writing-candidates.tsv, about 51 GB;
-                      HauhauCS and Gemory are the two standard models)
-  --download-cuda     download the official CUDA 12.8 runtime archive
-  --cuda-lib-dir DIR  take the three CUDA 12 libraries from DIR (backup path)
+  --download-models   download the missing Qwen4 Unbound GGUF files (37.3 GB)
+  --cuda-toolkit DIR  CUDA toolkit used to build llama.cpp (default: auto-detected)
   --pi-only           limit maintenance to Pi
   --dry-run           print planned changes without modifying the installation
 
@@ -60,28 +55,23 @@ fi
 cmd=install
 arg=
 pi_only=false
-coding_candidates=false
-writing_candidates=false
-candidate_file=models-coding-candidates.tsv
-candidate_kind=coding
 download_models=false
-download_cuda=false
-cuda_lib_dir=
 dry_run=false
 while (( $# )); do
     case $1 in
         install|update|repair|doctor|status|test|backup|restore) cmd=$1 ;;
         uninstall) cmd=uninstall ;;
+        rollback)
+            src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+            exec bash "$src/libexec/llama-rollback" restore "${2:-}" ;;
         creative-studio)
             src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
             exec python3 "$src/libexec/llama-creative-studio" "${@:2}" ;;
         --download-models) download_models=true ;;
-        --coding-candidates) coding_candidates=true ;;
-        --writing-candidates) writing_candidates=true; candidate_file=models-writing-candidates.tsv; candidate_kind=writing ;;
-        --download-cuda) download_cuda=true ;;
-        --cuda-lib-dir)
-            (( $# >= 2 )) || fail 'missing path after --cuda-lib-dir'
-            cuda_lib_dir=$(realpath -e -- "$2") || fail "CUDA path missing: $2"
+        --cuda-toolkit)
+            (( $# >= 2 )) || fail 'missing path after --cuda-toolkit'
+            CUDA_TOOLKIT_ROOT=$(realpath -e -- "$2") || fail "CUDA path missing: $2"
+            export CUDA_TOOLKIT_ROOT
             shift ;;
         --dry-run) dry_run=true ;;
         --pi-only) pi_only=true ;;
@@ -92,10 +82,6 @@ while (( $# )); do
     esac
     shift
 done
-if [[ -n $cuda_lib_dir && $download_cuda == true ]]; then
-    fail 'choose --cuda-lib-dir or --download-cuda, not both'
-fi
-
 src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cache=${LLAMA_SETUP_CACHE:-$HOME/.cache/localllma-setup}
 skills=${LLAMA_SETUP_SKILLS:-$HOME/dev/github/skillset/skills}
@@ -105,11 +91,11 @@ cfg=$HOME/.config/llama.cpp
 models=$HOME/models/gguf
 state=$HOME/.local/state/localllma-setup
 unitsdir=$HOME/.config/systemd/user
-release=b12628
+# shellcheck disable=SC1091
+source "$src/packages/llama.cpp.lock"
+release=$LLAMA_TAG
 pi_dir=${LLAMA_SETUP_PI_DIR:-$HOME/.pi/agent}
 websearch='websearch-mcp-dfdbc9bda9119fbf67610f288eae43821180f621'
-runtime_archive=cudart-llama-b12628-bin-ubuntu-cuda-12.8-x64.tar.gz
-libnames=(libcudart.so.12 libcublas.so.12 libcublasLt.so.12)
 router=http://127.0.0.1:8080
 
 log()  { printf '%s\n' "$*"; }
@@ -119,7 +105,7 @@ DRY=$dry_run
 
 step() { :; }
 
-# ---- shared primitives (verified with b12628 restore) ---------------------
+# ---- shared primitives -------------------------------------------------------
 
 require_cmds() {
     local missing=()
@@ -170,7 +156,6 @@ archive() {
 }
 
 model_rows() { tail -n +2 "$src/packages/models.tsv"; }
-candidates_rows() { tail -n +2 "$src/packages/$candidate_file"; }
 
 unpack() {
     local name=$1 dest=$2 strip=$3
@@ -199,12 +184,12 @@ install_file() {
     else
         if $DRY; then log "plan: install $target"; return 0; fi
         mkdir -p -- "${target%/*}"
-        install -m "$mode" -- "$source" -- "$target"
+        install -m "$mode" -- "$source" "$target"
     fi
 }
 
 # The managed router preset file follows the repository; keep one backup on
-# change instead of aborting like install_file (the candidate track does the same).
+# change instead of aborting like install_file.
 sync_models_ini() {
     local source=$1 target=$2
     if $DRY; then log "plan: sync $target"; return 0; fi
@@ -217,6 +202,32 @@ sync_models_ini() {
         mkdir -p -- "${target%/*}"
         install -m 600 -- "$source" "$target"
     fi
+}
+
+# repository-owned program files: replace on drift, keep a copy of what was there
+sync_file() {
+    local mode=$1 source=$2 target=$3
+    if [[ -e $target ]] && cmp -s -- "$source" "$target"; then return 0; fi
+    if $DRY; then log "plan: sync $target"; return 0; fi
+    mkdir -p -- "${target%/*}"
+    if [[ -e $target ]]; then
+        mkdir -p -- "$state/backups"
+        cp -a -- "$target" "$state/backups/${target##*/}.$(date +%s)"
+    fi
+    install -m "$mode" -- "$source" "$target"
+}
+
+# "current" is the single switching point of the llama.cpp builds.
+switch_release() {
+    local previous
+    previous=$(readlink -- "$opt/current" 2>/dev/null || true)
+    [[ $previous != "$opt/$release" ]] || return 0
+    if $DRY; then log "plan: switch $opt/current -> $opt/$release"; return 0; fi
+    mkdir -p -- "$state"
+    [[ -z $previous ]] || printf '%s\n' "$previous" > "$state/llama-previous"
+    ln -sfn -- "$opt/$release" "$opt/.current.new"
+    mv -Tf -- "$opt/.current.new" "$opt/current"
+    log "llama.cpp current -> $release"
 }
 
 # docs are repository-owned: replace on drift, keep one backup per run
@@ -238,7 +249,7 @@ link_to() {
         [[ -L $target && $(readlink -- "$target") == "$source" ]] || fail "existing path differs: $target"
     else
         if $DRY; then log "plan: link $target -> $source"; return 0; fi
-        ln -s -- "$source" -- "$target"
+        ln -s -- "$source" "$target"
     fi
 }
 
@@ -435,25 +446,23 @@ install_stack() {
     hardware_report
     if ! $DRY; then mkdir -p -- "$cache" "$models"; fi
 
-    while IFS=$'\t' read -r name repo revision bytes sha _rest; do
-        [[ $name != filename ]] || continue
-        if [[ ! -f $models/$name && $download_models == false ]]; then
-            fail "GGUF missing: $models/$name - restore it from backup or use --download-models"
-        fi
-    done < <(model_rows)
-    if [[ ! -d $opt/$release && -z $cuda_lib_dir && $download_cuda == false && ! -f $cache/$runtime_archive ]]; then
-        fail 'CUDA runtime missing - pass --cuda-lib-dir DIR or --download-cuda'
+    local name repo revision bytes sha rest want=0
+    while IFS=$'\t' read -r name repo revision bytes sha rest; do
+        [[ $name != filename && ! -f $models/$name ]] || continue
+        $download_models || fail "GGUF missing: $models/$name - restore it from backup or use --download-models"
+        want=$((want + bytes))
+    done < "$src/packages/models.tsv"
+    if (( want > 0 )) && ! $DRY; then
+        local avail
+        avail=$(df -kB --output=avail -- "$models" | tail -1 | tr -d ' ')
+        (( avail * 1024 > want + 4294967296 )) || fail "not enough space for $((want / 1073741824)) GiB of model files plus 4 GiB headroom"
     fi
-    if [[ ! -d $opt/$release && -n $cuda_lib_dir ]]; then
-        (cd -- "$cuda_lib_dir" && sha256sum --check --quiet "$src/packages/cuda-libs.sha256") ||
-            fail 'CUDA libraries differ from the recorded backup - use that backup or --download-cuda'
-    fi
-    while IFS=$'\t' read -r name repo revision bytes sha _rest; do
-        [[ $name != filename ]] || continue
-        [[ -f $models/$name ]] && continue
+    while IFS=$'\t' read -r name repo revision bytes sha rest; do
+        [[ $name != filename && ! -f $models/$name ]] || continue
         log "verify $name"
-        fetch "$models/$name" "$sha" "https://huggingface.co/$repo/resolve/$revision/$name" "$bytes"
-    done < <(model_rows)
+        fetch "$models/$name" "$sha" "https://huggingface.co/$repo/resolve/$revision/${rest##*$'\t'}" "$bytes"
+    done < "$src/packages/models.tsv"
+    if ! $DRY; then install -m 644 -- "$src/docs/licenses/Qwen4-35B-A3B-Unbound.NOTICE" "$models/Qwen4-35B-A3B-Unbound.NOTICE"; fi
 
     local stage
     if $DRY; then
@@ -464,31 +473,16 @@ install_stack() {
     # shellcheck disable=SC2064
     trap "rm -rf -- '$stage'" EXIT
 
-    if [[ ! -d $opt/$release ]]; then
-        unpack llama-b12628-bin-ubuntu-cuda-12.8-x64.tar.gz "$stage/$release" 1 || true
-        if $DRY; then
-            skip 'unpack llama.cpp release (dry-run)'
-        else
-            if [[ -z $cuda_lib_dir ]]; then
-                unpack "$runtime_archive" "$stage/cuda" 0
-            fi
-            local lib file
-            for lib in "${libnames[@]}"; do
-                if [[ -n $cuda_lib_dir ]]; then
-                    file=$cuda_lib_dir/$lib
-                else
-                    file=$(find -L "$stage/cuda" -type f -name "$lib" -print -quit)
-                    [[ -n $file ]] || file=$(find -L "$stage/cuda" -type f -name "$lib.*" -print -quit)
-                fi
-                [[ -f $file ]] || fail "CUDA library missing: $lib"
-                cp -L --reflink=auto -- "$file" "$stage/$release/$lib"
-            done
-            if ! "$stage/$release/llama-server" --list-devices > "$stage/devices" 2>&1 || ! grep 'CUDA0:' "$stage/devices"; then
-                cat "$stage/devices" >&2
-                fail 'CUDA0 was not detected'
-            fi
-            mv -T -- "$stage/$release" "$opt/$release"
+    if [[ ! -d $opt/node ]]; then
+        if unpack node-v24.22.1-linux-x64.tar.xz "$stage/node" 1; then
+            [[ $("$stage/node/bin/node" --version) == v24.22.1 ]] || fail 'Node version mismatch'
+            mv -T -- "$stage/node" "$opt/node"
         fi
+    fi
+
+    if [[ ! -d $opt/$release ]]; then
+        if $DRY; then log "plan: build llama.cpp $release (${LLAMA_COMMIT:0:9}) with CUDA"
+        else "$src/libexec/llama-build"; fi
     fi
     if ! $DRY; then
         "$opt/$release/llama-server" --version
@@ -498,12 +492,6 @@ install_stack() {
         fi
     fi
 
-    if [[ ! -d $opt/node ]]; then
-        if unpack node-v24.22.1-linux-x64.tar.xz "$stage/node" 1; then
-            [[ $("$stage/node/bin/node" --version) == v24.22.1 ]] || fail 'Node version mismatch'
-            mv -T -- "$stage/node" "$opt/node"
-        fi
-    fi
     local nodebin=${LLAMA_SETUP_NODE:-$opt/node/bin/node}
     [[ -x $nodebin ]] || nodebin=$(command -v node)
     "$nodebin" --version >/dev/null
@@ -514,11 +502,19 @@ install_stack() {
             mv -T -- "$stage/github-mcp-v2.2.0" "$opt/github-mcp-v2.2.0"
         fi
     fi
-    if [[ ! -d $opt/mcp-http-v0.15.0 ]]; then
+    # The venv links to the system Python. After a system Python upgrade its
+    # packages (lib/pythonX.Y) no longer match and mcp-proxy fails to import,
+    # so a present directory only counts if the gateway really starts.
+    if [[ ! -d $opt/mcp-http-v0.15.0 ]] \
+        || ! "$opt/mcp-http-v0.15.0/bin/python" -c 'import mcp_proxy' 2>/dev/null; then
         if ! $DRY; then
             uv venv --python /usr/bin/python3 --relocatable "$stage/mcp-http-v0.15.0"
             uv pip sync --python "$stage/mcp-http-v0.15.0/bin/python" --require-hashes \
                 "$src/packages/mcp-http/requirements.lock"
+            "$stage/mcp-http-v0.15.0/bin/python" -c 'import mcp_proxy'
+            if [[ -d $opt/mcp-http-v0.15.0 ]]; then
+                mv -T -- "$opt/mcp-http-v0.15.0" "$opt/mcp-http-v0.15.0.stale-$(date +%Y%m%dT%H%M%S)"
+            fi
             mv -T -- "$stage/mcp-http-v0.15.0" "$opt/mcp-http-v0.15.0"
         else skip 'mcp gateway venv (dry-run)'; fi
     fi
@@ -563,21 +559,26 @@ for name, data in (("mcp.json", config), ("ui.json", ui)):
 PY
 
     if ! $DRY; then mkdir -p -- "$cfg" "$unitsdir" "$HOME/.local/bin" "$HOME/.local/libexec" "$HOME/.local/share/applications"; fi
+    # A switch to another build keeps the installed state first (./setup.sh rollback).
+    if ! $DRY && [[ -L $opt/current && $(readlink -- "$opt/current") != "$opt/$release" ]]; then
+        log "rollback snapshot: $("$src/libexec/llama-rollback" snapshot)"
+    fi
     sync_models_ini "$stage/models.ini" "$cfg/models.ini"
     install_file 600 "$stage/mcp.json" "$cfg/mcp.json"
     install_file 600 "$stage/ui.json" "$cfg/ui.json"
     install_file 600 "$src/config/research.nft" "$cfg/research.nft"
     install_file 600 "$src/config/research-resolv.conf" "$cfg/research-resolv.conf"
     local n
-    for n in render.py routing.jinja gemma4-base.jinja; do
-        install_file 600 "$src/config/writing/$n" "$cfg/writing/$n"
+    for n in render.py routing.jinja qwen4-base.jinja; do
+        sync_file 600 "$src/config/writing/$n" "$cfg/writing/$n"
     done
     for n in llama-cpp.service llama-cpp-research.service llama-cpp-mcp.service; do
-        install_file 644 "$src/units/$n" "$unitsdir/$n"
+        sync_file 644 "$src/units/$n" "$unitsdir/$n"
     done
     for n in llama-github-mcp llama-research; do
         install_file 755 "$src/libexec/$n" "$HOME/.local/libexec/$n"
     done
+    switch_release
     install_file 755 "$src/libexec/llama-webui" "$HOME/.local/bin/llama-webui"
     install_file 644 "$stage/llama-cpp.desktop" "$HOME/.local/share/applications/llama-cpp.desktop"
 
@@ -597,84 +598,6 @@ PY
     fi
     if [[ -d $cfg/pi-legacy || -d $cfg/claude ]]; then : ; fi
     log 'install complete - run ./setup.sh test for acceptance'
-}
-
-# ---- coding candidates (opt-in evaluation profile, about 70 GB) -----------
-# ./setup.sh install --coding-candidates is the only path that fetches these
-# files; the default one-click install never touches them. Re-running reuses
-# valid GGUF files and resumes interrupted downloads via fetch().
-
-install_coding_candidates() {
-    hardware_report
-    if ! $DRY; then mkdir -p -- "$cache" "$models"; fi
-
-    local name repo revision bytes sha _rest missing_candidates=0 want=0
-    while IFS=$'\t' read -r name repo revision bytes sha _rest; do
-        [[ $name == filename ]] && continue
-        if [[ -f $models/$name ]]; then
-            hash_ok "$models/$name" "$sha" || fail "SHA-256 mismatch: $models/$name"
-            log "reuse $name"
-            continue
-        fi
-        missing_candidates=$((missing_candidates + 1)); want=$((want + bytes))
-    done < <(candidates_rows)
-
-    if (( missing_candidates > 0 )) && ! $DRY; then
-        local avail
-        avail=$(df -kB --output=avail -- "$models" | tail -1 | tr -d ' ')
-        (( avail * 1024 > want + 4294967296 )) ||
-            fail "not enough space below ${avail} KiB for $missing_candidates candidate files (about $((want / 1073741824)) GiB plus 4 GiB headroom)"
-    fi
-
-    # The candidate presets ship inside config/models.ini.in. Replace the
-    # managed router configuration like install_doc does: keep one backup, then
-    # write. The running router reloads its preset list after the downloads.
-    if ! $DRY; then
-        local stage rendered
-        stage=$(mktemp -d)
-        rendered=$stage/models.ini
-        sed "s|@HOME@|$HOME|g" "$src/config/models.ini.in" > "$rendered"
-        mkdir -p -- "$cfg"
-        if [[ -e $cfg/models.ini ]] && ! cmp -s "$rendered" "$cfg/models.ini"; then
-            mkdir -p -- "$state/backups"
-            cp -a -- "$cfg/models.ini" "$state/backups/models.ini.$(date +%s)"
-            install -m 600 -- "$rendered" "$cfg/models.ini"
-            log 'router preset file updated (previous copy kept in the setup state)'
-        elif [[ ! -e $cfg/models.ini ]]; then
-            install -m 600 -- "$rendered" "$cfg/models.ini"
-        fi
-        rm -rf -- "$stage"
-    fi
-
-    while IFS=$'\t' read -r name repo revision bytes sha _rest; do
-        [[ $name == filename ]] && continue
-        [[ -f $models/$name ]] && continue
-        log "verify $name"
-        fetch "$models/$name" "$sha" "https://huggingface.co/$repo/resolve/$revision/$name" "$bytes"
-    done < <(candidates_rows)
-
-    if ! $DRY && curl -fsS --max-time 5 "$router/health" >/dev/null 2>&1; then
-        curl -fsS --max-time 20 "$router/models?reload=1" >/dev/null &&
-            log 'router preset list reloaded' || warn 'preset reload failed; restart llama-cpp.service'
-    fi
-    if [[ $candidate_kind == writing ]]; then log 'writing candidates ready - choose a model in the studio chat (vain, vesper, orion)'
-    else log 'coding candidates ready - select a preset id in Pi, e.g. coding-mellum-12b'; fi
-}
-
-candidates_doctor() {
-    local present=0 name repo revision sha _rest
-    while IFS=$'\t' read -r name repo revision sha _rest; do
-        [[ $name == filename ]] && continue
-        [[ -f $models/$name ]] && present=$((present + 1))
-    done < <(candidates_rows)
-    printf 'coding candidates: %s/5 GGUF files in %s\n' "$present" "$models"
-    if (( present == 5 )) && curl -qfsS --max-time 5 "$router/models" 2>/dev/null |
-        jq -e '(.data // []) as $ids | ["coding-phai-256k","coding-mellum-12b",
-               "coding-lfm-24b","coding-ornith-9b","coding-kat-35b"] | . - ($ids | map(.id)) | length == 0' >/dev/null; then
-        printf 'PASS five candidate presets registered on the router\n'
-    elif (( present == 5 )); then
-        printf 'WARN candidate presets not registered; reload with %s/models?reload=1 or restart llama-cpp.service\n' "$router"
-    fi
 }
 
 # ---- read-only commands -----------------------------------------------------
@@ -698,7 +621,6 @@ doctor() {
     curl -fsS --max-time 5 http://127.0.0.1:8642/healthz >/dev/null && printf 'websearch ok\n' || { printf 'websearch down\n'; rc=1; }
     curl -fsS --max-time 5 http://127.0.0.1:8643/status >/dev/null && printf 'gateway ok\n' || { printf 'gateway down\n'; rc=1; }
     pi_doctor || rc=1
-    candidates_doctor
     return "$rc"
 }
 
@@ -801,16 +723,17 @@ pi_doctor() {
     done
     local catalog
     if catalog=$(curl -qfsS --max-time 5 "$router/models") && jq -e '
-        any(.data[] | select(.id=="research-code").status.args; . as $a |
+        any(.data[] | select(any(.aliases[]?; . == "research-code")).status.args; . as $a |
             ($a|index("--ctx-size")) != null and $a[($a|index("--ctx-size"))+1]=="262144"
             and ($a|index("--n-predict")) != null and $a[($a|index("--n-predict"))+1]=="8192"
             and ($a|index("--parallel")) != null and $a[($a|index("--parallel"))+1]=="1"
             and ($a|index("--cache-ram")) != null and $a[($a|index("--cache-ram"))+1]=="512"
             and (($a|index("--offline")) != null)
-            and all($a[]; (startswith("--spec-") | not))
-            and any($a[]; contains("Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf"))
+            and ($a|index("--spec-type")) != null and $a[($a|index("--spec-type"))+1]=="none"
+            and all($a[]; (startswith("--spec-") | not) or . == "--spec-type")
+            and any($a[]; contains("Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf"))
         )' <<<"$catalog" >/dev/null; then
-        printf 'PASS router preset matches Coding Long 256K, one slot and 512 MiB cache\n'
+        printf 'PASS router preset serves Qwen4 Unbound at 256K, one slot and 512 MiB cache\n'
     else
         printf 'FAIL coding router preset unavailable or different; inspect settings with setup.sh status\n'
         rc=1
@@ -821,10 +744,10 @@ pi_doctor() {
 }
 
 status() {
-    printf 'llama.cpp: %s (release %s)\n' "$(unit_state llama-cpp.service)" "$release"
+    printf 'llama.cpp: %s (pinned %s, active %s)\n' "$(unit_state llama-cpp.service)" "$release" "$(basename -- "$(readlink -- "$opt/current" 2>/dev/null || echo none)")"
     printf 'gateway:   %s\n' "$(unit_state llama-cpp-mcp.service)"
     printf 'research:  %s\n' "$(unit_state llama-cpp-research.service)"
-    curl -fsS --max-time 5 "$router/models" 2>/dev/null | jq -r '.data[].id' | sed 's/^/profile: /'
+    curl -fsS --max-time 5 "$router/models" 2>/dev/null | jq -r '.data[] | "\(.id) [\(.status.value)] aliases: \(.aliases // [] | join(", "))"' | sed 's/^/model: /'
     if [[ -x $HOME/.local/bin/pi ]]; then
         printf 'pi: %s\n' "$("$HOME/.local/bin/pi" --version 2>/dev/null || echo present)"
     else
@@ -860,7 +783,7 @@ pi_acceptance_test() {
     printf 'PASS Pi Lens logs outside the project\n'
 
     if ! curl -qfsS --max-time 5 "$router/models" | jq -e \
-        'any(.data[]; .id=="research-code" and .status.value=="loaded")' >/dev/null ||
+        'any(.data[]; any(.aliases[]?; . == "research-code") and .status.value=="loaded")' >/dev/null ||
        ! curl -qfsS --max-time 5 "$router/slots?model=research-code" |
         jq -e 'length==1 and .[0].is_processing==false' >/dev/null; then
         printf 'NOT TESTED live inference. Coding Long 256K must be loaded and idle.\n'
@@ -877,12 +800,12 @@ acceptance_test() {
     local rc=0
     curl -qfsS --max-time 5 "$router/health" >/dev/null || { echo 'FAIL router'; rc=1; }
     curl -qfsS --max-time 5 "$router/models" |
-        jq -e 'any(.data[]; .id=="research") and any(.data[]; .id=="creative-writing")' >/dev/null ||
+        jq -e '[.data[].aliases[]?] as $a | ($a | index("research")) and ($a | index("creative-writing"))' >/dev/null ||
         { echo 'FAIL research/writing profiles missing'; rc=1; }
     curl -qfsS --max-time 5 http://127.0.0.1:8642/healthz >/dev/null || { echo 'FAIL websearch'; rc=1; }
     curl -qfsS --max-time 5 http://127.0.0.1:8643/status >/dev/null || { echo 'FAIL gateway'; rc=1; }
-    python3 "$src/tests/gemma4-profile-check.py" >/dev/null ||
-        { echo 'FAIL two-model profile/hash validation'; rc=1; }
+    python3 "$src/tests/qwen4-profile-check.py" >/dev/null ||
+        { echo 'FAIL Qwen4 Unbound profile/hash validation'; rc=1; }
     pi_acceptance_test || rc=1
     return "$rc"
 }
@@ -984,8 +907,7 @@ PYTHON
 
 case $cmd in
     install|update|repair)
-        if $coding_candidates || $writing_candidates; then install_coding_candidates
-        elif $pi_only; then install_pi_only; else preflight; lock; install_stack; fi ;;
+        if $pi_only; then install_pi_only; else preflight; lock; install_stack; fi ;;
     doctor)    if $pi_only; then pi_doctor; else doctor; fi ;;
     status)    status ;;
     test)

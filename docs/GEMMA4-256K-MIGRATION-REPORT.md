@@ -1,5 +1,7 @@
 # Gemma 4 Final-Setup Migration Report (2026-11-24)
 
+> **Historisch (Stand vor 2026-12-11).** Dieses Dokument beschreibt den früheren Stack (llama.cpp b12628 bzw. älter, Gemma-4-Modelle und Kandidaten). Aktiv ist seit dem Upgrade nur **Qwen4 Unbound** mit llama.cpp b13085, siehe [QWEN4-UNBOUND.md](QWEN4-UNBOUND.md). Die hier genannten Optionen `--coding-candidates`, `--writing-candidates`, `--download-cuda` und `--cuda-lib-dir` gibt es in `setup.sh` nicht mehr; die Modelldateien bleiben auf der SSD.
+
 Finale Konfiguration: **zwei** Modelle, beide nativ 262144 Kontext / 8192
 Ausgabe / Compaction 85 %, llama.cpp b12628 (offizieller CUDA-Build, Commit
 8a97fa98a), Router `--models-max 1` (eine Instanz zur Zeit).

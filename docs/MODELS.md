@@ -1,56 +1,27 @@
 # Models
 
-Two production GGUF files, pinned by revision and SHA-256 in
-`packages/models.tsv`, plus three opt-in writing candidates for the studio's model
-comparison (below). Downloads only happen with `--download-models`, resume
-via `.partial`, verify before rename, and never replace a valid local file.
+One production model since 2026-12-08: **Qwen4 Unbound – Research & Creative Writing**
+(Qwen4-35B-A3B-Unbound, Q4_K_M, two GGUF shards), pinned by revision and SHA-256 in
+`packages/models.tsv`. Details, measurements and rollback: `docs/QWEN4-UNBOUND.md`. Downloads only happen with
+`--download-models`, resume via `.partial`, verify before rename, and never replace a valid local file.
 No automatic upgrade to newer revisions.
 
-| Display | Role | HF repo / revision | File | Quant | Ctx | Tools |
+| Display | Role | HF repo / revision | Files | Quant | Ctx | Tools |
 |---|---|---|---|---|---|---|
-| Gemma 4 26B A4B QAT HauhauCS Balanced | research & analysis (research-code) | HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP @ f9093662 | Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf | Q4_K_M QAT | 262,144 | yes |
-| UltimateIntent Gemory 26B A4B | creative writing DE/EN (story) | UltimateIntent/Gemory-26B-A4B-GGUF @ a8bb79d6 | Gemory-26B-A4B-Q4_K_M.gguf | Q4_K_M | 262,144 | no |
+| Qwen4 Unbound – Research & Creative Writing | everything: chat, research, planning, writing, audit, coding aliases | nokeepai/Qwen4-35B-A3B-Unbound-GGUF @ 9d7d7a9d (v1.3) | Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf (23.2 GB) + -00002-of-00002.gguf (14.1 GB, PLE/Engram table) | Q4_K_M (PLE Q5_0) | 262,144 | yes |
 
-Licenses: `gemma` repo tag on the HauhauCS quant (Apache-2.0 Gemma-4 base;
-open commercial-documentation case, local use OK — `docs/MODEL-LICENSES.md`),
-apache-2.0 on Gemory. Chat templates: native jinja for both; writing profiles
-render the Human-Writing skill through `~/.config/llama.cpp/writing/render.py`
-at service start.
+Licence: apache-2.0 plus an attribution term in the model's NOTICE (`docs/licenses/Qwen4-35B-A3B-Unbound.NOTICE`,
+`docs/MODEL-LICENSES.md`). The publisher states that the model follows harmful instructions.
 
-Router profiles run at the native 262144 ceiling across the board (2026-11-25;
-former 32K/16K caps and the trio-era profiles retired — the auto-fit placement
-is disabled (`fit off`), MoE experts sit in RAM (`cpu-moe`), KV is q8_0 at the
-full window, which keeps the RTX 5070 inside its headroom): `research-code`
-(`research`, `deep-research` + legacy coding aliases) and `story`
-(`creative-writing`, `human-writing`, `human-rewrite`, `human-audit`). No
-productive profile below 256K exists or may be added; benchmark workloads
-below that length run inside the 256K slot.
+The router has one preset, `qwen4-unbound`, at the fixed 262144 window (`fit off`, KV q8_0, MoE experts in RAM, the PLE
+table read lazily). `research-code`, `research`, `deep-research`, `story`, `creative-writing`, `human-writing`,
+`human-rewrite`, `human-audit` and the former coding names are **aliases** of it, so a role change never reloads anything.
+No productive profile below 256K exists or may be added.
 
-Coding is out of the local production scope: Claude and yolo-auto own
-software development. Coding-role aliases resolve to `research-code` only so
-Pi and older clients keep answering; they are not offered as productive roles
-in the WebUI.
+Retired (files stay on disk, not registered, not loadable by name): HauhauCS, Gemory, Vain, Vesper, Orion and the coding
+candidates. Inventory: `packages/models-retired.tsv`, `packages/models-retired-coding.tsv`; the previous router presets are
+`config/rollback/models.ini.gemma4.in`. Delete them only after `docs/MODEL-CLEANUP-MANIFEST.md` allows it.
 
-Retired weights (rollback inventory, delete only after the 256K acceptance
-passes for both live models — see `docs/MODEL-CLEANUP-MANIFEST.md`): the
-pre-migration research/story/coding GGUFs.
+Updating a model is deliberate: change the rows in `packages/models.tsv` (repo, revision, size, sha256, path), run
+`./setup.sh`, which downloads with the gate and reloads the router.
 
-Updating a model is deliberate: change the row in `packages/models.tsv`
-(repo, revision, size, sha256), run `./setup.sh`, which downloads with the
-gate and reloads the router. Pi and the WebUI pick up aliases automatically.
-
-## Writing candidates (opt-in, since 2026-11-29)
-
-Three more Gemma-4-26B-A4B fine-tunes next to the two production models, for the studio's model choice and comparison
-(`docs/creative-studio/MODEL_COMPARISON.md`). `./setup.sh install --writing-candidates` reads
-`packages/models-writing-candidates.tsv` (repo, revision, bytes, SHA-256 of each file), reuses valid files, resumes
-downloads, installs the router presets (`vain`, `vesper`, `orion`; same 256K profile as the production models) and reloads the
-router's preset list. About 51 GB; the default install never touches them.
-
-| Display | Alias | File | Source |
-|---|---|---|---|
-| Vain – Character & Dialogue | `vain` | Gemma-4-Vain-26B-A4B-Q4_K_M.gguf | Ozili/Gemma-4-Vain-26B-A4B-GGUF @ 4983daf2 |
-| Vesper – Dark Fiction | `vesper` | Vesper-26B-A4B-Nocturne.Q4_K_M.gguf | mradermacher/Vesper-26B-A4B-Nocturne-GGUF @ 78c581be |
-| Orion – Interactive Narrative | `orion` | TheDrummer_Orion-26B-A4B-v1.1-Q4_K_M.gguf | bartowski/TheDrummer_Orion-26B-A4B-v1.1-GGUF @ ecc1d958 |
-
-Licence and uncensored status per model: `docs/MODEL-LICENSES.md` section 4. Orion has no stated licence (internal tests only).

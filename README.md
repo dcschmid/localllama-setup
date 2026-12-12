@@ -2,19 +2,19 @@
 
 Reproducible one-click installation of the local AI stack on a Framework
 Laptop 16 (Fedora KDE). One command installs, validates, and repairs the
-router, two models, the WebUI, the Pi coding agent, MCP services, skills,
+router, one model, the WebUI, the Pi coding agent, MCP services, skills,
 and the tested performance settings. The repository is the source of truth;
 repeated runs are idempotent and resumable.
 
 ## Architecture
 
 ```
-llama.cpp b12628 (official CUDA build)         127.0.0.1:8080  +  unix socket
-  router, one model at a time, autoload off
-  profiles: research-code (research-code + aliases) \| story (story + writing aliases)
+llama.cpp b13171 (official source, native CUDA build)   127.0.0.1:8080  +  unix socket
+  router, one model (Qwen4 Unbound Q4_K_M, 262144 ctx), autoload off
+  one preset `qwen4-unbound`; research-code, research, story, creative-writing ... are aliases of it
   WebUI (Llama Chat, native)                     same port
 Pi 1.5.2 (coding agent)  ── llama.cpp provider ──► router
-  default model research-code (HauhauCS Balanced), 262K ctx, 8K out
+  default model research-code (= Qwen4 Unbound), 262K ctx, 8K out
   skills: ~/dev/github/skillset/skills (native discovery, shared)
   pi-sandbox (bwrap): project write, skills read, no credentials
 MCP: websearch+deep research :8642 ─┐
@@ -28,8 +28,8 @@ cloud-side and starts no extra inference platform.
 ## Hardware
 
 Tested: Framework Laptop 16, Ryzen AI 9 HX 370 (12c/24t), RTX 5070 Laptop 8
-GiB, 64 GiB RAM, NVMe, Fedora 44 KDE, NVIDIA driver 615.78.08, CUDA 12.8
-build. Detection warns when RAM < 32 GiB, VRAM < 6 GiB, or CPU threads < 12;
+GiB, 64 GiB RAM, NVMe, Fedora 44 KDE, NVIDIA driver 620.73.04, CUDA 13.4
+build (llama.cpp is built from the pinned source, `packages/llama.cpp.lock`). Detection warns when RAM < 32 GiB, VRAM < 6 GiB, or CPU threads < 12;
 outside that range profiles are unverified and nothing is auto-guessed.
 
 ## One-click install
@@ -39,10 +39,10 @@ sudo dnf install curl jq python3 socat bubblewrap passt nftables util-linux xdg-
 # uv is required for the pinned MCP gateway: pip/uv itself or dnf install uv
 cd ~/dev/github/localllma-setup
 ./setup.sh                      # first run installs everything missing
-./setup.sh --download-models    # only if GGUF backups are absent (37.1 GB)
+./setup.sh --download-models    # only if the Qwen4 Unbound GGUFs are absent (37.3 GB)
 ```
 
-Missing GGUFs, CUDA libs, or archives fail with a hint instead of silent
+Missing GGUFs or archives fail with a hint instead of silent
 redownload. Reboots are never automatic. Privileged steps are the dnf line
 above only; everything else runs as the user.
 

@@ -8,8 +8,8 @@ ok()   { printf 'ok %s\n' "$1"; pass=$((pass+1)); }
 no()   { printf 'FAIL %s\n' "$1"; fail=$((fail+1)); }
 
 # 1. manifest shape
-rows=$(awk -F'\t' 'NR>1 && NF==12 && $5~/^[0-9a-f]{64}$/ && $4~/^[0-9]+$/' packages/models.tsv | wc -l)
-[[ $rows == 2 ]] && ok "models.tsv: 2 valid rows" || no "models.tsv rows=$rows"
+rows=$(awk -F'\t' 'NR>1 && NF==13 && $5~/^[0-9a-f]{64}$/ && $4~/^[0-9]+$/ && $12=="qwen4-unbound"' packages/models.tsv | wc -l)
+[[ $rows == 2 ]] && ok "models.tsv: both Qwen4 Unbound shards" || no "models.tsv rows=$rows"
 
 # 2. dry-run works on a scratch HOME with stub binaries
 home=$(mktemp -d); trap 'rm -rf "$home"' EXIT
@@ -20,7 +20,7 @@ done
 printf '#!/bin/sh\necho NVIDIA GeForce RTX 5070 Laptop GPU\n' > "$home/bin/nvidia-smi"
 printf '#!/bin/sh\nexec node "$@"\n' > "$home/bin/uv"
 PATH="$home/bin:$PATH" HOME="$home" LLAMA_SETUP_CACHE="$home/cache" \
-    bash setup.sh --dry-run --download-models --download-cuda > "$home/out.log" 2>&1 && rc=0 || rc=$?
+    bash setup.sh --dry-run --download-models > "$home/out.log" 2>&1 && rc=0 || rc=$?
 [[ $rc == 0 ]] && ok "setup.sh --dry-run on empty HOME" || { cat "$home/out.log"; no "dry-run rc=$rc"; }
 if [[ ! -e $home/.local && ! -e $home/.config && ! -e $home/.pi && ! -e $home/models && ! -e $home/cache ]]; then
     ok "setup dry-run writes no installation directories"
@@ -34,6 +34,23 @@ bash setup.sh bogus >/dev/null 2>&1 && no "unknown command accepted" || ok "unkn
 # 4. template placeholders resolve
 out=$(sed "s|@HOME@|$home|g" config/models.ini.in | grep -c '@HOME@' || true)
 [[ $out == 0 ]] && ok "models.ini.in renders" || no "models.ini.in left @HOME@"
+
+# 4b. one model preset, never a smaller context, no speculative decoding
+presets=$(grep -c '^\[[a-z0-9-]*\]$' config/models.ini.in || true)
+[[ $presets == 1 ]] && grep -q '^ctx-size = 262144$' config/models.ini.in && grep -q '^fit = off$' config/models.ini.in &&
+    grep -q '^spec-type = none$' config/models.ini.in && ok "router preset: one model, fixed 256K, MTP off" || no "router preset presets=$presets"
+grep -Eq '^LLAMA_COMMIT=[0-9a-f]{40}$' packages/llama.cpp.lock && ok "llama.cpp commit pinned" || no "llama.cpp lock"
+
+# 4c. new files and links really get written (the dry run never reaches these lines)
+if (
+    DRY=false
+    log() { :; }; fail() { echo "$*" >&2; exit 1; }
+    eval "$(sed -n '/^install_file() {/,/^}/p;/^link_to() {/,/^}/p' setup.sh)"
+    box=$(mktemp -d); trap 'rm -rf -- "$box"' EXIT
+    echo x > "$box/source"
+    install_file 644 "$box/source" "$box/new/file" && cmp -s "$box/source" "$box/new/file" &&
+        link_to "$box/source" "$box/link" && [[ $(readlink -- "$box/link") == "$box/source" ]]
+) >/dev/null; then ok "install_file and link_to create new targets"; else no "install_file/link_to"; fi
 
 # 5. renderer produces valid json subset for pi manifest
 mkdir -p "$home/stage"

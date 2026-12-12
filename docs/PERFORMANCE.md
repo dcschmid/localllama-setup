@@ -4,7 +4,12 @@ All values are measured, not assumed; raw series and methodology in
 [PERFORMANCE_OPTIMIZATION.md](PERFORMANCE_OPTIMIZATION.md) (historical
 record) and [BENCHMARKS.md](BENCHMARKS.md).
 
-Production (2026-11-25: `research-code` + `story`, both 26B-A4B MoE, RTX 5070
+Aktuell (2026-12-11): **Qwen4-35B-A3B-Unbound Q4_K_M** mit llama.cpp b13171 (Modell v1.3, siehe docs/QWEN4-UNBOUND.md, Abschnitt „Update 2026-12-12“), ein Preset `qwen4-unbound`
+(262144 Kontext, ubatch 256, cpu-moe, q8_0 KV, `GGML_CUDA_NO_PINNED=1`). Gemessen: Prompt ca. 240 t/s bei 16K, 215-360 t/s
+bei 250K, Decode 32-37 t/s, VRAM-Spitze 7340 von 8151 MiB, 4/4 Schlüssel bei 245K und 255K Token. Alle Reihen, Rohdaten und die
+verworfenen Varianten stehen in [QWEN4-UNBOUND.md](QWEN4-UNBOUND.md); die Tabelle unten beschreibt den früheren Stand.
+
+Früher (2026-11-25: `research-code` + `story`, both 26B-A4B MoE, RTX 5070
 8 GiB, presets `research-code`/`story` in models.ini):
 
 | Knob | Value | Evidence |

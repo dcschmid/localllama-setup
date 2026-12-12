@@ -1,5 +1,5 @@
 {#- Human Writing reference selection. The renderer supplies hw_docs from the skill checkout. -#}
-{%- set hw = namespace(mode=writing_mode | default('generate'), genre=writing_genre | default('editorial'), lang='en', web=false, facts=false) -%}
+{%- set hw = namespace(mode=writing_mode | default('generate'), genre=writing_genre | default('editorial'), lang='en', web=false, facts=false, active=writing_mode is defined or writing_genre is defined) -%}
 {%- for message in messages -%}
     {%- if message.role == 'user' -%}
         {%- set part = namespace(text='') -%}
@@ -14,6 +14,13 @@
         {%- endif -%}
         {%- set line = (part.text | trim | lower).split('\n')[0][:240] -%}
         {%- set tags = line[:120] if line[:1] == '[' else '' -%}
+        {#- One model instance serves chat, coding and writing: the skill only applies when a request asks for it. -#}
+        {%- for tag in ['[generate]', '[rewrite]', '[audit]', '[voice]', '[website-audit]', '[website-rewrite]', '[web]',
+            '[facts]', '[fakten]', '[fiction]', '[editorial]', '[technical]', '[business]', '[marketing]', '[ux]'] -%}
+            {%- if tag in tags -%}
+                {%- set hw.active = true -%}
+            {%- endif -%}
+        {%- endfor -%}
         {%- set hw.web = '[web]' in tags -%}
         {%- if not hw.web -%}
             {%- for ask in ['suche im web ', 'recherchiere im web ', 'recherchiere online ',
@@ -78,9 +85,11 @@
         {%- endif -%}
     {%- endfor -%}
 {%- endif -%}
-{%- set tools = hw_tools.items -%}
+{%- if hw.active -%}
+    {%- set tools = hw_tools.items -%}
+{%- endif -%}
 {%- set hw_context -%}
-{%- if not studio_skill_context | default(false) -%}
+{%- if hw.active and not studio_skill_context | default(false) -%}
 {{ 'Human Writing Skill\nMode: ' + hw.mode + '\nLanguage reference: ' + hw.lang + '\n\n' }}
 {{ hw_docs['skill'] }}
 {{ '\n\n' + hw_docs['style-' + hw.lang] }}

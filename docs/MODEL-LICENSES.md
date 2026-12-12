@@ -1,8 +1,20 @@
-# Modell-Lizenzen und Herkunft (Stand 2026-11-24)
+# Modell-Lizenzen und Herkunft (Stand 2026-12-08)
 
 Revisions-Pins sind die beim Download verwendeten HF-Commits. Kommerzielle
 Verwendbarkeit bewertet am 24.11.2026 gegen die HF-Repo-Tags und die
 offizielle Google-Gemma-4-Lizenzlinie.
+
+## 0. Aktiv seit 2026-12-08: Qwen4 Unbound — nokeepai/Qwen4-35B-A3B-Unbound-GGUF
+
+- Dateien: `Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf` (23.227.867.840 B, SHA-256 `334a8508…8c255`) und
+  `…-00002-of-00002.gguf` (14.080.315.584 B, SHA-256 `4efe6316…d651`); Revision `9d7d7a9d4d913c358be99a4e760ad3e44bdc8c09` (v1.3; NOTICE und Lizenz-Tag unverändert gegenüber v1.2; Shard 2 ist byteidentisch zu v1.2 und unter dem v1.3-Namen als Hardlink abgelegt).
+- Repo-Lizenztag: `apache-2.0` (Basis `Qwen/Qwen4-35B-A3B`, ebenfalls Apache 2.0) **plus eine Namensnennung im NOTICE**
+  (`docs/licenses/Qwen4-35B-A3B-Unbound.NOTICE`): „Qwen4-35B-A3B-Unbound by nokeep, https://nokeep.ai“, sobald das Modell oder
+  eine Ableitung anderen angeboten wird. Für die eigene lokale Nutzung ist keine Nennung nötig.
+- Bewertung: Lokaler Betrieb OK. Kommerzielle Weitergabe: nur mit der NOTICE-Nennung; **rechtlich nicht geprüft**.
+- Der Herausgeber gibt an, dass das Modell (abliterated) auch schädlichen Anweisungen folgt. Lokal nicht überprüft.
+
+Die folgenden Abschnitte 1–4 beschreiben die **stillgelegten** Gemma-4-Modelle (Dateien bleiben auf der SSD).
 
 ## 1. research-code — HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP
 

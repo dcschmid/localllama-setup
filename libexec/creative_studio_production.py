@@ -71,8 +71,12 @@ def dump(value):
     return json.dumps(value, ensure_ascii=False)
 
 
-def fields(keys):
-    return {key: STR for key in keys}
+def fields(keys, limit=None):
+    """String properties for a schema. With `limit` the grammar itself caps the length, so a model that writes more
+    than the plan validation accepts cannot fail the job after the fact (titles stay at 180 characters)."""
+    if limit is None:
+        return {key: STR for key in keys}
+    return {key: {"type": "string", "maxLength": 180 if key == "title" else limit} for key in keys}
 
 
 NONEMPTY = {"type": "string", "minLength": 1}
@@ -586,10 +590,17 @@ def enqueue_planning(conn, pid, sid, action, text, language, source, store_messa
 
 
 def plan_changes_schema(plan):
-    count = len((plan or {}).get("chapters", []))
-    return array(story.schema({"section": enum(("story", "bible", "chapter")),
-        "chapter": enum(tuple(str(number) for number in range(count + 1))),
-        "field": enum(tuple(sorted(set((*PLAN, *BIBLE, *CHAPTER))))), "value": NONEMPTY}), 16)
+    """Replacement values with the length the plan validation accepts for their field: a value the grammar allows is a
+    value `validate_plan` keeps, so a long rewrite cannot be rejected afterwards and repeated unchanged."""
+    chapters = enum(tuple(str(number) for number in range(len((plan or {}).get("chapters", [])) + 1)))
+
+    def edit(section, keys, limit):
+        return story.schema({"section": enum((section,)), "chapter": chapters, "field": enum(tuple(keys)),
+                             "value": {"type": "string", "minLength": 1, "maxLength": limit}})
+    return array({"anyOf": [
+        edit("story", [key for key in PLAN if key != "title"], 650), edit("story", ("title",), 180),
+        edit("bible", BIBLE, 1400),
+        edit("chapter", [key for key in CHAPTER if key != "title"], 650), edit("chapter", ("title",), 180)]}, 16)
 
 
 def changed_plan(base, updates):
@@ -1062,8 +1073,9 @@ class ProductionWorker:
                 "Write 'unknown' or the corresponding German word when an age or another detail is intentionally unspecified. "
                 "Confirmed folder facts are binding. References guide the world. Never change confirmed world facts.\nFOLDER KNOWLEDGE\n" + canon +
                 f"\nPreserve the writer's existing decisions.\n\nBrief:\n{payload['brief']}\n\nPrior plan:\n{previous}",
-                {**fields(PLAN), "audience": STR, "subtitle": STR, "bible": story.schema(fields(BIBLE)), "visual": story.schema(fields(VISUAL)),
-                 "bible_records": story.schema({group: array(story.schema(fields(keys)), 8)
+                {**fields(PLAN, 650), "audience": STR, "subtitle": STR, "bible": story.schema(fields(BIBLE, 1400)),
+                 "visual": story.schema(fields(VISUAL, 850)),
+                 "bible_records": story.schema({group: array(story.schema(fields(keys, 450)), 8)
                                                 for group, keys in BIBLE_RECORDS.items()}),
                  "motifs": array(STR, 12)}, 5700)
             if payload.get("requested_title"):
@@ -1087,10 +1099,10 @@ class ProductionWorker:
                 + ("Do not resolve the central conflict or stage the planned climax in this batch. "
                    "Save enough causal work for later chapters. " if start + size < payload["count"] else
                    "Reserve final resolution for the last requested chapter. ")
-                + "Each field should have one or two compact sentences. Include concrete "
+                + "Each field should have one or two compact sentences and stay under 500 characters. Include concrete "
                 "decisions, consequences, revelations and a specific drawable scene per chapter.\n\n"
                 + "FOLDER KNOWLEDGE\n" + canon + "\nAUTHOR BRIEF\n" + payload.get("brief", "") + "\n" + dump(overview) + "\n\nBible records:\n" + records + "\n\nPrevious chapter plans:\n" + story.snippet(dump(prior), 7800),
-                {"chapters": array(story.schema(fields(CHAPTER)), size)}, 3300)
+                {"chapters": array(story.schema(fields(CHAPTER, 650)), size)}, 3300)
             if not isinstance(response.get("chapters"), list) or len(response["chapters"]) != size:
                 raise PlanError("story_outline_incomplete")
             for index, chapter in enumerate(response["chapters"], start + 1):
@@ -1172,6 +1184,7 @@ class ProductionWorker:
                 "Return no changes for refuted claims. Keep language, chapter count, ending and word budgets. "
                 "Each change must have section 'story', 'bible' or 'chapter', chapter as the decimal number string "
                 "('0' for story/bible), field as an existing English schema key, and value as its full replacement. "
+                "A value stays under 600 characters (bible fields under 1,300). "
                 "Allowed fields by section:\n" + dump({"story": PLAN, "bible": BIBLE, "chapter": CHAPTER}) + "\nPLAN\n"
                 + dump(plan) + "\nAUTHOR BRIEF\n" + payload.get("brief", "") + "\nFOLDER CANON\n" + canon
                 + "\nCLAIMS\n" + dump(result["outline_review"]),
@@ -1266,8 +1279,8 @@ class ProductionWorker:
             return self.commit(row, result, "completed")
 
         if action == "import" or (action in ("revise", "discuss") and not base):
-            required = {**fields(PLAN), "bible": story.schema(fields(BIBLE)), "visual": story.schema(fields(VISUAL)),
-                        "chapters": array(story.schema(fields(CHAPTER)), MAX_CHAPTERS)}
+            required = {**fields(PLAN, 650), "bible": story.schema(fields(BIBLE, 1400)), "visual": story.schema(fields(VISUAL, 850)),
+                        "chapters": array(story.schema(fields(CHAPTER, 650)), MAX_CHAPTERS)}
             proposal, proof = self.ask(language, "plan", instructions +
                 "Extract the latest coherent outline and bible from the supplied material into a draft. "
                 "If the author requested changes, apply only those changes. Preserve the chapter count and order. "
@@ -1412,9 +1425,10 @@ class ProductionWorker:
             answer, proof = self.ask(language, "plan",
                 f"Plan exactly {size} scenes, scenes {index + 1} through {index + size} of {total}. Supply purpose, "
                 "transition from the previous scene, observable state change, relevant canon, and the specific action. "
-                "Keep prior actions in the past. Only the final scene should reach the planned chapter ending.\n"
+                "Keep prior actions in the past. Only the final scene should reach the planned chapter ending. "
+                "Each field stays under 500 characters.\n"
                 + canon + "\nEARLIER SCENES\n" + dump(plans[-4:]),
-                {"scenes": array(story.schema(fields(SCENE)), size)}, 2400)
+                {"scenes": array(story.schema(fields(SCENE, 650)), size)}, 2400)
             if len(answer["scenes"]) != size:
                 raise PlanError("story_outline_incomplete")
             plans.extend(clean_group(scene, SCENE) for scene in answer["scenes"])
@@ -1429,7 +1443,9 @@ class ProductionWorker:
             f"Write scene {index + 1} of {total} of chapter {chapter['number']}, {chapter['title']}, in the named language. "
             f"Write about {target} words ({lower}–{upper}). Use only new story prose with no heading. Continue after the exact "
             "previous ending without reintroducing the premise. Show the planned change through a decision and consequence. "
-            "Spend the word budget on meaningful action or dialogue. Stop at this scene's endpoint. Do not mention the word budget. "
+            "Spend the word budget on meaningful action and dialogue. Whenever two or more characters share a moment, let them "
+            "speak: put what they say in quotation marks, give each voice its own rhythm and keep the narration between lines short. "
+            "Stop at this scene's endpoint. Do not mention the word budget. "
             + (f"The discarded attempt had {current.get('attempt_words')} words. Build a fuller or tighter scene as required. " if attempt else "")
             + "\n\n" + canon + "\nSCENE\n" + dump(plans[index]) + "\nPREVIOUS SCENE END\n" + tail,
             min(4800, max(540, target * 3 + 240)))

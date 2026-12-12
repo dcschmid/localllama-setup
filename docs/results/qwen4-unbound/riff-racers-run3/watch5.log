@@ -1,0 +1,13 @@
+{"status": "queued", "kind": "story", "step": "writing", "number": 2, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "running", "kind": "story", "step": "writing", "number": 2, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "running", "kind": "story", "step": "auditing", "number": 2, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "running", "kind": "story", "step": "reviewed", "number": 2, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "running", "kind": "story", "step": "auditing", "number": 2, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "running", "kind": "story", "step": "reviewed", "number": 2, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "running", "kind": "story", "step": "illustrating", "number": 2, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "running", "kind": "story", "step": "writing", "number": 3, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "running", "kind": "story", "step": "auditing", "number": 3, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "running", "kind": "story", "step": "illustrating", "number": 3, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "running", "kind": "story", "step": "cover", "number": 4, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "running", "kind": "story", "step": "manuscript", "number": 4, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}
+{"status": "completed", "kind": "story", "step": "done", "number": 4, "total": 3, "waiting": null, "pause_reason": null, "error": null, "detail": null}

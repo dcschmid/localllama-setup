@@ -429,6 +429,37 @@ class PlanDiscussionRegressionTests(unittest.TestCase):
 
 
 class PlanningTests(unittest.TestCase):
+    def test_plan_change_schema_caps_each_replacement_at_its_field_limit(self):
+        variants = production.plan_changes_schema({"chapters": [{}, {}, {}]})["items"]["anyOf"]
+        limits = {(v["properties"]["section"]["enum"][0], field): v["properties"]["value"]["maxLength"]
+                  for v in variants for field in v["properties"]["field"]["enum"]}
+        self.assertEqual({limits[("chapter", key)] for key in production.CHAPTER if key != "title"}, {650})
+        self.assertEqual({limits[("story", "title")], limits[("chapter", "title")]}, {180})
+        self.assertEqual({limits[("bible", key)] for key in production.BIBLE}, {1400})
+        self.assertEqual(variants[0]["properties"]["chapter"]["enum"], ["0", "1", "2", "3"])
+        self.assertEqual(len(limits), len(production.PLAN) + len(production.BIBLE) + len(production.CHAPTER))
+
+    def test_planning_schemas_cap_every_field_at_what_the_validation_accepts(self):
+        """A model that writes more than a plan field may hold fails at the grammar, not the job afterwards."""
+        asked = []
+        worker = production.ProductionWorker.__new__(production.ProductionWorker)
+        worker.ask = lambda lang, role, prompt, props, limit=1800: asked.append(props) or (_ for _ in ()).throw(StopIteration)
+        for count, outline in ((3, None), (3, {"chapters": [], "language": "en", "title": "T", **{k: "x" for k in production.PLAN},
+                                               "bible": {k: "x" for k in production.BIBLE}, "bible_records": {}})):
+            with self.subTest(outline=bool(outline)), self.assertRaises(Exception):
+                payload = {"project_id": "p", "count": count, "language": "en", "brief": "b", "minimum": 900, "maximum": 1200,
+                           "visual": {}, "folder_knowledge": ""}
+                worker.db = lambda: mock.Mock(execute=lambda *a, **k: mock.Mock(fetchone=lambda: None))
+                worker._plan_step({"id": "j"}, payload, {"outline": outline} if outline else {}, {"name": "outline"})
+        outline_props, chapter_props = asked
+        self.assertEqual(outline_props["title"]["maxLength"], 180)
+        self.assertEqual(outline_props["genre"]["maxLength"], 650)
+        self.assertEqual(outline_props["bible"]["properties"]["world"]["maxLength"], 1400)
+        self.assertEqual(outline_props["visual"]["properties"]["palette"]["maxLength"], 850)
+        self.assertEqual(outline_props["bible_records"]["properties"]["characters"]["items"]["properties"]["name"]["maxLength"], 450)
+        chapter = chapter_props["chapters"]["items"]["properties"]
+        self.assertTrue(all(chapter[key]["maxLength"] == (180 if key == "title" else 650) for key in production.CHAPTER))
+
     brief = "Eine Geschichte über zwei Rennfahrer und ein verlorenes Rennen."
 
     def propose(self, f, model, language="de"):
@@ -794,19 +825,21 @@ class ProductionTests(unittest.TestCase):
             self.assertFalse(report.get("chapter_results"))
             self.assertFalse(report.get("downloads"))
 
-    def test_image_preflight_releases_only_its_sleeping_writer_and_rechecks_gpu(self):
+    def test_image_preflight_releases_only_its_idle_writer_and_rechecks_gpu(self):
         with Fixture() as f:
             f.backend["gpu_holders"] = lambda: [(6, "/usr/bin/kwin_wayland", 7),
                                                 (7, "/usr/local/bin/llama-server", 162)]
-            f.backend["llama_worker_alias"] = lambda _: "author"
             state = "loaded"
+            busy = True
             calls = []
 
             def upstream(url, method="GET", body=None, **_):
                 if url.endswith("/health"):
                     return 200, {"backend_pid": 9, "busy": False}
                 if url.endswith("/v1/models"):
-                    return 200, {"data": [{"id": "author", "status": {"value": state}}]}
+                    return 200, {"data": [{"id": "author", "aliases": ["creative-writing"], "status": {"value": state}}]}
+                if "/slots?" in url:
+                    return 200, [{"id": 0, "is_processing": busy}]
                 self.assertTrue(url.endswith("/models/unload"))
                 calls.append((method, body))
                 return 200, {"success": True}
@@ -814,11 +847,23 @@ class ProductionTests(unittest.TestCase):
             f.backend["http_json"] = upstream
             check = f.backend["gpu_free"]
             self.assertFalse(check(production=True, writer="someone-else")[0])
-            self.assertFalse(check(production=True, writer="author")[0])
-            self.assertEqual(calls, [])
+            self.assertFalse(check(production=True, writer="creative-writing")[0])
+            self.assertEqual(calls, [])                      # a slot is still answering: the model stays
+            busy = False
+            self.assertEqual(check(production=True, writer="creative-writing"), (False, "writer_gpu_release"))
+            self.assertEqual(calls, [("POST", {"model": "author"})])
             state = "sleeping"
             self.assertFalse(check(production=True, writer="author")[0])
+            self.assertEqual(calls[-1], ("POST", {"model": "author"}))
+            # The real path: the submit holds the LLM lock, and a chat answered between chapter and illustration.
+            state = "loaded"
+            del calls[:]
+            f.backend["gpu_log"]("story-production", "creative-writing", "release", "write")
+            f.backend["gpu_log"]("llm", "author", "release", "stream")
+            held = f.backend["submit_queued_image"](f.conn, "job-1", {}, durable=True)
+            self.assertEqual(held, {"status": "waiting_gpu", "waiting_reason": "writer_gpu_release"})
             self.assertEqual(calls, [("POST", {"model": "author"})])
+            self.assertFalse(f.backend["_llm_lock"].locked())
             f.backend["gpu_holders"] = lambda: [(6, "/usr/bin/kwin_wayland", 7), (9, "/usr/bin/sd-server", 286)]
             self.assertEqual(check(production=True, writer="author"), (True, ""))
 

@@ -1,0 +1,18 @@
+{
+ "seconds": 1433.1,
+ "samples": 1399,
+ "peaks": {
+  "vram_mib": 7324,
+  "server_rss_mib": 26571,
+  "server_rss_anon_mib": 1555,
+  "server_rss_file_mib": 25096,
+  "system_used_mib": 27608,
+  "swap_used_mib": 6748,
+  "gpu_percent": 96,
+  "gpu_watt": 54.15
+ },
+ "min_available_mib": 35955,
+ "swap_used_at_start_mib": 6662,
+ "server_read_mib": 8620,
+ "exit_code": 0
+}

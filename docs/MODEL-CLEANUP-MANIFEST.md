@@ -1,5 +1,7 @@
 # Modell-Inventar & Bereinigungs-Manifest (Stand 2026-11-24, Final-Setup)
 
+> **Historisch (Stand vor 2026-12-11).** Dieses Dokument beschreibt den früheren Stack (llama.cpp b12628 bzw. älter, Gemma-4-Modelle und Kandidaten). Aktiv ist seit dem Upgrade nur **Qwen4 Unbound** mit llama.cpp b13085, siehe [QWEN4-UNBOUND.md](QWEN4-UNBOUND.md). Die hier genannten Optionen `--coding-candidates`, `--writing-candidates`, `--download-cuda` und `--cuda-lib-dir` gibt es in `setup.sh` nicht mehr; die Modelldateien bleiben auf der SSD.
+
 Finale Konfiguration: genau zwei Modelle. Gelöscht wird erst, wenn beide
 den 256K-Nachweis bestanden haben (`docs/results/*.json`, verdict PASS).
 Bis dahin ist jede Datei unten Rollback-Bestand. SHA256 aller Alt-Dateien:

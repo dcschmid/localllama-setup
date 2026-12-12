@@ -158,7 +158,7 @@ Modelle, die kurz zuvor schon im RAM lagen, ein kalter Start von der SSD wurde n
 
 ### 256K-Nachweise
 
-`tests/gemma4-256k-check.py` (etwa 245.000 Prompt-Tokens mit vier Schlüsseln bei rund 10K, 100K, 200K und 240K, danach eine lange Ausgabe von bis zu 8.192 Tokens).
+`tests/llama-256k-check.py` (etwa 245.000 Prompt-Tokens mit vier Schlüsseln bei rund 10K, 100K, 200K und 240K, danach eine lange Ausgabe von bis zu 8.192 Tokens).
 
 | Modell | Ergebnis | Hinweis |
 |---|---|---|

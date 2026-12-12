@@ -6,10 +6,12 @@ after any interruption (each phase re-validates before touching anything):
 1. hardware detection + tested-range warnings (RAM/VRAM/threads/distro/arch)
 2. dependency checks (curl jq python3 jq uv nvidia-smi socat bwrap pasta nft
    setpriv xdg-open node npm >= 22.19), driver probe
-3. llama.cpp b12628 CUDA build unpack (archive cache, SHA-256 gate),
-   CUDA0 verification via `--list-devices`
+3. llama.cpp build from the pinned official commit (`packages/llama.cpp.lock`,
+   `libexec/llama-build`, native CUDA, web UI from source), CUDA0 verification
+   via `--list-devices`, then the `current` link is switched (the previous
+   state is kept for `./setup.sh rollback`)
 4. model gate: GGUFs must exist or come via `--download-models` (pinned
-   revision, resumable, checksum before rename)
+   revision, both shards of Qwen4 Unbound, resumable, checksum before rename)
 5. Node 24.22.1, github-mcp v2.2.0, mcp-proxy 0.15.0 venv, node MCP servers,
    websearch-mcp (all lockfile-pinned)
 6. router/WebUI/MCP configs rendered from templates; managed-file drift aborts

@@ -1,0 +1,8 @@
+{
+ "job": "2939b07287b5448aa9b2bf45abc4f244",
+ "decision": "accept",
+ "note": "The remaining items are chronology wording; the chapter plan is the source of truth and the continuity audit checks the text against it.",
+ "conflicts": [
+  "Chronology conflict: The bible's chronology array lists six events across three days, including a distinct 'Thunderforge Triple — Second Round' on Day 2 afternoon and a 'Thunderforge Triple — Semi-Final' on Day 2 morning. The chapter plan contains only three chapters: Chapter 1 covers Day 2 morning (Qualifying Round), Chapter 2 covers Day 2 afternoon (labeled 'Semi-Final round'), and Chapter 3 covers the Final on Day 3 morning. The Second Round event from the chronology has no chapter assigned to it, and the Semi-Final is placed in Chapter 2's afternoon slot rather than the chronology's morning slot. The bible's own chronology entry for the Final states it 'depends_on: Second Round winner faces the Semi-Final winner's bracket path,' a dependency that cannot be satisfied if no Second Round exists in the chapter plan. The two structures — a six-event chronology with a bracket system and a three-chapter plan with no Second Round — cannot both hold without an author decision on whether the Second Round is removed from the chronology or added to the chapter plan."
+ ]
+}

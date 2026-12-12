@@ -1,0 +1,5 @@
+# Pinned official llama.cpp revision (https://github.com/ggml-org/llama.cpp).
+# Tested together with Qwen4-35B-A3B-Unbound v1.3 Q4_K_M, see docs/QWEN4-UNBOUND.md.
+# Changing these lines is the only way an update moves the build.
+LLAMA_TAG=b13171
+LLAMA_COMMIT=88405c1afe4557e6e90e078650d94d61a3a568aa

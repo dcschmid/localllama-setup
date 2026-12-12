@@ -1,11 +1,13 @@
 """Model register, per-chat model choice and the model comparison of the Creative Studio.
 
-Five Gemma-4-26B-A4B candidates run on the one existing native llama.cpp router. Nothing here starts a second inference
-stack: a comparison asks the router for one model after the other (``--models-max 1``), unloads the previous one first,
-checks that the memory came back, checks the served context window and stores every answer unchanged.
+One model is active: Qwen4 Unbound. The five Gemma-4 candidates of the November comparison stay in ``CATALOGUE`` so that
+stored chats and comparisons remain readable; they cannot be selected, loaded or compared unless ``CREATIVE_STUDIO_ACTIVE_MODELS``
+names them again. Everything runs on the one native llama.cpp router (``--models-max 1``): a comparison asks it for one
+model after the other, unloads the previous one first, checks that the memory came back, checks the served context window
+and stores every answer unchanged.
 
 What is stored where
-* ``REGISTER``            what the studio knows about each model (source, revision, checksum, licence, uncensored status).
+* ``CATALOGUE``           what the studio knows about each model (source, revision, checksum, licence, uncensored status).
                           Licence and uncensored status are separate fields; neither is derived from a name or a tag alone.
 * ``comparisons``         one request (prompt, system text, context, sampling) and the models it ran on.
 * ``comparison_runs``     one row per model: the original output, its measurements and its configuration.
@@ -35,9 +37,26 @@ SYSTEM = ("You are a skilled fiction and game-narrative writer. Write natural, s
 STATES_DONE = frozenset(("completed", "failed", "cancelled", "partial", "unavailable"))
 
 # ---------------------------------------------------------------------------------------------------------------------
-# The register. Sizes and SHA-256 are the values Hugging Face publishes for the file (LFS pointer), checked against the
-# local file by ``verify_file``. ``revision`` is the repository commit the file was taken from.
-REGISTER = (
+# The catalogue. Sizes and SHA-256 are the values Hugging Face publishes for the file (LFS pointer), checked against the
+# local file by ``verify_file``. ``revision`` is the repository commit the file was taken from. ``shards`` are further
+# files the model needs next to ``file`` (Qwen4 keeps its PLE/Engram table in a second one).
+CATALOGUE = (
+    {"id": "unbound", "name": "Qwen4 Unbound – Research & Creative Writing", "short": "Qwen4 Unbound", "alias": "qwen4-unbound",
+     "role": "Research & Creative Writing",
+     "strengths": "Chat, research, story planning, worldbuilding, long-form fiction, NPC dialogue, game narrative, articles, editorial revision",
+     "file": "Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf", "size": 23227867840,
+     "sha256": "334a8508eba6e1130520774e9397a02ef0622d042234b8699db9307b9f98c255",
+     "shards": ({"file": "Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00002-of-00002.gguf", "size": 14080315584,
+                 "sha256": "4efe6316660dd33f098820555c7f94b5c4d8c895421185b228314be08c8fd651"},),
+     "repo": "nokeepai/Qwen4-35B-A3B-Unbound-GGUF", "revision": "9d7d7a9d4d913c358be99a4e760ad3e44bdc8c09",
+     "base": "Qwen/Qwen4-35B-A3B",
+     "license": {"finetune": "apache-2.0 plus an attribution term in NOTICE (Qwen4-35B-A3B-Unbound by nokeep, https://nokeep.ai)",
+                 "base": "apache-2.0 (Qwen/Qwen4-35B-A3B)", "status": "declared_apache_2_0", "internal_use": "ok",
+                 "commercial_release": "not_approved",
+                 "note": "Own use needs no credit. Offering the model or a derivative to others requires the attribution of the NOTICE file. "
+                         "Not legally checked."},
+     "uncensored": {"status": "publisher_declared", "source": "model card (abliterated; the publisher states it follows harmful instructions)",
+                    "locally_verified": False}},
     {"id": "hauhau", "name": "HauhauCS – Research & Planning", "short": "HauhauCS", "alias": "research-code",
      "role": "Research & Story Planning",
      "strengths": "Deep research, fact checking, story structure, worldbuilding, character planning, quest structure, narrative continuity",
@@ -101,8 +120,12 @@ REGISTER = (
      "uncensored": {"status": "third_party_described", "source": "described as uncensored by third parties; the author's card talks about low alignment, not a confirmed property",
                     "locally_verified": False}},
 )
+ACTIVE_IDS = tuple(part.strip() for part in (os.environ.get("CREATIVE_STUDIO_ACTIVE_MODELS") or "unbound").split(",") if part.strip())
+REGISTER = tuple(item for item in CATALOGUE if item["id"] in ACTIVE_IDS) or CATALOGUE[:1]
 BY_ID = {item["id"]: item for item in REGISTER}
-NAMES = {"hauhau": ("hauhaucs", "hauhau", "research & planning", "research and planning"),
+RETIRED = tuple(item for item in CATALOGUE if item["id"] not in BY_ID)
+NAMES = {"unbound": ("qwen4 unbound", "unbound", "qwen4", "qwen"),
+         "hauhau": ("hauhaucs", "hauhau", "research & planning", "research and planning"),
          "gemory": ("gemory", "creative writing"),
          "vain": ("vain", "character & dialogue", "character and dialogue"),
          "vesper": ("vesper", "dark fiction"),
@@ -177,6 +200,7 @@ CREATE TABLE comparison_variants(id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFER
 
 # Verdicts of the real long-context runs per model, filled in from docs/results once they exist (see docs/creative-studio/MODEL_COMPARISON.md).
 LONG_CONTEXT: dict = {
+    "unbound": {"verdict": "pass", "summary": "Bestanden (11.12.): zwei Läufe mit 245.171 Token (Füllsatz) und 254.891 Token (natürlicher Text), alle vier Schlüssel (10K, 100K, 200K, 240K) richtig, 262.144 Kontext bestätigt, danach 8.192 Token Ausgabe."},
     "hauhau": {"verdict": "blocked", "summary": "Nicht bestanden (25.11.): 229.547 Tokens verarbeitet, späte Schlüssel falsch oder leer; Abruf verlässlich nur bis etwa 40K, freigegeben bis 100K."},
     "gemory": {"verdict": "blocked", "summary": "Nicht bestanden (25.11.): 244.823 Tokens verarbeitet, Schlüssel bei 200K und 240K falsch; freigegeben bis 100K."},
     "vain": {"verdict": "pass", "summary": "Bestanden (29.11.): 244.823 Tokens verarbeitet, alle vier Schlüssel (10K, 100K, 200K, 240K) richtig, 262.144 Kontext bestätigt."},
@@ -222,15 +246,21 @@ class Files:
         except (OSError, ValueError):
             return {}
 
+    def parts(self, model):
+        return ({"file": model["file"], "size": model["size"], "sha256": model["sha256"]}, *model.get("shards", ()))
+
     def status(self, model):
         path = self.path(model)
+        expected = sum(part["size"] for part in self.parts(model))
         try:
             stat = path.stat()
+            shards = [(self.directory / part["file"]).stat().st_size == part["size"] for part in model.get("shards", ())]
         except OSError:
-            return {"present": False, "complete": False, "size": None, "expected_size": model["size"], "checksum": None}
+            return {"present": False, "complete": False, "size": None, "expected_size": expected, "checksum": None}
         record = self._records().get(model["id"], {})
         fresh = record.get("size") == stat.st_size and record.get("mtime") == int(stat.st_mtime)
-        return {"present": True, "complete": stat.st_size == model["size"], "size": stat.st_size, "expected_size": model["size"],
+        return {"present": True, "complete": stat.st_size == model["size"] and all(shards),
+                "size": stat.st_size + sum(part["size"] for part in model.get("shards", ())), "expected_size": expected,
                 "checksum": {"verified": bool(fresh and record.get("match")), "sha256": record.get("sha256") if fresh else None,
                              "match": record.get("match") if fresh else None, "checked_at": record.get("checked_at") if fresh else None}}
 
@@ -247,6 +277,15 @@ class Files:
                 digest.update(block)
         sha = digest.hexdigest()
         match = stat.st_size == model["size"] and sha.startswith(model["sha256"])
+        for part in model.get("shards", ()):
+            other = hashlib.sha256()
+            try:
+                with open(self.directory / part["file"], "rb") as handle:
+                    for block in iter(lambda: handle.read(16 * 1024 * 1024), b""):
+                        other.update(block)
+            except OSError:
+                raise ModelError("model_file_missing", 404) from None
+            match = match and other.hexdigest() == part["sha256"]
         with self._lock:
             records = self._records()
             records[model["id"]] = {"sha256": sha, "size": stat.st_size, "mtime": int(stat.st_mtime), "match": match, "checked_at": now(),
@@ -261,7 +300,7 @@ class Files:
 # ---------------------------------------------------------------------------------------------------------------------
 # What the router reports
 def router_state(http_json, router):
-    """{alias: {state, args}} from the router's model list, or {} when the router is not reachable."""
+    """{name: {instance, state, args}} for every preset id and alias the router serves, or {} when it is not reachable."""
     try:
         _, listed = http_json(router + "/v1/models", timeout=8)
     except Exception:
@@ -269,7 +308,9 @@ def router_state(http_json, router):
     out = {}
     for item in (listed or {}).get("data", []):
         status = item.get("status") or {}
-        out[item.get("id")] = {"state": status.get("value"), "args": status.get("args", [])}
+        entry = {"instance": item.get("id"), "state": status.get("value"), "args": status.get("args", [])}
+        for name in (item.get("id"), *(item.get("aliases") or ())):
+            out[name] = entry
     return out
 
 
@@ -309,7 +350,8 @@ def public_models(files, state, results=None):
 
 
 def resolve_alias(model_id):
-    model = BY_ID.get(model_id)
+    """The router name that serves a stored model choice. A chat that used a retired model now uses the active one."""
+    model = BY_ID.get(model_id) or (REGISTER[0] if any(item["id"] == model_id for item in RETIRED) else None)
     return model["alias"] if model else None
 
 
@@ -328,7 +370,7 @@ _TEST_NAME = (("short story", "A"), ("kurzgeschichte", "A"), ("game narrative", 
 def mentioned(text):
     low = text.casefold()
     found = []
-    for model in REGISTER:
+    for model in CATALOGUE:
         for name in NAMES[model["id"]]:
             if re.search(r"(?<![a-z0-9])" + re.escape(name) + r"(?![a-z0-9])", low):
                 found.append((low.index(name), model["id"]))
@@ -493,8 +535,9 @@ def switch_to(http_json, router, alias, *, cancel=lambda: False, load_timeout=90
     state = router_state(http_json, router)
     if alias not in state:
         raise ModelError("model_not_configured", 409)
-    for other, entry in state.items():
-        if other != alias and entry.get("state") in ("loaded", "loading", "sleeping"):
+    others = {entry["instance"]: entry for entry in state.values() if entry["instance"] != state[alias]["instance"]}
+    for other, entry in others.items():
+        if entry.get("state") in ("loaded", "loading", "sleeping"):
             try:
                 http_json(router + "/models/unload", "POST", {"model": other}, timeout=30)
             except Exception:
@@ -847,7 +890,10 @@ class Worker:
     def one(self, identifier, run):
         conn = self.db()
         header = conn.execute("SELECT * FROM comparisons WHERE id=?", (identifier,)).fetchone()
-        model = BY_ID[run["model_id"]]
+        model = BY_ID.get(run["model_id"])
+        if model is None:                                    # queued before the model was retired: it is never loaded
+            self.fail(run["id"], "model_retired", "unavailable")
+            return
         status = self.files.status(model)
         if not status["complete"]:
             self.fail(run["id"], "model_file_missing" if not status["present"] else "model_file_incomplete", "unavailable")

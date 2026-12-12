@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Quick creative-studio QA smoke (test groups A/B/C, short-form).
 
-Long-form and 256K proofs live in tests/gemma4-256k-check.py; this covers the
+Long-form and 256K proofs live in tests/llama-256k-check.py; this covers the
 productive writing/research surface at human-scale prompt sizes: German story
 voice, German article prose, English story voice, English devlog, and the
 research roles' fact discipline. Runs against the live router; each call is a

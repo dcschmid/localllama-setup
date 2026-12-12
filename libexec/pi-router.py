@@ -10,10 +10,9 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 MODEL = "research-code"
-# Allowed model id -> context and output limits. Two production models
-# (research-code = Gemma 4 26B-A4B QAT HauhauCS, story = Gemory 26B-A4B),
-# both at the full 262144-token window with 8192 output tokens. Legacy
-# profile names resolve to the same two weights inside the llama.cpp router.
+# Allowed model name -> context and output limits. Both names are aliases of the
+# one active preset (Qwen4 Unbound) in the llama.cpp router, at the full
+# 262144-token window with 8192 output tokens.
 MODEL_MODELS = {
     "research-code": {"context": 262144, "output": 8192},
     "story": {"context": 262144, "output": 8192},
@@ -138,14 +137,17 @@ class Handler(BaseHTTPRequestHandler):
             response = upstream.getresponse()
             if not is_mcp and response.status == 200 and path in {"/models", "/v1/models"}:
                 payload = json.loads(response.read())
-                models = [model for model in payload.get("data", []) if model.get("id") in MODEL_MODELS]
-                for model in models:
-                    model["aliases"] = []
-                    model["status"] = {
+                # A router preset may serve several names; Pi sees only its allowed ones, one entry each.
+                models = [
+                    {**model, "id": name, "aliases": [], "status": {
                         "value": model["status"]["value"],
                         "failed": model["status"].get("failed", False),
-                        "args": ["--ctx-size", str(MODEL_MODELS[model["id"]]["context"])],
-                    }
+                        "args": ["--ctx-size", str(MODEL_MODELS[name]["context"])],
+                    }}
+                    for model in payload.get("data", [])
+                    for name in (model.get("id"), *(model.get("aliases") or ()))
+                    if name in MODEL_MODELS
+                ]
                 body = json.dumps({"object": "list", "data": models}).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")

@@ -303,7 +303,7 @@ function composer() {
     <div class="composer-actions"><div class="composer-tools"><label for="chat-activity" class="sr-only">Tätigkeit</label>
     <select id="chat-activity" class="field chat-activity">${Object.entries(activities).filter(([key]) => key !== 'chat')
       .map(([key, label]) => option(key, label, key === mode || (key === 'auto' && mode === 'chat'))).join('')}</select>
-    ${md.registry.value ? pickerMarkup(md.registry.value.models, chosenModel()) : ''}
+    ${md.registry.value ? pickerMarkup(md.registry.value.models, chosenModel(), md.registry.value.retired) : ''}
     ${ie.state.options?.available === false ? '' : iconButton('attach-image', 'Bild anhängen', 'paperclip')}
     <input type="file" id="image-file" accept="${ie.ACCEPT}" hidden tabindex="-1">
     ${iconButton('tools', 'Werkzeugoptionen', 'settings')}
@@ -3280,7 +3280,7 @@ main.addEventListener('focusin', event => {
 void md.loadRegistry().then(() => {
   // Only the choice itself is added: a full redraw here could race the first load of the current view.
   const activity = $('#chat-activity', main);
-  if (md.registry.value && activity && !$('#chat-model', main)) activity.insertAdjacentHTML('afterend', pickerMarkup(md.registry.value.models, chosenModel()));
+  if (md.registry.value && activity && !$('#chat-model', main)) activity.insertAdjacentHTML('afterend', pickerMarkup(md.registry.value.models, chosenModel(), md.registry.value.retired));
 });
 setInterval(refreshJobs, 1800);
 setInterval(() => {

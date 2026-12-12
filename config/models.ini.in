@@ -1,14 +1,12 @@
 version = 1
 
-# Final production layout (2026-11-24 update): two production models; since 2026-11-29 three comparison candidates (vain, vesper, orion) follow below.
-#   research-code  -> Gemma 4 26B-A4B QAT HauhauCS Balanced (coding/research/Pi)
-#   story          -> UltimateIntent Gemory 26B-A4B (story, articles, human writing)
-# Every preset pins the full 262144-token window with 8192 output tokens and
-# fit=off (no silent context reduction). One model instance at a time; the
-# router unloads the previous model before loading the next (--models-max 1).
-# Legacy profile names (research, deep-research, human-*, creative-writing,
-# coding-*) are kept as API aliases and all resolve to one of the two models,
-# because Open WebUI, the studio, Pi and the starter scripts reference them.
+# One active model: Qwen4-35B-A3B-Unbound Q4_K_M (2026-12-08), see docs/QWEN4-UNBOUND.md.
+# The second GGUF shard (PLE/Engram table) is found next to the first one.
+# All former profile names are aliases of this one preset: a role change never
+# reloads the model and no older model can be loaded by name. The Gemma presets
+# are kept in config/rollback/ together with docs/QWEN4-UNBOUND.md (rollback).
+# fit = off keeps the full 262144-token window: the server fails instead of
+# shrinking it. Speculative decoding (embedded MTP weights) stays off.
 
 [*]
 parallel = 1
@@ -16,294 +14,27 @@ device = CUDA0
 flash-attn = on
 threads = 12
 threads-batch = 12
-batch-size = 512
+batch-size = 2048
 ubatch-size = 256
-fit-target = 1024
 cache-ram = 512
 sleep-idle-seconds = 900
 jinja = true
 
-# ---------------------------------------------------------------------------
-# Model A: coding, research, agents (HauhauCS Balanced, QAT Q4_K_M)
-# Measured on the RTX 5070 8GB: MoE experts on CPU (cpu-moe), KV q8_0 at the
-# full 262144 window, ubatch 64 keeps prefill buffers inside the VRAM budget
-# with 1-1.5 GiB desktop reserve. --fit off everywhere.
-
-[research-code]
-model = @HOME@/models/gguf/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
+[qwen4-unbound]
+model = @HOME@/models/gguf/Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf
+alias = research-code,research,deep-research,story,creative-writing,human-writing,human-rewrite,human-audit,coding-long-256k,coding-research-26b,coding-cyber-tiel-35b,coding-phai-256k,coding-mellum-12b,coding-lfm-24b,coding-ornith-9b,coding-kat-35b
 ctx-size = 262144
 n-predict = 8192
 fit = off
 cache-type-k = q8_0
 cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
 cpu-moe = true
-temperature = 0.6
-
-[research]
-model = @HOME@/models/gguf/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.6
-
-[deep-research]
-model = @HOME@/models/gguf/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-reasoning-budget = 128
-temperature = 0.6
-
-[coding-research-26b]
-model = @HOME@/models/gguf/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.6
-
-[coding-cyber-tiel-35b]
-model = @HOME@/models/gguf/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.6
-
-[coding-phai-256k]
-model = @HOME@/models/gguf/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.6
-
-[coding-mellum-12b]
-model = @HOME@/models/gguf/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.6
-
-[coding-lfm-24b]
-model = @HOME@/models/gguf/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.2
-top-k = 80
-repeat-penalty = 1.05
-
-[coding-ornith-9b]
-model = @HOME@/models/gguf/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.6
-
-[coding-kat-35b]
-model = @HOME@/models/gguf/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.6
-
-# ---------------------------------------------------------------------------
-# Model B: story, articles, human writing (UltimateIntent Gemory Q4_K_M).
-# Model card: Q4 variants are sampler-sensitive and ship creative defaults;
-# Q4 decodes well around temperature 0.2-0.7, do not force one value on every
-# role. The Gemory chat template and SWA checkpoints stay untouched.
-
-[story]
-model = @HOME@/models/gguf/Gemory-26B-A4B-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.7
-top-p = 0.95
-top-k = 64
-
-[creative-writing]
-model = @HOME@/models/gguf/Gemory-26B-A4B-Q4_K_M.gguf
-sleep-idle-seconds = 15
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
+lazy-mode = auto
+spec-type = none
+chat-template-file = @HOME@/.cache/llama.cpp/writing/qwen4-human-writing.jinja
 reasoning = off
-chat-template-file = @HOME@/.cache/llama.cpp/writing/gemma4-human-writing.jinja
-chat-template-kwargs = {"writing_mode":"generate","writing_genre":"fiction"}
 temperature = 0.7
 top-p = 0.95
-top-k = 64
-
-[human-writing]
-model = @HOME@/models/gguf/Gemory-26B-A4B-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-reasoning = off
-chat-template-file = @HOME@/.cache/llama.cpp/writing/gemma4-human-writing.jinja
-chat-template-kwargs = {"writing_mode":"generate","writing_genre":"editorial"}
-temperature = 0.7
-top-p = 0.95
-top-k = 64
-
-[human-rewrite]
-model = @HOME@/models/gguf/Gemory-26B-A4B-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-reasoning = off
-chat-template-file = @HOME@/.cache/llama.cpp/writing/gemma4-human-writing.jinja
-chat-template-kwargs = {"writing_mode":"rewrite","writing_genre":"editorial"}
-temperature = 0.7
-top-p = 0.95
-top-k = 64
-
-[human-audit]
-model = @HOME@/models/gguf/Gemory-26B-A4B-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-reasoning = off
-chat-template-file = @HOME@/.cache/llama.cpp/writing/gemma4-human-writing.jinja
-chat-template-kwargs = {"writing_mode":"audit","writing_genre":"editorial"}
-temperature = 0.2
-top-p = 0.95
-top-k = 64
-
-# ---------------------------------------------------------------------------
-# Comparison candidates (2026-11-29): three more Gemma-4-26B-A4B fine-tunes next to
-# research-code (HauhauCS) and story (Gemory). Same geometry, same 256K profile,
-# same measured memory plan; fit stays off, so the window is never reduced.
-# They carry NO writing template: each uses the chat template of its own GGUF, so
-# comparisons stay fair. Sampling defaults follow each model card (Vain: 0.7 / min-p
-# 0.05 / top-p 0.95; the others use the comparison base 0.7 / 0.95 / 64). The studio
-# sends identical sampling in a comparison anyway.
-
-[vain]
-model = @HOME@/models/gguf/Gemma-4-Vain-26B-A4B-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.7
-top-p = 0.95
-top-k = 64
-min-p = 0.05
-
-[vesper]
-model = @HOME@/models/gguf/Vesper-26B-A4B-Nocturne.Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.7
-top-p = 0.95
-top-k = 64
-
-[orion]
-model = @HOME@/models/gguf/TheDrummer_Orion-26B-A4B-v1.1-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.7
-top-p = 0.95
-top-k = 64
-
-# Pi's global models-store (user settings) references coding-long-256k as its
-# default model id; keep it as an alias of the coding model so the installed
-# Pi harness keeps working without touching the user's private store.
-[coding-long-256k]
-model = @HOME@/models/gguf/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
-ctx-size = 262144
-n-predict = 8192
-fit = off
-cache-type-k = q8_0
-cache-type-v = q8_0
-batch-size = 2048
-ubatch-size = 64
-cpu-moe = true
-temperature = 0.6
+top-k = 20
+min-p = 0.0
+repeat-penalty = 1.0

@@ -1,0 +1,94 @@
+[
+ {
+  "id": "2939b07287b5448aa9b2bf45abc4f244",
+  "state": "completed",
+  "step": "done",
+  "error": null,
+  "chapter_results": [
+   {
+    "audit_id": "2cb4111b9294bc2f044f833b7b05b5f18e85f23ef144c70b63b6ef0eeedb76e8",
+    "words": 1179,
+    "local": {
+     "skill": "human-writing",
+     "method": "fiction_audit",
+     "executed_at": 1797031615.3180275,
+     "version": "1.4.0"
+    },
+    "findings": [
+     {
+      "category": "continuity",
+      "severity": "note",
+      "status": "unconfirmed",
+      "issue": "The Semi-Final is referred to as 'this afternoon' in the closing passage, which is set at dusk after the day's qualifying and practice sessions. By dusk, 'this afternoon' has already passed. The estab"
+     },
+     {
+      "category": "naturalness",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "issue": "The chapter runs approximately 850–900 words, well below the plan's minimum of 1,000 words and its target of 1,250. The plan calls for Day 2 morning through dusk, including the full qualifying session"
+     }
+    ]
+   },
+   {
+    "audit_id": "7cf875560966324cfd66f995e9412436c3579c58acaca662fa47cdc325e35aa9",
+    "words": 1271,
+    "local": {
+     "skill": "human-writing",
+     "method": "fiction_audit",
+     "executed_at": 1797032319.2032113,
+     "version": "1.4.0"
+    },
+    "findings": [
+     {
+      "category": "continuity",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "issue": "The passage assigns the Surge to Kael Draven, but the object record establishes the Surge as Zoe Volt's kart with no other kart assigned to Draven. The possessive 'the Surge's equivalent line' implies"
+     },
+     {
+      "category": "continuity",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "issue": "The narrative places Mika's solo practice run before the semi-final, then immediately introduces the grid formation at two o'clock as though it has not yet happened. The practice run is narrated in pa"
+     },
+     {
+      "category": "naturalness",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "issue": "The simile implies the drive was actively powered for years, but the next paragraph describes Mika slotting it into a terminal and the screen flickering to life, suggesting it was dormant. The warmth "
+     },
+     {
+      "category": "continuity",
+      "severity": "note",
+      "status": "unconfirmed",
+      "issue": "Draven is eliminated in the semi-final per the bible, and the passage confirms this with his stop in the gravel trap. However, the semi-final is described as 'three laps. Two advance,' meaning only tw"
+     },
+     {
+      "category": "naturalness",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "issue": "The closing scene between Mika and Rhythm at the pit-lane edge watching the arch is a planned beat (the closing image of Mika holding the drive and looking at the arch under storm light), but the plan"
+     }
+    ]
+   },
+   {
+    "audit_id": "cb88caf4a05f2689414b98b5831793a539bc6abdbe0dbbcd40c5a906a0bbf0c1",
+    "words": 1289,
+    "local": {
+     "skill": "human-writing",
+     "method": "fiction_audit",
+     "executed_at": 1797032778.2452247,
+     "version": "1.4.0"
+    },
+    "findings": [
+     {
+      "category": "continuity",
+      "severity": "note",
+      "status": "refuted",
+      "issue": "Mika's dialogue tells Zoe she was unsure until the ramp hit her tires, but the Chapter 2 observation establishes she told Rhythm she would attempt the jump as a deliberate choice rather than indecisio"
+     }
+    ]
+   }
+  ]
+ }
+]

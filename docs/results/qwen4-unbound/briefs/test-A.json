@@ -1,0 +1,75 @@
+{
+ "test": "A",
+ "version": "2026-11-29",
+ "title": "Short story",
+ "request": {
+  "model": "qwen4-unbound",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+   },
+   {
+    "role": "user",
+    "content": "Write a self-contained English short story of about 1,500 words. It must be character-driven, with believable dialogue and a complete arc: a clear setup, rising tension, a turning point and a resolution. Use a concrete, specific setting of your own choice and give the protagonist a want that costs them something. Do not use a title page, a summary or any note outside the story."
+   }
+  ],
+  "chat_template_kwargs": {
+   "enable_thinking": false
+  },
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.0,
+  "repeat_penalty": 1.0,
+  "seed": 20261129,
+  "max_tokens": 8192
+ },
+ "finish_reason": "stop",
+ "reasoning_chars": 0,
+ "metrics": {
+  "prompt_tokens": 141,
+  "completion_tokens": 2380,
+  "prompt_processing_ms": 1403.879,
+  "prompt_tokens_per_second": 100.43600623700476,
+  "tokens_per_second": 36.353572554510535,
+  "generation_ms": 65440.611,
+  "total_seconds": 66.86,
+  "words": 1871,
+  "chars": 10341,
+  "load": null
+ },
+ "auto": {
+  "words": {
+   "value": 1871,
+   "target": 1500,
+   "deviation": 0.247
+  },
+  "repeated_sentence_openers": {
+   "value": 0.053,
+   "detail": "6 of 114 sentences start the same way"
+  },
+  "repeated_four_grams": {
+   "value": 0.0043
+  },
+  "dialogue_lines": {
+   "value": 37
+  },
+  "paragraphs": {
+   "value": 45
+  },
+  "sentence_length": {
+   "value": 16.3,
+   "detail": "stdev 14.0"
+  },
+  "human_writing_lint_overall": {
+   "value": 97,
+   "detail": "0.4 findings per 100 words; repetition 8"
+  },
+  "human_writing_lint_findings": {
+   "value": 8
+  }
+ },
+ "repetition": null,
+ "text": "The morning after the flood, Marguerite Delacroix walked the length of her kitchen in bare feet, stepping over the line of sand her husband had scraped across the threshold the night before. The water had receded six inches. Six inches of brown river water that had sat long enough to leave its signature—a film of silt on every surface, a smell like wet pennies and something older, something the earth exhaled from its belly. She stopped at the back door and pushed it open. The yard was a painting she didn't recognize: lawns gone, fences leaning, the Hendersons' blue plastic child's pool floating upside down against the hedge like a dead jellyfish.\n\nShe had not planned to stay in Tolaria Falls, Mississippi, through the storm. She had planned to stay three days—just long enough to help her mother sort through the house after the funeral, just long enough to decide what to do with it. But then the river rose, and the road north washed out, and her sister Constance texted from Birmingham that her own basement was full, that the kids could stay with Auntie Marguerite, and Marguerite had typed back *of course* as if she had always intended to keep them, as if the house with its warped floors and its mother's ghost in every closet had ever been hers to offer.\n\nNow she stood in the yard and watched the water retreat. The river was a quarter mile away, visible through the willows, lower than it had been at any point in the night. It was already beginning to look ordinary. That was the cruel part. People would come today and see the mud line on the brick and the debris and they would say, *It's coming down*, and they would mean it as comfort, but Marguerite knew what the retreat meant. It meant the town had been tested and found wanting. It meant the mold would come, the drywall would come down, the insurance adjusters would arrive with their clipboards and their careful expressions. It meant the house she had promised Constance's children a refuge in was itself no refuge at all.\n\nInside, Constance was on the phone in her mother's bedroom, her voice low and urgent. \"No, I know it looks bad, but the foundation is solid. I've seen worse. Yes, I'll call the adjuster first thing.\" A pause. \"Marguerite? Can you take a look at the ceiling in the hallway? I think there's a drip.\"\n\nMarguerite had already looked. The drip was not a drip. It was a steady seep, a darkening of the plaster that spread each time she checked, as if the house were breathing and the breath was wet.\n\nShe found her husband, Laurent, on the porch with a bottle of coffee and a newspaper he wasn't reading. Laurent was from Baton Rouge, had moved here for the quiet, had married into the quiet, and now watched the water leave with the expression of a man who had long ago made peace with things leaving.\n\n\"The river's going down,\" she said.\n\n\"Yes.\"\n\n\"The ceiling is coming down.\"\n\n\"I saw.\"\n\nShe sat beside him. The porch boards were soft with moisture but holding. \"I should tell Constance.\"\n\n\"Tell her what?\"\n\n\"That we can't stay. That this house—\" She stopped. Her mother had died in that house, in that bed, on a Tuesday in March, and Marguerite had held her hand until it cooled and then had called Laurent, who was working the late shift at the refinery, and said, *I think we should buy it. I think we should take the kids and come here and make it work.* Laurent had said, *If that's what you need*, which was how he said yes when he meant *I am not sure but I will carry it for you*.\n\nThey had been here eleven weeks.\n\n\"I want to sell it,\" she said. \"Before the insurance money turns into nothing. Before the town decides we're not real homeowners anymore. I want to sell it and take the kids home and pretend this never happened.\"\n\nLaurent set the coffee down. \"Constance will hear that as abandonment.\"\n\n\"Constance will hear it as honesty.\"\n\n\"Constance hears abandonment in anything that sounds like leaving. You know that. It's why she left Baton Rouge at seventeen and why she calls every Sunday and why she can't stay anywhere longer than a month.\"\n\nMarguerite pressed her thumbs into her eyes. She was fifty-three. She had a limp from a car accident in 2019 that the damp made worse. She taught AP English at the magnet school in Baton Rouge and she had taken a semester's leave to do this—to be here, to be the person her mother wanted at the end, to be the aunt the children needed in the middle of everything. And now the house was eating itself and she wanted to run, and the wanting felt like a second failure, worse than the first.\n\n\"I'm scared,\" she said, and the words came out flat and strange, as if they belonged to someone else.\n\nLaurent put his hand on the back of her neck, the way he did when he was holding something together that wasn't his. \"I know.\"\n\n---\n\nConstance came out to the porch an hour later, her hair wrapped in a towel, her eyes red-rimmed. She had the folder—mortgage statements, the insurance policy, a printout of the county's flood-damage assessment—and she dropped it onto the porch swing as if it burned her.\n\n\"The adjuster says we're looking at forty thousand in structural damage,\" she said. \"Forty. The policy covers twenty-two if we fight them, and even then they'll argue pre-existing conditions. The foundation has 'historical moisture intrusion.' That's their word. Historical. As if the house has been waiting for this.\"\n\n\"The river flooded,\" Marguerite said.\n\n\"The river floods every few years. This is the third time in ten. The house has never been declared uninhabitable before. They're being careful. They're being—\" Constance's voice cracked. \"I can't do this here, Marguerite. I can't stand in this house and watch it come apart and pretend I'm fine. I need to go. The kids need to go. I need a place where the ceiling stays on the ceiling.\"\n\nThe silence that followed was the kind that has weight. Marguerite felt it settle on the porch like the silt, like a sediment of everything unsaid between them—every time Constance had left, every time Marguerite had stayed, every time their mother had chosen Marguerite's quiet over Constance's fire and Constance had never forgiven it and Marguerite had never understood it.\n\n\"So we sell,\" Marguerite said. \"Both of us. We list it, we take what we can, we go.\"\n\nConstance sat down on the swing. The chains groaned. \"And Mom's things? The furniture, the photographs, the—\"\n\n\"We take what fits. We sell the rest. She wouldn't want us to stay in a house that's drowning.\"\n\n\"Wouldn't she?\" Constance looked at her, and for a moment they were seventeen and thirty and forty and the daughters of a woman who had wanted one thing from both of them and never said it plainly. \"Or is that what you tell yourself so the leaving doesn't feel like losing?\"\n\nMarguerite sat very still. The porch smelled of wet wood and coffee. Somewhere in the house, the ceiling dripped, a sound like a clock counting down to something.\n\n\"I want to go,\" she said. \"I want to go back to my school and my apartment and my life and I want to stop checking the ceiling every time I walk down the hallway. I want to stop feeling like the house is judging me for being here instead of somewhere else, for staying instead of leaving, for surviving when Mom—\" She stopped. She breathed. \"I want to want the things I used to want. I want to want a Tuesday where nothing is leaking.\"\n\nConstance nodded slowly. \"Then we go. But we go together. Not me taking the kids and you staying behind to feel guilty. All of us. In the car. Tonight if we can.\"\n\n\"Tonight the road north is still out.\"\n\n\"Then tomorrow. Tomorrow we drive south, around the flooding, to Baton Rouge, and we stay with you and Laurent until we figure out the next thing. And we list the house from there. And we let it go.\"\n\nMarguerite looked at her sister. Constance's face was the same face that had stared back at her from the bathroom mirror at sixteen, the same jaw, the same defiant set of the mouth, but older now, tired, marked by children and marriages and the particular exhaustion of someone who has always been the one who leaves and is now learning that leaving is not the same as winning.\n\n\"Okay,\" Marguerite said. \"Okay.\"\n\n---\n\nThey spent the afternoon packing. Not everything—just the things that mattered, the things that would fit in two cars and a minivan's cargo space. Their mother's wedding quilt, folded and folded again. The photograph of the three of them at the beach in Gulfport, the year Marguerite was twelve and Constance was fourteen and their mother was laughing, her head thrown back, her teeth bright against the sun. The silver crucifix their mother had worn every day, its chain thin as thread from decades of handling. A box of letters. A recipe box with their mother's handwriting on every index card, the measurements imprecise, the instructions intuitive—*a good handful of flour, until it feels right*.\n\nLaurent carried the heavy things. He said nothing about the house as he locked the doors and handed Laurent the key. He just stood on the porch and looked at it—the warped siding, the sandbagged threshold, the window where the glass was cracked in a spiderweb pattern from the freeze-thaw of the night before.\n\n\"It was a good house,\" he said.\n\n\"It was,\" Marguerite said. And she meant it. It had been a good house, and her mother had loved it, and now it was failing, and she was failing with it, and the failure was not the end of anything. It was a turning. It was the moment when you stop holding and start letting go, and the letting go is not surrender but a kind of love— the love that says *you were enough, and I was enough, and the house was enough for a while, and now we carry what's left into somewhere else*.\n\nShe got in the car. Constance buckled the kids in. Laurent started the engine. The road south was muddy and slow, but it was open, and it led away from the water, and that was enough.\n\nMarguerite watched the house shrink in the rearview mirror until it was just a shape against the gray sky, and she let herself want the things she used to want, and the wanting was not a betrayal. It was a door opening. It was the sound of a ceiling holding, somewhere, in some other house, in some other life, and the sound of her own breath, steady, in her own chest, and the road unspooling beneath the tires like a sentence finally finding its end."
+}

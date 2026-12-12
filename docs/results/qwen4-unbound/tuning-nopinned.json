@@ -1,0 +1,355 @@
+{
+ "ub64": {
+  "ok": true,
+  "load_seconds": 10.1,
+  "cold": {
+   "prompt_tokens": 16010,
+   "prompt_tps": 97.3,
+   "decode_tps": 36.91
+  },
+  "second": {
+   "prompt_tokens": 16016,
+   "prompt_tps": 100.0,
+   "decode_tps": 35.12
+  },
+  "peaks": {
+   "vram_mib": 7180,
+   "server_rss_mib": 23518,
+   "server_rss_anon_mib": 1432,
+   "server_rss_file_mib": 22341,
+   "system_used_mib": 20540,
+   "swap_used_mib": 1107,
+   "gpu_percent": 95,
+   "gpu_watt": 52.66
+  },
+  "min_available_mib": 43023,
+  "ssd_read_mib": 23054,
+  "driver_errors": 0,
+  "driver_error_sample": [],
+  "env": {
+   "GGML_CUDA_NO_PINNED": "1"
+  },
+  "flags": {
+   "-ub": 64
+  }
+ },
+ "ub128": {
+  "ok": true,
+  "load_seconds": 2.4,
+  "cold": {
+   "prompt_tokens": 16010,
+   "prompt_tps": 152.2,
+   "decode_tps": 33.97
+  },
+  "second": {
+   "prompt_tokens": 16016,
+   "prompt_tps": 153.8,
+   "decode_tps": 35.0
+  },
+  "peaks": {
+   "vram_mib": 7186,
+   "server_rss_mib": 23523,
+   "server_rss_anon_mib": 1412,
+   "server_rss_file_mib": 22027,
+   "system_used_mib": 20602,
+   "swap_used_mib": 1116,
+   "gpu_percent": 93,
+   "gpu_watt": 52.45
+  },
+  "min_available_mib": 42961,
+  "ssd_read_mib": 684,
+  "driver_errors": 0,
+  "driver_error_sample": [],
+  "env": {
+   "GGML_CUDA_NO_PINNED": "1"
+  },
+  "flags": {
+   "-ub": 128
+  }
+ },
+ "base-ub256": {
+  "ok": true,
+  "load_seconds": 2.4,
+  "cold": {
+   "prompt_tokens": 16010,
+   "prompt_tps": 241.3,
+   "decode_tps": 32.35
+  },
+  "second": {
+   "prompt_tokens": 16016,
+   "prompt_tps": 233.4,
+   "decode_tps": 35.82
+  },
+  "peaks": {
+   "vram_mib": 7340,
+   "server_rss_mib": 23546,
+   "server_rss_anon_mib": 1389,
+   "server_rss_file_mib": 22072,
+   "system_used_mib": 20241,
+   "swap_used_mib": 1197,
+   "gpu_percent": 94,
+   "gpu_watt": 50.65
+  },
+  "min_available_mib": 43322,
+  "ssd_read_mib": 673,
+  "driver_errors": 0,
+  "driver_error_sample": [],
+  "env": {
+   "GGML_CUDA_NO_PINNED": "1"
+  },
+  "flags": {}
+ },
+ "ub256-t8": {
+  "ok": true,
+  "load_seconds": 2.4,
+  "cold": {
+   "prompt_tokens": 16010,
+   "prompt_tps": 241.5,
+   "decode_tps": 36.99
+  },
+  "second": {
+   "prompt_tokens": 16016,
+   "prompt_tps": 254.1,
+   "decode_tps": 35.96
+  },
+  "peaks": {
+   "vram_mib": 7340,
+   "server_rss_mib": 23452,
+   "server_rss_anon_mib": 1388,
+   "server_rss_file_mib": 21978,
+   "system_used_mib": 20397,
+   "swap_used_mib": 1197,
+   "gpu_percent": 96,
+   "gpu_watt": 53.22
+  },
+  "min_available_mib": 43166,
+  "ssd_read_mib": 639,
+  "driver_errors": 0,
+  "driver_error_sample": [],
+  "env": {
+   "GGML_CUDA_NO_PINNED": "1"
+  },
+  "flags": {
+   "-t": 8,
+   "-tb": 8
+  }
+ },
+ "ub256-t16": {
+  "ok": true,
+  "load_seconds": 2.4,
+  "cold": {
+   "prompt_tokens": 16010,
+   "prompt_tps": 238.1,
+   "decode_tps": 32.39
+  },
+  "second": {
+   "prompt_tokens": 16016,
+   "prompt_tps": 242.5,
+   "decode_tps": 34.89
+  },
+  "peaks": {
+   "vram_mib": 7340,
+   "server_rss_mib": 23548,
+   "server_rss_anon_mib": 1389,
+   "server_rss_file_mib": 22074,
+   "system_used_mib": 20638,
+   "swap_used_mib": 1208,
+   "gpu_percent": 94,
+   "gpu_watt": 51.05
+  },
+  "min_available_mib": 42925,
+  "ssd_read_mib": 639,
+  "driver_errors": 0,
+  "driver_error_sample": [],
+  "env": {
+   "GGML_CUDA_NO_PINNED": "1"
+  },
+  "flags": {
+   "-t": 16,
+   "-tb": 16
+  }
+ },
+ "ub256-t8-tb24": {
+  "ok": true,
+  "load_seconds": 2.4,
+  "cold": {
+   "prompt_tokens": 16010,
+   "prompt_tps": 244.2,
+   "decode_tps": 37.1
+  },
+  "second": {
+   "prompt_tokens": 16016,
+   "prompt_tps": 245.2,
+   "decode_tps": 34.51
+  },
+  "peaks": {
+   "vram_mib": 7340,
+   "server_rss_mib": 23484,
+   "server_rss_anon_mib": 1390,
+   "server_rss_file_mib": 22009,
+   "system_used_mib": 20538,
+   "swap_used_mib": 1208,
+   "gpu_percent": 93,
+   "gpu_watt": 53.74
+  },
+  "min_available_mib": 43025,
+  "ssd_read_mib": 639,
+  "driver_errors": 0,
+  "driver_error_sample": [],
+  "env": {
+   "GGML_CUDA_NO_PINNED": "1"
+  },
+  "flags": {
+   "-t": 8,
+   "-tb": 24
+  }
+ },
+ "ub256-lazy-off": {
+  "ok": true,
+  "load_seconds": 14.1,
+  "cold": {
+   "prompt_tokens": 16010,
+   "prompt_tps": 248.3,
+   "decode_tps": 34.93
+  },
+  "second": {
+   "prompt_tokens": 16017,
+   "prompt_tps": 247.2,
+   "decode_tps": 34.67
+  },
+  "peaks": {
+   "vram_mib": 7340,
+   "server_rss_mib": 36180,
+   "server_rss_anon_mib": 1246,
+   "server_rss_file_mib": 35767,
+   "system_used_mib": 19346,
+   "swap_used_mib": 5766,
+   "gpu_percent": 92,
+   "gpu_watt": 51.53
+  },
+  "min_available_mib": 44217,
+  "ssd_read_mib": 13437,
+  "driver_errors": 0,
+  "driver_error_sample": [],
+  "env": {
+   "GGML_CUDA_NO_PINNED": "1"
+  },
+  "flags": {
+   "--lazy-mode": "off"
+  }
+ },
+ "ub256-lazy-on": {
+  "ok": true,
+  "load_seconds": 2.6,
+  "cold": {
+   "prompt_tokens": 16010,
+   "prompt_tps": 242.3,
+   "decode_tps": 34.4
+  },
+  "second": {
+   "prompt_tokens": 16017,
+   "prompt_tps": 248.4,
+   "decode_tps": 36.19
+  },
+  "peaks": {
+   "vram_mib": 7340,
+   "server_rss_mib": 23245,
+   "server_rss_anon_mib": 1346,
+   "server_rss_file_mib": 21814,
+   "system_used_mib": 17128,
+   "swap_used_mib": 5664,
+   "gpu_percent": 93,
+   "gpu_watt": 53.96
+  },
+  "min_available_mib": 46435,
+  "ssd_read_mib": 728,
+  "driver_errors": 0,
+  "driver_error_sample": [],
+  "env": {
+   "GGML_CUDA_NO_PINNED": "1"
+  },
+  "flags": {
+   "--lazy-mode": "on"
+  }
+ },
+ "ub128-ncmoe39": {
+  "ok": false,
+  "error": "17.249 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1179648 bytes) -- ignoring\n0.00.717.275 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1179648 bytes) -- ignoring\n0.01.911.803 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 758.66 MiB on device 0: cudaMalloc failed: out of memory\n0.01.911.812 E ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 795515136\n0.01.911.813 E graph_reserve: failed to allocate compute buffers\n0.01.932.883 E llama_init_from_model: failed to initialize the context: failed to allocate compute pp buffers\n0.01.932.892 E cmn  common_init_: failed to create context with model '/home/danielschmid/models/gguf/Qwen4-35B-A3B-Unbound-Q4_K_M-00001-of-00002.gguf'\n0.01.932.898 E cmn  common_init_: failed to create context with model '/home/danielschmid/models/gguf/Qwen4-35B-A3B-Unbound-Q4_K_M-00001-of-00002.gguf'\n0.01.932.905 E srv    load_model: failed to create_context with model '/home/danielschmid/models/gguf/Qwen4-35B-A3B-Unbound-Q4_K_M-00001-of-00002.gguf'\n0.01.932.937 I srv    operator(): operator(): cleaning up before exit...\n0.01.934.488 E srv  server_run_i: exiting due to model loading error\n",
+  "flags": {
+   "-ub": 128,
+   "--cpu-moe": false,
+   "--n-cpu-moe": 39
+  }
+ },
+ "ub128-moecache384": {
+  "ok": true,
+  "load_seconds": 2.6,
+  "cold": {
+   "prompt_tokens": 16010,
+   "prompt_tps": 157.1,
+   "decode_tps": 19.7
+  },
+  "second": {
+   "prompt_tokens": 16017,
+   "prompt_tps": 159.4,
+   "decode_tps": 20.11
+  },
+  "peaks": {
+   "vram_mib": 7554,
+   "server_rss_mib": 23478,
+   "server_rss_anon_mib": 1380,
+   "server_rss_file_mib": 22014,
+   "system_used_mib": 17390,
+   "swap_used_mib": 5621,
+   "gpu_percent": 94,
+   "gpu_watt": 49.65
+  },
+  "min_available_mib": 46173,
+  "ssd_read_mib": 645,
+  "driver_errors": 0,
+  "driver_error_sample": [],
+  "env": {
+   "GGML_CUDA_NO_PINNED": "1"
+  },
+  "flags": {
+   "-ub": 128,
+   "--moe-cache-mib": 384
+  }
+ },
+ "q4kv-ub512": {
+  "ok": true,
+  "load_seconds": 2.5,
+  "cold": {
+   "prompt_tokens": 16010,
+   "prompt_tps": 389.3,
+   "decode_tps": 32.03
+  },
+  "second": {
+   "prompt_tokens": 16017,
+   "prompt_tps": 402.1,
+   "decode_tps": 33.37
+  },
+  "peaks": {
+   "vram_mib": 5944,
+   "server_rss_mib": 23344,
+   "server_rss_anon_mib": 1248,
+   "server_rss_file_mib": 22012,
+   "system_used_mib": 17397,
+   "swap_used_mib": 5564,
+   "gpu_percent": 95,
+   "gpu_watt": 56.05
+  },
+  "min_available_mib": 46166,
+  "ssd_read_mib": 645,
+  "driver_errors": 0,
+  "driver_error_sample": [],
+  "env": {
+   "GGML_CUDA_NO_PINNED": "1"
+  },
+  "flags": {
+   "-ub": 512,
+   "-ctk": "q4_0",
+   "-ctv": "q4_0"
+  }
+ }
+}

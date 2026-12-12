@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026.12-qwen4-unbound-v1.3 - llama.cpp b13171, Qwen4 Unbound v1.3
+
+- Aktualisiert: llama.cpp **b13171** (Commit `88405c1af`, 2026-12-11) statt b13085, nativ gebaut, `current` zeigt darauf; b13085 und b12628 bleiben für den Rollback liegen.
+- Aktualisiert: Modell **Qwen4-35B-A3B-Unbound v1.3** (HF-Revision `9d7d7a9d`), Shard 1 neu (23.227.867.840 B, SHA-256 `334a8508…8c255`), Shard 2 byteidentisch zu v1.2. Dateinamen tragen jetzt `-v1.3-`; die v1.2-Dateien wurden gelöscht (Rückkehr auf v1.2 nur per neuem Download).
+- Tests und offene Punkte: `docs/QWEN4-UNBOUND.md`, Abschnitt „Update 2026-12-12“.
+
+## 2026.12-qwen4-unbound - llama.cpp b13085, Qwen4 Unbound als einziges Modell
+
+- Neu: llama.cpp **b13085** (Commit `aa16847d7`), nativ mit CUDA 13.4 aus den gepinnten Quellen gebaut (`libexec/llama-build`,
+  `packages/llama.cpp.lock`, Web-Oberfläche aus den Quellen mit dem gepinnten Node). `current` zeigt darauf, der Build b12628 bleibt für den Rollback liegen.
+- Neu: **Qwen4-35B-A3B-Unbound Q4_K_M** (zwei GGUF-Dateien, 37,3 GB, Revision und SHA-256 gepinnt) ist das einzige aktive Modell. Ein Router-Preset
+  `qwen4-unbound` mit 262144 Kontext, 8192 Ausgabe, ein Slot, `fit off`; alle Rollennamen (`research-code`, `research`, `story`, `creative-writing` ...) sind Aliase.
+- Geändert: Studio-Register mit einem aktiven Modell; HauhauCS, Gemory, Vain, Vesper und Orion bleiben als zurückgezogen lesbar (Chats und Vergleiche unverändert,
+  gespeichertes `writer_model` bleibt, wird beim nächsten Lauf auf Unbound abgebildet). Der Modellvergleich ist abgeschaltet, solange nur ein Modell aktiv ist.
+- Geändert: Illustrationen der Story-Pipeline entladen das Modell, sobald kein Slot mehr arbeitet (eine Instanz bleibt sonst geladen). Wiederholungsstrafe auf höchstens 1,05.
+- Entfernt: Setup-Pfade `--download-cuda`, `--cuda-lib-dir`, `--writing-candidates`, `--coding-candidates` (die Presets dafür gibt es nicht mehr).
+- Behoben: `install_file` und `link_to` in `setup.sh` scheiterten bei jeder neuen Datei (doppeltes `--`); eine Neuinstallation konnte nie durchlaufen.
+- Behoben (echter Dreikapitellauf mit Unbound): Planungs-, Import-, Reparatur- und Szenenschemas begrenzen die Feldlängen jetzt im Schema
+  (`maxLength`), statt nach der Antwort mit `story_input_invalid` zu scheitern; der Szenen-Prompt verlangt wörtliche Rede, wenn Figuren zusammen sind.
+- Behoben: `setup.sh doctor` lehnte `--spec-type none` im Preset ab; geprüft wird jetzt, dass Speculative Decoding ausdrücklich `none` ist.
+- Behoben: `llama-cpp-mcp.service` lief seit dem System-Update auf Python 3.15 in einer Neustartschleife, weil das Gateway-venv noch Pakete für 3.14 enthielt. `setup.sh install` baut das venv jetzt neu (hash-gepinnt, `requirements.lock`), sobald `import mcp_proxy` scheitert, und legt das alte als `mcp-http-v0.15.0.stale-<Zeitstempel>` beiseite.
+- Neu: `./setup.sh rollback` (`libexec/llama-rollback`), vor jedem Wechsel des Builds legt `setup.sh` einen Schnappschuss an.
+- Neu: `GGML_CUDA_NO_PINNED=1` in `llama-cpp.service` nach einem NVIDIA-Treibervorfall am 08.12. (Ursache offen, siehe `docs/QWEN4-UNBOUND.md`).
+- Tests: `creative-studio-single-model.py` (6), Anpassungen in `creative-studio-models.py` und `-production.py`, `qwen4-profile-check.py`, `llama-256k-check.py`
+  (jetzt mit natürlichem Text), `llama-tuning.py`, `llama-resources.py`, `writing-briefs-run.py`. Messwerte: `docs/QWEN4-UNBOUND.md`.
+
 ## 2026.12-plan-conflict - Entscheidung bei Planungswiderspruch, veraltete Karte behoben
 
 - Behoben: Ein Planungsauftrag, der wegen eines ungelösten Widerspruchs anhält (`pause_reason: canon`), liess die Karte im Chat veraltet auf „läuft“ stehen. Ursache: Die Darstellung

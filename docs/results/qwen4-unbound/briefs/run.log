@@ -1,0 +1,5 @@
+{"test": "A", "finish": "stop", "words": 1871, "target": 1500, "tok_s": 36.353572554510535, "seconds": 66.86, "loop": false, "lint": null}
+{"test": "B", "finish": "stop", "words": 5329, "target": 2400, "tok_s": 36.84536898246986, "seconds": 203.07, "loop": false, "lint": null}
+{"test": "C", "finish": "stop", "words": 1239, "target": 900, "tok_s": 37.509402746540275, "seconds": 46.71, "loop": false, "lint": null}
+{"test": "D", "finish": "stop", "words": 2159, "target": 1500, "tok_s": 37.09199596848181, "seconds": 71.78, "loop": false, "lint": null}
+{"test": "E", "finish": "stop", "words": 114, "target": 350, "tok_s": 35.9550965787602, "seconds": 4.65, "loop": false, "lint": null}

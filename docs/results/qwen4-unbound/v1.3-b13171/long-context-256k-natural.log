@@ -1,0 +1,56 @@
+{
+ "model": "qwen4-unbound",
+ "target_ctx": 262144,
+ "quick": false,
+ "natural_text": true,
+ "checks": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "slot": {
+  "n_ctx": 262144,
+  "id": 0,
+  "model": null,
+  "n_ctx_expected": 262144,
+  "n_ctx_ok": true
+ },
+ "chars_per_token": 3.384,
+ "longctx": {
+  "approx_input_tokens_target": 255000,
+  "measured_prompt_tokens": 260055,
+  "completion": "KEY-010: alpha10000-delta0189\nKEY-100: alpha100000-delta1890\nKEY-200: alpha200000-delta3780\nKEY-240: alpha240000-delta4536",
+  "seconds": 1202.61,
+  "seconds_per_1k_prompt_tokens": 4.62,
+  "secrets_recovered": true
+ },
+ "longout": {
+  "max_tokens": 8192,
+  "prompt_tokens": 48,
+  "completion_tokens": 8192,
+  "total_tokens": 8240,
+  "under_ctx": true,
+  "seconds": 227.66,
+  "decoded_tokens_per_second": 36.0
+ },
+ "verdict": "PASS"
+}
+{
+ "seconds": 1433.1,
+ "samples": 1399,
+ "peaks": {
+  "vram_mib": 7324,
+  "server_rss_mib": 26571,
+  "server_rss_anon_mib": 1555,
+  "server_rss_file_mib": 25096,
+  "system_used_mib": 27608,
+  "swap_used_mib": 6748,
+  "gpu_percent": 96,
+  "gpu_watt": 54.15
+ },
+ "min_available_mib": 35955,
+ "swap_used_at_start_mib": 6662,
+ "server_read_mib": 8620,
+ "exit_code": 0
+}

@@ -1,0 +1,75 @@
+{
+ "test": "E",
+ "version": "2026-11-29",
+ "title": "Human writing",
+ "request": {
+  "model": "qwen4-unbound",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+   },
+   {
+    "role": "user",
+    "content": "Rewrite the following article in natural, fluent English. Keep every fact and the order of the argument, remove filler and generic phrases, vary the sentence rhythm, and keep it about the same length. Return only the rewritten article.\n\nIn today's fast-paced digital world, it is important to note that remote work has fundamentally transformed the way we live and work. Furthermore, a rich tapestry of tools and technologies has emerged, unlocking unprecedented potential for teams around the globe. It is not just a trend, it is a paradigm shift. Companies that leverage these cutting-edge solutions can seamlessly foster collaboration, streamline workflows and drive meaningful engagement. However, it is crucial to remember that remote work also presents challenges. Employees may feel isolated, and managers must navigate the complexities of maintaining culture across distances. In conclusion, by embracing flexibility and investing in the right strategies, organizations can thrive in this ever-evolving landscape and delve into a brighter future of work."
+   }
+  ],
+  "chat_template_kwargs": {
+   "enable_thinking": false
+  },
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.0,
+  "repeat_penalty": 1.0,
+  "seed": 20261129,
+  "max_tokens": 8192
+ },
+ "finish_reason": "stop",
+ "reasoning_chars": 0,
+ "metrics": {
+  "prompt_tokens": 199,
+  "completion_tokens": 129,
+  "prompt_processing_ms": 1020.344,
+  "prompt_tokens_per_second": 195.03226362873696,
+  "tokens_per_second": 35.9550965787602,
+  "generation_ms": 3559.996,
+  "total_seconds": 4.65,
+  "words": 114,
+  "chars": 765,
+  "load": null
+ },
+ "auto": {
+  "words": {
+   "value": 114,
+   "target": 350,
+   "deviation": -0.674
+  },
+  "repeated_sentence_openers": {
+   "value": 0.167,
+   "detail": "1 of 6 sentences start the same way"
+  },
+  "repeated_four_grams": {
+   "value": 0.0
+  },
+  "dialogue_lines": {
+   "value": 0
+  },
+  "paragraphs": {
+   "value": 1
+  },
+  "sentence_length": {
+   "value": 19.0,
+   "detail": "stdev 6.4"
+  },
+  "human_writing_lint_overall": {
+   "value": 89,
+   "detail": "1.8 findings per 100 words; signposting 1, empty-conclusion 1"
+  },
+  "human_writing_lint_findings": {
+   "value": 2
+  }
+ },
+ "repetition": null,
+ "text": "Remote work has fundamentally reshaped how people live and earn. A wide array of tools and technologies has emerged, opening real possibilities for teams distributed across the globe. This is not a passing trend but a structural shift in how organizations operate. Companies that adopt these solutions can foster collaboration across time zones, simplify workflows, and keep employees genuinely engaged. The challenges are equally real: workers can feel isolated, and managers face the difficult task of sustaining culture when no one shares a physical office. Organizations that embrace flexibility and invest deliberately in the right strategies will find the remote model not merely survivable but advantageous, pointing toward a more sustainable future of work."
+}

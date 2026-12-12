@@ -23,6 +23,9 @@ ROOT = Path(__file__).resolve().parent.parent
 BACKEND = ROOT / "libexec/llama-creative-studio"
 sys.path.insert(0, str(ROOT / "libexec"))
 sys.path.insert(0, str(ROOT / "tests"))
+# The comparison engine is exercised with the five retired Gemma models active again; the single-model operation of the
+# studio is covered by tests/creative-studio-single-model.py.
+os.environ["CREATIVE_STUDIO_ACTIVE_MODELS"] = "hauhau,gemory,vain,vesper,orion"
 import creative_studio_models as cm                         # noqa: E402
 from creative_studio_router_fake import FakeRouter          # noqa: E402
 

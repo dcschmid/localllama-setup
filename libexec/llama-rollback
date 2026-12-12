@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Snapshot and restore the installed inference stack: build link, router presets,
+# writing template, units, Creative Studio program files and the Pi release link.
+# User data (chats, documents, images, models) is never part of it and never touched.
+#
+#   llama-rollback snapshot [DIR]   save the installed state (default: a new folder)
+#   llama-rollback restore [DIR]    put a saved state back (default: the newest one)
+set -euo pipefail
+umask 077
+
+fail() { printf 'Fehler: %s\n' "$*" >&2; exit 1; }
+
+opt=$HOME/.local/opt/llama.cpp
+base=$HOME/.local/state/localllma-setup/rollback
+units=(llama-cpp.service llama-cpp-research.service llama-cpp-mcp.service creative-studio.service)
+
+managed() {
+    local path
+    for path in "$HOME"/.config/llama.cpp/{models.ini,ui.json,mcp.json,writing} \
+                "$HOME"/.local/libexec/{llama-creative-studio,llama-github-mcp,llama-research} \
+                "$HOME"/.local/libexec/creative_studio_*.py \
+                "$HOME"/.local/share/creative-studio/web \
+                "${units[@]/#/$HOME/.config/systemd/user/}"; do
+        [[ ! -e $path ]] || printf '%s\n' "${path#"$HOME/"}"
+    done
+}
+
+snapshot() {
+    local dir=${1:-$base/$(date +%Y%m%dT%H%M%S)}
+    [[ ! -e $dir/files.tar.gz ]] || fail "snapshot exists: $dir"
+    mkdir -p -- "$dir"
+    managed | tar -czf "$dir/files.tar.gz" -C "$HOME" --exclude=__pycache__ -T -
+    readlink -- "$opt/current" > "$dir/llama-current" || fail 'no active llama.cpp build'
+    readlink -- "$opt/pi-harness" > "$dir/pi-harness" 2>/dev/null || true
+    printf '%s\n' "$dir"
+}
+
+link() {
+    ln -sfn -- "$1" "$2.new"
+    mv -Tf -- "$2.new" "$2"
+}
+
+restore() {
+    local dir=${1:-}
+    if [[ -z $dir ]]; then
+        dir=$(find "$base" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | tail -1)
+    fi
+    [[ -n $dir && -f $dir/files.tar.gz && -f $dir/llama-current ]] || fail 'no snapshot found'
+    local release pi
+    release=$(<"$dir/llama-current")
+    [[ -x $release/llama-server ]] || fail "build of the snapshot is gone: $release"
+    systemctl --user stop creative-studio.service llama-cpp.service || true
+    rm -rf -- "$HOME/.local/share/creative-studio/web"
+    tar -xzf "$dir/files.tar.gz" -C "$HOME"
+    link "$release" "$opt/current"
+    if [[ -s $dir/pi-harness ]]; then
+        pi=$(<"$dir/pi-harness")
+        [[ ! -d $pi ]] || link "$pi" "$opt/pi-harness"
+    fi
+    systemctl --user daemon-reload
+    systemctl --user start llama-cpp.service
+    if [[ -f $HOME/.config/systemd/user/creative-studio.service ]]; then
+        systemctl --user start creative-studio.service
+    fi
+    printf 'restored %s (llama.cpp %s)\n' "$dir" "${release##*/}"
+}
+
+case ${1:-} in
+    snapshot) snapshot "${2:-}" ;;
+    restore) restore "${2:-}" ;;
+    *) fail 'usage: llama-rollback snapshot|restore [DIR]' ;;
+esac

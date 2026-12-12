@@ -1,0 +1,2 @@
+ub128-moecache384 {"ok": true, "load_seconds": 2.6, "cold": {"prompt_tokens": 16010, "prompt_tps": 157.1, "decode_tps": 19.7}, "second": {"prompt_tokens": 16017, "prompt_tps": 159.4, "decode_tps": 20.11}, "ssd_read_mib": 645, "min_available_mib": 46173, "vram": 7554}
+q4kv-ub512 {"ok": true, "load_seconds": 2.5, "cold": {"prompt_tokens": 16010, "prompt_tps": 389.3, "decode_tps": 32.03}, "second": {"prompt_tokens": 16017, "prompt_tps": 402.1, "decode_tps": 33.37}, "ssd_read_mib": 645, "min_available_mib": 46166, "vram": 5944}

@@ -1,0 +1,126 @@
+[
+ {
+  "id": "b6af867a916c4329828dc9bbdf656fc6",
+  "state": "completed",
+  "kind": "story",
+  "step": "done",
+  "error": null,
+  "detail": null,
+  "chapter_results": [
+   {
+    "audit_id": "8adead414fc7761c35272e4e9cc6d5c2492c3c337f6bbab72f48e1d23f59e70e",
+    "words": 1175,
+    "local": {
+     "skill": "human-writing",
+     "method": "fiction_audit",
+     "executed_at": 1797028181.5097768,
+     "version": "1.4.0"
+    },
+    "findings": [
+     {
+      "category": "continuity",
+      "severity": "note",
+      "status": "unconfirmed",
+      "issue": "The plan places the Forge Chute sighting in the qualifying/pit-lane context — Mika sees it from the pit wall and chooses not to take it. In the passage, this sighting occurs after she pulls into the p"
+     },
+     {
+      "category": "repetition",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "issue": "The qualifying overtake and the race overtake are described with nearly identical imagery: gold mandala patterns, violet underglow, sparks off wet steel, same shortcut, same braking point. The repetit"
+     },
+     {
+      "category": "repetition",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "issue": "Mika flinches at a conveyor trap twice — once in qualifying and once in the race — with the same physical response (hands jerk, kart skips/jinks left, time lost). The plan establishes the flinch as a "
+     },
+     {
+      "category": "continuity",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "issue": "The qualifying session begins with 'the green flag dropped' and the race begins with 'the count of five.' These are two different start signals for two different sessions, which is internally consiste"
+     },
+     {
+      "category": "continuity",
+      "severity": "note",
+      "status": "unconfirmed",
+      "issue": "The plan's resolution describes the podium ceremony at Thunderforge (Ch.3) with all three drivers and genre anthems. The passage places a similar podium ceremony at the end of Razorline Riot (Ch.1) wi"
+     }
+    ]
+   },
+   {
+    "audit_id": "c90cbfd585b1eb5995e4d4416014e9cd4ce7a5a2830a5ca3b36050899d718996",
+    "words": 1300,
+    "local": {
+     "skill": "human-writing",
+     "method": "fiction_audit",
+     "executed_at": 1797029249.1139963,
+     "version": "1.4.0"
+    },
+    "findings": [
+     {
+      "category": "continuity",
+      "severity": "note",
+      "status": "unconfirmed",
+      "issue": "The plan establishes that Zoe wins Cathedral and Mika finishes fourth, but the passage never states Rhythm's finishing position. The sentence 'Rhythm closing slowly behind her on precision alone' leav"
+     },
+     {
+      "category": "repetition",
+      "severity": "editorial",
+      "status": "refuted",
+      "issue": "The Forge Chute is described as seen from the pit wall in both Ch.1 and Ch.2, using the same spatial context. The Ch.1 observation already flagged this as a structural issue: the plan places the Forge"
+     },
+     {
+      "category": "continuity",
+      "severity": "note",
+      "status": "unconfirmed",
+      "issue": "The plan requires two shortcuts at Cathedral and the passage establishes two exist, but only one shortcut is described in detail during the race (the half-pipe curve beneath the altar platform that Zo"
+     },
+     {
+      "category": "repetition",
+      "severity": "automatic",
+      "status": "confirmed",
+      "issue": "The shortcut description is repeated almost verbatim between the practice section and the race section. The practice paragraph establishes the shortcut as 'a half-pipe curve that clipped the inner wal"
+     },
+     {
+      "category": "repetition",
+      "severity": "automatic",
+      "status": "confirmed",
+      "issue": "Rhythm's bangles are described as chiming softly against the chassis in the qualifying section and again as chiming softly in the race section. The phrase is near-identical both times, making the seco"
+     }
+    ]
+   },
+   {
+    "audit_id": "eeb84f1f73f026953493ba853b16bbda6647f502c35a1b3e883f1e285385c67b",
+    "words": 1363,
+    "local": {
+     "skill": "human-writing",
+     "method": "fiction_audit",
+     "executed_at": 1797029941.0323472,
+     "version": "1.4.0"
+    },
+    "findings": [
+     {
+      "category": "continuity",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "issue": "The plan places Mika's lead-taking at the Anvil Jump, which the passage confirms, but the plan's conflict statement says Mika leads through the first two laps. The passage has Mika take the lead mid-L"
+     },
+     {
+      "category": "continuity",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "issue": "Zoe's overdrive is described as holding third place with ten metres to spare on 'the kart behind her,' but no kart is identified behind her. The plan establishes Zoe in third, Rhythm in second, and Mi"
+     },
+     {
+      "category": "continuity",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "issue": "In Ch.1, Mika sees the Forge Chute from the pit wall during the race. In this chapter, the opening states she hasn't looked at the Chute yet and hasn't let herself. These are not necessarily contradic"
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,5 @@
+# NVIDIA kernel messages of 2026-12-08, driver 620.73.04, kernel 7.3.6-300.fc45.x86_64 (full log: journalctl -k)
+# 52 lines, first 2026-12-08T09:57:28+01:00, last 2026-12-08T09:57:43+01:00
+     18 NVRM: intermapRegisterDmaMapping: Failed to insert new mapping node for range <range>!
+     17 NVRM: GPU0 nvAssertFailedNoLog: Assertion failed: NV_OK == status @ gpu_vaspace.c:4155
+     17 NVRM: GPU0 nvAssertFailedNoLog: Assertion failed: NV_OK == status @ gpu_vaspace.c:1846

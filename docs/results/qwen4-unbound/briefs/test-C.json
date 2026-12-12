@@ -1,0 +1,75 @@
+{
+ "test": "C",
+ "version": "2026-11-29",
+ "title": "Character dialogue",
+ "request": {
+  "model": "qwen4-unbound",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are a skilled fiction and game-narrative writer. Write natural, specific English prose. Follow the brief exactly, keep names, facts and rules consistent, and return only the requested text without notes about your process."
+   },
+   {
+    "role": "user",
+    "content": "Write one scene of mostly dialogue with three clearly different characters whose goals collide: a retired smuggler who wants a debt forgotten, a young inspector who wants a confession, and the smuggler's daughter who wants both of them to leave her workshop before a delivery arrives. Give each character a recognisable voice (rhythm, vocabulary, what they avoid saying). Show the conflict through what they say and do; keep exposition out of the dialogue. About 900 words, no commentary outside the scene."
+   }
+  ],
+  "chat_template_kwargs": {
+   "enable_thinking": false
+  },
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.0,
+  "repeat_penalty": 1.0,
+  "seed": 20261129,
+  "max_tokens": 8192
+ },
+ "finish_reason": "stop",
+ "reasoning_chars": 0,
+ "metrics": {
+  "prompt_tokens": 111,
+  "completion_tokens": 1718,
+  "prompt_processing_ms": 842.847,
+  "prompt_tokens_per_second": 131.69650007652635,
+  "tokens_per_second": 37.509402746540275,
+  "generation_ms": 45775.189,
+  "total_seconds": 46.71,
+  "words": 1239,
+  "chars": 7033,
+  "load": null
+ },
+ "auto": {
+  "words": {
+   "value": 1239,
+   "target": 900,
+   "deviation": 0.377
+  },
+  "repeated_sentence_openers": {
+   "value": 0.03,
+   "detail": "3 of 101 sentences start the same way"
+  },
+  "repeated_four_grams": {
+   "value": 0.009
+  },
+  "dialogue_lines": {
+   "value": 60
+  },
+  "paragraphs": {
+   "value": 53
+  },
+  "sentence_length": {
+   "value": 12.3,
+   "detail": "stdev 10.3"
+  },
+  "human_writing_lint_overall": {
+   "value": 96,
+   "detail": "0.5 findings per 100 words; repetition 4, formatting-overuse 1, pseudo-profundity 1"
+  },
+  "human_writing_lint_findings": {
+   "value": 6
+  }
+ },
+ "repetition": null,
+ "text": "The woman wiped her hands on a rag that had been grey when she first picked it up and was now closer to black. She pressed the rag against the seam of a half-assembled carburetor housing, turning it in the light without seeming to see what she was looking for.\n\n\"You're blocking my bench,\" she said.\n\nInspector Cade didn't move. He stood with his hat in one hand and a notebook in the other, the notebook open to a page he hadn't written on in some time. He was young for the work — the department had started hiring them fresh out of the academy, which used to be a joke — and he wore the uniform like he'd ironed it that morning, which he probably had.\n\n\"Mrs. Voss. I'd like to ask you about the Kestrel run.\"\n\n\"Then you've come to the right workshop. I don't know where else to send you.\"\n\n\"The right workshop is the one on Harrow Street.\"\n\n\"This is my workshop. Harrow Street is where I pick up parts.\"\n\nCade stepped sideways to look past her. The workshop was narrow and deep, lit by a single skylight that had been wired with a plastic diffuser someone had patched with tape. Shelves lined both walls, organized with the kind of system that existed only in the mind of the person who built it — labeled bins, disassembled units in various states of repair, coils of wire hung from hooks like sleeping bats. At the back, behind a curtain of heavy rubber, something hummed.\n\n\"I'm not asking about the parts business,\" Cade said. \"I'm asking about the Kestrel run. Nineteen-ninety-one. The manifest listed machine tools. The hold had something else.\"\n\n\"Ilse.\" She set the rag down. \"My mother used to say that if you named it, it got heavier.\"\n\n\"Ilsel.\" Cade opened the notebook. \"Ilse Voss-Karr. Your mother's partner. She declared her death in ninety-three. The body was never recovered.\"\n\nThe woman — Ilse, the daughter — picked up a torque wrench and began adjusting a bolt she'd already tightened. She adjusted it a quarter turn and then back.\n\n\"You write very fast, Inspector. For someone standing still.\"\n\n\"I write down what I need to remember.\"\n\n\"And what do you need to remember about a manifest from thirty years ago?\"\n\n\"That the weight was wrong.\" He looked at her. \"Machine tools are dense. The tonnage on the Kestrel's load sheet was consistent with tools. The draft at the waterline was consistent with something lighter. Something that moved.\"\n\n\"Something that breathed,\" she said, and the wrench stopped.\n\nFrom the shadows near the back wall, where the rubber curtain hung, a man cleared his throat. He had been sitting — or leaning — there long enough that Cade's eyes had adjusted past him entirely. He was old, or had arranged himself to look it: shoulders forward, hands large and still on his knees, a face that had learned to rest in a neutral expression the way a dog learns to sleep in one particular patch of sun.\n\n\"Rennick,\" he said. \"You can come out, Inspector. You're making her nervous and she's the one with the wrench.\"\n\n\"Voss.\" Cade turned. \"You were listed on the Kestrel's crew manifest. Second hand.\"\n\n\"I was listed on a lot of manifests. I was a man who was on boats.\" He stood, slowly, one hand at the small of his back. \"That's all I ever was. A man who was on boats.\"\n\n\"You were her partner, too,\" Cade said. \"Not just Voss's. Ilse Voss-Karr's.\"\n\nRennick's eyes moved to the woman at the bench. She hadn't looked up.\n\n\"That's a lot of names for one delivery,\" Rennick said. \"You're making it sound like it mattered.\"\n\n\"It weighed more than it should have,\" Cade said. \"Or less. I have the numbers.\"\n\n\"You have numbers from a ledger that was copied three times before it reached your desk.\" Rennick moved to the workbench with the careful gait of someone whose knees had spent decades on deck. He ran one finger along the edge of a shelf, not touching anything. \"Numbers get rounder as they travel.\"\n\n\"Not this one.\" Cade's voice sharpened. \"This one stayed in the same harbor the whole time.\"\n\nThe woman set the wrench down. She pulled a timepiece from the pocket of her apron — an actual clock, winding, its face small and white — and looked at it.\n\n\"Fourteen-forty,\" she said. \"The courier is late.\"\n\n\"Who's the courier?\" Cade asked.\n\n\"It doesn't matter.\" She looked at Rennick. \"You can tell him.\"\n\nRennick didn't move. His face had not changed, but something in the way he held his weight had shifted — from idle to deliberate, the way a rope goes taut.\n\n\"Ilsel wants us gone,\" he said. \"Before the delivery. That's what she's been saying since she saw your car.\"\n\n\"I've been saying it since she walked in,\" she said. \"I don't care whose confession you need, Inspector. I don't care what the manifest said. I have a shipment coming through that door at fourteen-fifty, and it is not machine tools, and it is not yours to count.\"\n\nCade closed the notebook. He put his hat on. He did not move toward the door.\n\n\"You want the debt forgotten,\" he said to Rennick. \"That's what Voss told me. That's what you both wanted — thirty years of silence and a clean ledger. But silence costs something when someone keeps breaking it.\"\n\n\"I broke nothing.\" Rennick's voice was flat, patient, the voice of a man who had been accused of the same thing many times and had learned that accusation was weather — something you stood in until it passed. \"I was on the boat. I carried boxes. I signed a manifest. That's what I did.\"\n\n\"You signed your daughter's name on it.\"\n\nThe silence that followed was specific — not the absence of sound but a thing that occupied the room, heavy and shaped. Ilse looked at her father. Her father looked at the floor.\n\n\"That's not what the ledger says,\" Rennick said.\n\n\"No,\" Ilse said. She picked up the rag again and began wiping the wrench, methodically, as though cleaning it would buy time. \"It's not what the ledger says. But the ledger was copied three times, and you know what happens to names when they're copied. They get shorter. They get borrowed. They disappear into other people's handwriting.\"\n\nShe put the rag down. She looked at Cade with an expression that was not quite anger and not quite plea — something that lived between the two, worn smooth by repetition.\n\n\"Fourteen-forty-seven,\" she said. \"Go.\"\n\nCade looked at Rennick. Rennick looked at the curtain.\n\n\"The delivery,\" Cade said. \"What's in it?\"\n\nIlse opened her mouth. Closed it. Looked at her father.\n\nRennick reached behind him and pulled the rubber curtain aside. Behind it: a workbench, a single lamp, and a wooden crate the size of a child, its lid unnailed, its contents visible — not tools, not cargo, but a figure. A shape wrapped in oilcloth. Long. Still.\n\nCade stepped forward. He looked. He did not touch it.\n\n\"Who is it?\" he said.\n\n\"It's not for you,\" his daughter said.\n\n\"It's not for anyone,\" Rennick said. \"It's been waiting. That's all it is. Waiting.\"\n\nIlse picked up the torque wrench again. She looked at the clock.\n\n\"Fourteen-forty-eight,\" she said. \"One of you is going to have to be outside when that door opens. And I'd like it to be one of you who isn't asking questions.\""
+}

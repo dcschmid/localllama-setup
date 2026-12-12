@@ -1,16 +1,16 @@
 # Architecture
 
-Three models, one router, one agent. Everything runs as user services on
+One model, one router, one agent. Everything runs as user services on
 loopback; no platform installs, no cloud fallback.
 
 ```
-                 llama.cpp b12628 router  127.0.0.1:8080 + $XDG_RUNTIME_DIR/llama-cpp/server.sock
-                 one model loaded, autoload off, --offline, preset models.ini
-                 profiles: research | deep-research | coding-cyber-tiel-35b | 4 writing
+                 llama.cpp b13171 router  127.0.0.1:8080 + $XDG_RUNTIME_DIR/llama-cpp/server.sock
+                 one model (Qwen4 Unbound), autoload off, --offline, preset models.ini
+                 preset qwen4-unbound; every role name (research, story, ...) is an alias
                       ^                                   ^
                       | llama.cpp provider                | native Llama Chat (WebUI)
                  Pi 1.5.2  (~/.local/opt/pi, cfg ~/.pi/agent)
-                 default coding-cyber-tiel-35b, skills from shared collection
+                 default research-code (Qwen4 Unbound), skills from shared collection
                  sandbox: pi-sandbox (bwrap)
                       |
    MCP: websearch :8642  +  gateway :8643 (context7, github, skills-fs)

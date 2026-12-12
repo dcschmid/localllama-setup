@@ -15,7 +15,8 @@ PROFILE_ARGS = ["--ctx-size", "262144", "--n-predict", "8192", "--parallel", "1"
 
 
 class FakeRouter:
-    def __init__(self, aliases, *, ctx=262144):
+    def __init__(self, aliases, *, ctx=262144, names=None):
+        self.names = names or {}           # preset id -> further names it serves (the router's `alias =`)
         self.aliases = list(aliases)
         self.state = {alias: "unloaded" for alias in self.aliases}
         self.events = []
@@ -36,10 +37,14 @@ class FakeRouter:
         self.server.shutdown()
         self.server.server_close()
 
+    def resolve(self, name):
+        return next((preset for preset, more in self.names.items() if name in more), name)
+
     def loaded(self):
         return [alias for alias, value in self.state.items() if value == "loaded"]
 
     def _load(self, alias):
+        alias = self.resolve(alias)
         with self.lock:
             for other in self.aliases:
                 if other != alias and self.state[other] == "loaded":
@@ -74,7 +79,8 @@ class FakeRouter:
             def do_GET(self):
                 url = urlsplit(self.path)
                 if url.path == "/v1/models":
-                    return self.send({"data": [{"id": alias, "status": {"value": router.state[alias], "args": PROFILE_ARGS}} for alias in router.aliases]})
+                    return self.send({"data": [{"id": alias, "aliases": router.names.get(alias, []),
+                                                "status": {"value": router.state[alias], "args": PROFILE_ARGS}} for alias in router.aliases]})
                 if url.path == "/slots":
                     alias = parse_qs(url.query).get("model", [""])[0]
                     return self.send([{"id": 0, "n_ctx": router.ctx.get(alias, 262144), "is_processing": False}])
@@ -100,7 +106,7 @@ class FakeRouter:
                 return self.send({"error": "not_found"}, 404)
 
             def chat(self, body):
-                alias = body.get("model")
+                alias = router.resolve(body.get("model"))
                 if alias not in router.state:
                     return self.send({"error": "unknown model"}, 404)
                 router._load(alias)

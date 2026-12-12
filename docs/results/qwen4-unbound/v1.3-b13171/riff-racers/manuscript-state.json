@@ -1,0 +1,633 @@
+{
+  "title": "E2E Riff Racers (Qwen4 Unbound v1.3, b13171, 2026-12-12)",
+  "subtitle": "A tale of rhythm, steel, and the price of speed",
+  "afterword": "",
+  "language": "en",
+  "cover": {
+    "id": "1254be06048c43ad95820b4a1571bca6",
+    "dimensions": [
+      1024,
+      576
+    ],
+    "job_id": "c6a84fbd48cb4274cca49ea1f0d303ec",
+    "request": {
+      "prompt": "single image, single scene, late-1990s low-poly 3D video game artwork, chunky polygon meshes, flat-shaded faces, simple low-detail materials, bold colors. Main subject: 16:9 cinematic cover illustration, Low-Poly Concept Art with retro 3D game aesthetic and stylized arcade racing energy. Night scene at Cathedral Overlook: a riveted iron archway overhead, slick with rain, its stained-glass cathedral windows glowing faintly white from a distant lightning flash. Below, on the main straight, Zoe's damaged kart crawls forward on three cylinders, exhaust coughing violet sparks, rear axle crooked and dragging a thin line of orange fire where metal scrapes steel. Zoe sits in the cockpit, cropped jacket, glowing circuit-pattern leggings visible, one hand on the wheel, rain running off her helmet brim. In the foreground on the overlook, Mika stands in her black leather jacket with fretboard-line motifs, red guitar-pick pendant warm against her collarbone, scarred knuckles at her sides, watching Zoe's back. Thin silver rain threads fall across the frame, catching dim orange glow from forges below. Storm clouds loom. Composition: Mika on the left third in silhouette against the arch, Zoe's kart center-right on the track below, negative space in the upper-right sky for typesetting. Palette: electric blue rain highlights, molten orange forge glow, gunmetal gray steel, storm white lightning flash, neon violet exhaust sparks. No lettering or captions in the image.. Setting and action: g. Just watched Mika with eyes that held something Mika couldn't name not admiration, not quite. Something closer to recognition. The rain hadn't stopped by nightfall.. A dynamic wide game-camera view has one clear main action. Separate the main subject from the background with strong silhouettes and contrasting light. Keep all objects consistently low polygon, with angular edges and simplified forms. Avoid photorealistic surfaces and smooth modern CGI. Additional requested details: Low-Poly Concept Art, retro 3D game look, stylized arcade racing, dynamic action, readable characters and karts Palette: Midnight blue and restrained silver light, with local practical highlights. Compose as a title image with calm negative space for later typesetting.  Compose natively for 16:9. Keep important subjects inside the frame. Use one continuous background running cleanly to all four edges of the canvas..",
+      "model": "moss",
+      "size": "1024x576",
+      "seed": 1337906715,
+      "steps": 50,
+      "cfg_scale": 3.0,
+      "sampler": "euler",
+      "negative_prompt": "worst quality, low quality, blurry, jpeg artifacts, chromatic aberration, watermark, signature, comic panels, panel layout, split screen, collage, multiple views, reference sheet, white borders, manga, comic, storyboard, letterboxing , smooth subdivided geometry, photorealistic textures, glossy plastic, lettering, typography, watermark, letterbox, black bars, inset frame",
+      "mode": "text",
+      "strength": 0.75,
+      "feather": 8,
+      "preset": "none"
+    },
+    "prompt": "16:9 cinematic cover illustration, Low-Poly Concept Art with retro 3D game aesthetic and stylized arcade racing energy. Night scene at Cathedral Overlook: a riveted iron archway overhead, slick with rain, its stained-glass cathedral windows glowing faintly white from a distant lightning flash. Below, on the main straight, Zoe's damaged kart crawls forward on three cylinders, exhaust coughing violet sparks, rear axle crooked and dragging a thin line of orange fire where metal scrapes steel. Zoe sits in the cockpit, cropped jacket, glowing circuit-pattern leggings visible, one hand on the wheel, rain running off her helmet brim. In the foreground on the overlook, Mika stands in her black leather jacket with fretboard-line motifs, red guitar-pick pendant warm against her collarbone, scarred knuckles at her sides, watching Zoe's back. Thin silver rain threads fall across the frame, catching dim orange glow from forges below. Storm clouds loom. Composition: Mika on the left third in silhouette against the arch, Zoe's kart center-right on the track below, negative space in the upper-right sky for typesetting. Palette: electric blue rain highlights, molten orange forge glow, gunmetal gray steel, storm white lightning flash, neon violet exhaust sparks. No lettering or captions in the image.",
+    "alt": "Low-poly night scene at a rain-slicked iron Cathedral Overlook: Mika in black leather jacket watches below as Zoe's damaged kart crawls along the track on three cylinders, trailing violet sparks and a line of fire from its crooked axle, lightning flashing through riveted arches above.",
+    "quote": "g. Just watched Mika with eyes that held something Mika couldn't name — not admiration, not quite. Something closer to recognition.\n\nThe rain hadn't stopped by nightfall. It fell across Cathedral Overlook in thin silver threads, catching the glow from the forges below, turning the air into a curtain of dim orange light. Mika stayed where she was. The iron arches above her were slick, riveted steel catching lightning from distant Forge Bridge — two more strikes since qualifying, each one flashing the Cathedral's stained-glass windows white for a half-second before darkness swallowed it again.\n\nBelow, Zoe's kart crawled up the main straight on three cylinders, exhaust coughing violet sparks. She'd made it out of Ember Chute. Barely. The rear axle sat crooked, dragging a thin line of fire behind it where metal scraped steel. Zoe didn't head for her bay. She circled once, parked in front of",
+    "source_version": 2,
+    "evidence": {
+      "alias": "creative-writing",
+      "instance": "qwen4-unbound",
+      "variant": "Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf",
+      "quantization": null,
+      "configuration": {
+        "ctx-size": "262144",
+        "n-predict": "8192",
+        "parallel": "1",
+        "temperature": "0.7",
+        "top-p": "0.95",
+        "top-k": "20",
+        "min-p": "0.0",
+        "reasoning": "off",
+        "cache-type-k": "q8_0",
+        "cache-type-v": "q8_0",
+        "sleep-idle-seconds": "900",
+        "threads": "12",
+        "threads-batch": "12",
+        "batch-size": "2048",
+        "ubatch-size": "256",
+        "device": "CUDA0",
+        "cpu-moe": true,
+        "flash-attn": "on",
+        "chat-template-file": "qwen4-human-writing.jinja"
+      },
+      "state": "unloaded",
+      "model_id": "qwen4-unbound",
+      "role": "image",
+      "language": "en",
+      "skill_version": null,
+      "skills": [],
+      "rules": [],
+      "context_tokens": 262144,
+      "sampling": {
+        "temperature": 0.18,
+        "max_tokens": 950
+      },
+      "prompt_tokens": 2013,
+      "usage": {
+        "completion_tokens": 357,
+        "prompt_tokens": 2013,
+        "total_tokens": 2370,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    "prompt_source": "model",
+    "visual_profile": {
+      "id": "2c294f22c71c4d36a3ad5e417fd15336",
+      "name": "Riff Racers – Game Art · Low-Poly",
+      "version": 1,
+      "template": "riff-racers-low-poly",
+      "model": "moss",
+      "recipe": "lowpoly-retro",
+      "ratio": "16:9",
+      "palette": "Midnight blue and restrained silver light, with local practical highlights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT",
+      "references": [],
+      "image_conditioning": false,
+      "settings": {
+        "size": "1024x576",
+        "seed": 1337906715,
+        "steps": 50,
+        "cfg_scale": 3.0,
+        "sampler": "euler"
+      }
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "id": "3c6acf34c4f94d8fbdb0414b3ef4f18e",
+      "title": "Chapter 1 — Sparks on the Chute",
+      "words": 1157,
+      "version": 2,
+      "status": "approved",
+      "image": {
+        "id": "cee916060a5b4adcb25ebd7c541d21dd",
+        "dimensions": [
+          1024,
+          576
+        ],
+        "job_id": "04963b21d8f9c38854c1a67949588f33",
+        "request": {
+          "prompt": "single image, single scene, late-1990s low-poly 3D video game artwork, chunky polygon meshes, flat-shaded faces, simple low-detail materials, bold colors. Main subject: 16:9 chapter illustration, Low-Poly Concept Art with retro 3D game look and stylized arcade racing aesthetic. Scene: the wet spiral ramp of Ember Chute inside a forge-cathedral structure. Mika's kart has braked hard to a sliding stop on the upper section of the spiral ramp, tires locked, sparks trailing from both undercarriages in bright molten-orange streaks against wet gunmetal-gray steel. Mika, visor down, leans forward in her cockpit, black leather jacket with fretboard-line racing motifs, red guitar-pick pendant glowing warm at her collarbone, scarred knuckles white on the wheel. Below her on the ramp's lower curve, Zoe's kart sits half-submerged in ember spray, pinned under a furnace vent grate that hisses orange light upward through its slots. Zoe is climbing out of her cockpit, one hand raised and burned through her fingerless glove, her other boot kicking at the wheel well to free the crooked axle. Her cropped jacket and glowing circuit-pattern leggings are splattered with ember residue. Rain hammers down in silver threads. Dripping steel beams and riveted iron arches frame the scene. Lava channels glow molten orange along the ramp edges. Mist rises off the wet track surface. Sparks fly from grinders in the background. Storm clouds press overhead through the cathedral's arched iron windows. Color palette: electric blue rain highlights, molten orange vent glow and ember spray, gunmetal gray wet steel, storm white lightning flash on the arches, neon violet accents on Zoe's leggings. Composition: Mika's kart and figure in the upper-right third, Zoe and her pinned kart in the lower-left third, the spiral ramp curving between them as a leading line. No lettering, no captions, no text anywhere in the image.. Setting and action: through her glove, kicking at the wheel well to free the axle. The clean line was right there. Inside edge, exit wide, podium position intact. Mika's qualifying time sat in her head like a number already written.. A dynamic wide game-camera view has one clear main action. Separate the main subject from the background with strong silhouettes and contrasting light. Keep all objects consistently low polygon, with angular edges and simplified forms. Avoid photorealistic surfaces and smooth modern CGI. Additional requested details: Low-Poly Concept Art, retro 3D game look, stylized arcade racing, dynamic action, readable characters and karts Palette: kräftige Kontrastfarben, metallische Töne, glühendes Orange, kaltes Blau, Neon-Akzente je nach Strecke. Frame the main action with a clear foreground, middle distance and background.  Compose natively for 16:9. Keep important subjects inside the frame. Use one continuous background running cleanly to all four edges of the canvas..",
+          "model": "moss",
+          "size": "1024x576",
+          "seed": 992076325,
+          "steps": 50,
+          "cfg_scale": 3.0,
+          "sampler": "euler",
+          "negative_prompt": "worst quality, low quality, blurry, jpeg artifacts, chromatic aberration, watermark, signature, comic panels, panel layout, split screen, collage, multiple views, reference sheet, white borders, manga, comic, storyboard, letterboxing , smooth subdivided geometry, photorealistic textures, glossy plastic, lettering, typography, watermark, letterbox, black bars, inset frame",
+          "mode": "text",
+          "strength": 0.75,
+          "feather": 8,
+          "preset": "none"
+        },
+        "prompt": "16:9 chapter illustration, Low-Poly Concept Art with retro 3D game look and stylized arcade racing aesthetic. Scene: the wet spiral ramp of Ember Chute inside a forge-cathedral structure. Mika's kart has braked hard to a sliding stop on the upper section of the spiral ramp, tires locked, sparks trailing from both undercarriages in bright molten-orange streaks against wet gunmetal-gray steel. Mika, visor down, leans forward in her cockpit, black leather jacket with fretboard-line racing motifs, red guitar-pick pendant glowing warm at her collarbone, scarred knuckles white on the wheel. Below her on the ramp's lower curve, Zoe's kart sits half-submerged in ember spray, pinned under a furnace vent grate that hisses orange light upward through its slots. Zoe is climbing out of her cockpit, one hand raised and burned through her fingerless glove, her other boot kicking at the wheel well to free the crooked axle. Her cropped jacket and glowing circuit-pattern leggings are splattered with ember residue. Rain hammers down in silver threads. Dripping steel beams and riveted iron arches frame the scene. Lava channels glow molten orange along the ramp edges. Mist rises off the wet track surface. Sparks fly from grinders in the background. Storm clouds press overhead through the cathedral's arched iron windows. Color palette: electric blue rain highlights, molten orange vent glow and ember spray, gunmetal gray wet steel, storm white lightning flash on the arches, neon violet accents on Zoe's leggings. Composition: Mika's kart and figure in the upper-right third, Zoe and her pinned kart in the lower-left third, the spiral ramp curving between them as a leading line. No lettering, no captions, no text anywhere in the image.",
+        "alt": "Low-poly retro 3D scene on a rain-slicked spiral ramp inside a forge cathedral: Mika's kart braked hard with sparks trailing from its undercarriage, while below, Zoe climbs out of her ember-sprayed, vent-pinned kart, one burned hand raised, rain and molten orange light filling the iron-arched space.",
+        "quote": "through her glove, kicking at the wheel well to free the axle.\n\nThe clean line was right there. Inside edge, exit wide, podium position intact. Mika's qualifying time sat in her head like a number already written.\n\nShe braked. Hard. Tires screamed on wet steel, sparks trailing from both undercarriages as she slid to a stop on the spiral ramp above Zoe. Leveled out. Walked down the ramp. Put her shoulder under Zoe's kart's rear frame and pulled. The axle caught. The vent released. Zoe stared up at her, rain running off her helmet brim.\n\n\"Didn't know you did nice,\" Zoe said.\n\nMika didn't answer. Her board had already updated. She'd lost the position.\n\nCoach Ironside found her in Pit Row afterward, arms crossed, old race helmet watching from the wall behind him. \"Slower kind of courage,\" he said, gravel-low. \"Took you long enough to find it.\"\n\nRhythm stood in the garage doorway. Said nothin",
+        "source_version": 2,
+        "evidence": {
+          "alias": "creative-writing",
+          "instance": "qwen4-unbound",
+          "variant": "Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf",
+          "quantization": null,
+          "configuration": {
+            "ctx-size": "262144",
+            "n-predict": "8192",
+            "parallel": "1",
+            "temperature": "0.7",
+            "top-p": "0.95",
+            "top-k": "20",
+            "min-p": "0.0",
+            "reasoning": "off",
+            "cache-type-k": "q8_0",
+            "cache-type-v": "q8_0",
+            "sleep-idle-seconds": "900",
+            "threads": "12",
+            "threads-batch": "12",
+            "batch-size": "2048",
+            "ubatch-size": "256",
+            "device": "CUDA0",
+            "cpu-moe": true,
+            "flash-attn": "on",
+            "chat-template-file": "qwen4-human-writing.jinja"
+          },
+          "state": "loaded",
+          "model_id": "qwen4-unbound",
+          "role": "image",
+          "language": "en",
+          "skill_version": null,
+          "skills": [],
+          "rules": [],
+          "context_tokens": 262144,
+          "sampling": {
+            "temperature": 0.18,
+            "max_tokens": 950
+          },
+          "prompt_tokens": 2040,
+          "usage": {
+            "completion_tokens": 469,
+            "prompt_tokens": 2040,
+            "total_tokens": 2509,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          }
+        },
+        "prompt_source": "model",
+        "visual_profile": {
+          "id": "2c294f22c71c4d36a3ad5e417fd15336",
+          "name": "Riff Racers – Game Art · Low-Poly",
+          "version": 1,
+          "template": "riff-racers-low-poly",
+          "model": "moss",
+          "recipe": "lowpoly-retro",
+          "ratio": "16:9",
+          "palette": "kräftige Kontrastfarben, metallische Töne, glühendes Orange, kaltes Blau, Neon-Akzente je nach Strecke",
+          "license": "Apache-2.0",
+          "license_url": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT",
+          "references": [],
+          "image_conditioning": false,
+          "settings": {
+            "size": "1024x576",
+            "seed": 992076325,
+            "steps": 50,
+            "cfg_scale": 3.0,
+            "sampler": "euler"
+          }
+        }
+      }
+    },
+    {
+      "number": 2,
+      "id": "a97a34aafe054a82886f878218fdd639",
+      "title": "Chapter 2 — The Engine That Wouldn't Lie",
+      "words": 1174,
+      "version": 2,
+      "status": "approved",
+      "image": {
+        "id": "37fa6fee5d78496ba082d1f0fab3b747",
+        "dimensions": [
+          1024,
+          576
+        ],
+        "job_id": "f0dc290ac0f868657160e26a5904ac33",
+        "request": {
+          "prompt": "single image, single scene, late-1990s low-poly 3D video game artwork, chunky polygon meshes, flat-shaded faces, simple low-detail materials, bold colors. Main subject: 16:9 chapter illustration, Low-Poly Concept Art with retro 3D game look and stylized arcade racing aesthetic. Interior of a dim Pit Row garage bay at two in the morning. Rhythm lies on her back on a low mechanic's creeper, slid fully underneath her open-hooded racing kart. Her forearms are streaked black with oil worked into the lines of her palms. She wears her gold-trimmed racing suit with tabla patterns; the gold trim catches a faint amber thermal glow from the engine block above her. Her braided hair has metallic beads, and the bead-braided ties hang loose where she pulled them free during the race. Her right hand is pressed flat against the underside of the engine block, fingers spread against warm metal. The kart sits dark and patient above her, its frame silhouetted against the open bay door. The oil-stained concrete floor is wet and reflective. Lightning flashes through the open bay door, painting the floor white for a half-second, casting a stark rim light along the kart's undercarriage and Rhythm's profile. Between flashes the bay is near-black, lit only by the faint amber thermal pulse from the engine block itself. Sparks fly from a distant grinder outside the bay. Mist rises off the wet track visible through the doorway. Storm clouds loom overhead beyond the bay. The composition is low and wide, camera at floor level, emphasizing the intimate space beneath the kart and the contrast between the cold white lightning flash and the warm amber engine glow. Palette: electric blue from storm light, molten orange from the engine's thermal pulse, gunmetal gray from the kart frame and floor, storm white from lightning, neon violet accents on distant track lighting. No lettering, no captions, no text overlays.. Setting and action: almost nothing. Lightning flashed through the open bay door, painting the oil-stained floor white for a half-second each time, and between flashes the kart sat dark and patient, waiting.. A dynamic wide game-camera view has one clear main action. Separate the main subject from the background with strong silhouettes and contrasting light. Keep all objects consistently low polygon, with angular edges and simplified forms. Avoid photorealistic surfaces and smooth modern CGI. Additional requested details: Low-Poly Concept Art, retro 3D game look, stylized arcade racing, dynamic action, readable characters and karts Palette: kräftige Kontrastfarben, metallische Töne, glühendes Orange, kaltes Blau, Neon-Akzente je nach Strecke. Frame the main action with a clear foreground, middle distance and background.  Compose natively for 16:9. Keep important subjects inside the frame. Use one continuous background running cleanly to all four edges of the canvas. Character state so far: Mika's guitar-pick pendant is red enamel with a scorched edge, worn around her neck, and felt warm against her collarbone during the third lightning strike...",
+          "model": "moss",
+          "size": "1024x576",
+          "seed": 688693936,
+          "steps": 50,
+          "cfg_scale": 3.0,
+          "sampler": "euler",
+          "negative_prompt": "worst quality, low quality, blurry, jpeg artifacts, chromatic aberration, watermark, signature, comic panels, panel layout, split screen, collage, multiple views, reference sheet, white borders, manga, comic, storyboard, letterboxing , smooth subdivided geometry, photorealistic textures, glossy plastic, lettering, typography, watermark, letterbox, black bars, inset frame",
+          "mode": "text",
+          "strength": 0.75,
+          "feather": 8,
+          "preset": "none"
+        },
+        "prompt": "16:9 chapter illustration, Low-Poly Concept Art with retro 3D game look and stylized arcade racing aesthetic. Interior of a dim Pit Row garage bay at two in the morning. Rhythm lies on her back on a low mechanic's creeper, slid fully underneath her open-hooded racing kart. Her forearms are streaked black with oil worked into the lines of her palms. She wears her gold-trimmed racing suit with tabla patterns; the gold trim catches a faint amber thermal glow from the engine block above her. Her braided hair has metallic beads, and the bead-braided ties hang loose where she pulled them free during the race. Her right hand is pressed flat against the underside of the engine block, fingers spread against warm metal. The kart sits dark and patient above her, its frame silhouetted against the open bay door. The oil-stained concrete floor is wet and reflective. Lightning flashes through the open bay door, painting the floor white for a half-second, casting a stark rim light along the kart's undercarriage and Rhythm's profile. Between flashes the bay is near-black, lit only by the faint amber thermal pulse from the engine block itself. Sparks fly from a distant grinder outside the bay. Mist rises off the wet track visible through the doorway. Storm clouds loom overhead beyond the bay. The composition is low and wide, camera at floor level, emphasizing the intimate space beneath the kart and the contrast between the cold white lightning flash and the warm amber engine glow. Palette: electric blue from storm light, molten orange from the engine's thermal pulse, gunmetal gray from the kart frame and floor, storm white from lightning, neon violet accents on distant track lighting. No lettering, no captions, no text overlays.",
+        "alt": "Low-poly retro 3D illustration of a racer on a creeper beneath her kart in a dark garage bay, oil-streaked forearms pressed to the engine block, gold-trimmed suit lit by amber thermal glow, lightning flashing white through the open bay door, mist and sparks outside, 16:9 composition at floor level.",
+        "quote": "almost nothing. Lightning flashed through the open bay door, painting the oil-stained floor white for a half-second each time, and between flashes the kart sat dark and patient, waiting.\n\nRhythm slid under it on a mechanic's creeper. Her forearms were already streaked black, oil worked into the lines of her palms past washing twice. She rested her hand flat against the underside of the engine block. Warm. Vibrating. Alive in a way that had nothing to do with telemetry.\n\nShe thought about what Vex had said. *Fear, not failure.* She'd hated it at first — the way a commentator's voice can flatten something private into a soundbite. But sitting here now, feeling the smooth idle through bone and steel, she understood. The engine hadn't lied. It had mirrored her. Every time she gripped too tight, every time she second-guessed the throttle instead of trusting the rhythm of her own wrist, the mo",
+        "source_version": 2,
+        "evidence": {
+          "alias": "creative-writing",
+          "instance": "qwen4-unbound",
+          "variant": "Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf",
+          "quantization": null,
+          "configuration": {
+            "ctx-size": "262144",
+            "n-predict": "8192",
+            "parallel": "1",
+            "temperature": "0.7",
+            "top-p": "0.95",
+            "top-k": "20",
+            "min-p": "0.0",
+            "reasoning": "off",
+            "cache-type-k": "q8_0",
+            "cache-type-v": "q8_0",
+            "sleep-idle-seconds": "900",
+            "threads": "12",
+            "threads-batch": "12",
+            "batch-size": "2048",
+            "ubatch-size": "256",
+            "device": "CUDA0",
+            "cpu-moe": true,
+            "flash-attn": "on",
+            "chat-template-file": "qwen4-human-writing.jinja"
+          },
+          "state": "loaded",
+          "model_id": "qwen4-unbound",
+          "role": "image",
+          "language": "en",
+          "skill_version": null,
+          "skills": [],
+          "rules": [],
+          "context_tokens": 262144,
+          "sampling": {
+            "temperature": 0.18,
+            "max_tokens": 950
+          },
+          "prompt_tokens": 2097,
+          "usage": {
+            "completion_tokens": 460,
+            "prompt_tokens": 2097,
+            "total_tokens": 2557,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          }
+        },
+        "prompt_source": "model",
+        "visual_profile": {
+          "id": "2c294f22c71c4d36a3ad5e417fd15336",
+          "name": "Riff Racers – Game Art · Low-Poly",
+          "version": 1,
+          "template": "riff-racers-low-poly",
+          "model": "moss",
+          "recipe": "lowpoly-retro",
+          "ratio": "16:9",
+          "palette": "kräftige Kontrastfarben, metallische Töne, glühendes Orange, kaltes Blau, Neon-Akzente je nach Strecke",
+          "license": "Apache-2.0",
+          "license_url": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT",
+          "references": [],
+          "image_conditioning": false,
+          "settings": {
+            "size": "1024x576",
+            "seed": 688693936,
+            "steps": 50,
+            "cfg_scale": 3.0,
+            "sampler": "euler"
+          }
+        }
+      }
+    },
+    {
+      "number": 3,
+      "id": "44819f71b36b4eab90e7445f57275897",
+      "title": "Chapter 3 — Forge Jump",
+      "words": 1250,
+      "version": 3,
+      "status": "approved",
+      "image": {
+        "id": "e0ec3bdcaab24396808f1171e6075729",
+        "dimensions": [
+          1024,
+          576
+        ],
+        "job_id": "21921a54a99346bac3cad69f4bd885f3",
+        "request": {
+          "prompt": "single image, single scene, late-1990s low-poly 3D video game artwork, chunky polygon meshes, flat-shaded faces, simple low-detail materials, bold colors. Main subject: 16:9 chapter illustration, Low-Poly Concept Art with retro 3D game look and stylized arcade racing energy. Three karts hang simultaneously in mid-air at the apex of the Forge Jump, frozen in a single heartbeat of convergence. Center-left: Mika's kart, front fender scarred where Zoe's rear quarter clips it, a spray of orange-white sparks erupting from the contact point into the storm-lit sky; Mika visible in her cockpit, black leather jacket, scarred knuckles on the wheel, red guitar-pick pendant glowing hot against her collarbone. Center-right: Rhythm's kart shudders between the other two, airborne, her gold-trimmed racing suit with tabla patterns flashing bright against a lightning bolt, bead-braided hair pulled tight, metallic beads catching light. Far right and slightly ahead: Zoe's kart launches with a violet boost flare punching from her under-seat module, her cropped jacket and glowing circuit-pattern leggings visible, fingerless gloves on the wheel. Below them, the burning forges of Thunderforge glow molten orange through wet steel, lava channels visible in the chasm. Storm clouds overhead, lightning splitting the copper sky. Rain runs off visors and chassis in silver threads. Composition: wide cinematic angle, karts filling the upper two-thirds, forges and lava below, sparks trailing. Palette: electric blue storm light, molten orange forge glow, gunmetal gray kart chassis, storm white lightning, neon violet boost flare. No lettering or captions.. Setting and action: syncopated, faster. The jump lip filled the windshield. Three karts, three lines, one gap. Zoe's hand moved under the seat. The violet core flared. Her kart launched half a kart-length ahead of both rivals, the boost module punching her forward with a sound like a snare crack.. A dynamic wide game-camera view has one clear main action. Separate the main subject from the background with strong silhouettes and contrasting light. Keep all objects consistently low polygon, with angular edges and simplified forms. Avoid photorealistic surfaces and smooth modern CGI. Additional requested details: Low-Poly Concept Art, retro 3D game look, stylized arcade racing, dynamic action, readable characters and karts Palette: kräftige Kontrastfarben, metallische Töne, glühendes Orange, kaltes Blau, Neon-Akzente je nach Strecke. Frame the main action with a clear foreground, middle distance and background.  Compose natively for 16:9. Keep important subjects inside the frame. Use one continuous background running cleanly to all four edges of the canvas. Character state so far: Rhythm's tabla-print suit has gold trim and bead-braided hair ties, which she wore during the race and which caught the amber glow of the engine in Pit Row at 2; Mika's guitar-pick pendant is red enamel with a scorched edge, worn around her neck, and felt warm against her collarbone during the third lightning strike...",
+          "model": "moss",
+          "size": "1024x576",
+          "seed": 441773239,
+          "steps": 50,
+          "cfg_scale": 3.0,
+          "sampler": "euler",
+          "negative_prompt": "worst quality, low quality, blurry, jpeg artifacts, chromatic aberration, watermark, signature, comic panels, panel layout, split screen, collage, multiple views, reference sheet, white borders, manga, comic, storyboard, letterboxing , smooth subdivided geometry, photorealistic textures, glossy plastic, lettering, typography, watermark, letterbox, black bars, inset frame",
+          "mode": "text",
+          "strength": 0.75,
+          "feather": 8,
+          "preset": "none"
+        },
+        "prompt": "16:9 chapter illustration, Low-Poly Concept Art with retro 3D game look and stylized arcade racing energy. Three karts hang simultaneously in mid-air at the apex of the Forge Jump, frozen in a single heartbeat of convergence. Center-left: Mika's kart, front fender scarred where Zoe's rear quarter clips it, a spray of orange-white sparks erupting from the contact point into the storm-lit sky; Mika visible in her cockpit, black leather jacket, scarred knuckles on the wheel, red guitar-pick pendant glowing hot against her collarbone. Center-right: Rhythm's kart shudders between the other two, airborne, her gold-trimmed racing suit with tabla patterns flashing bright against a lightning bolt, bead-braided hair pulled tight, metallic beads catching light. Far right and slightly ahead: Zoe's kart launches with a violet boost flare punching from her under-seat module, her cropped jacket and glowing circuit-pattern leggings visible, fingerless gloves on the wheel. Below them, the burning forges of Thunderforge glow molten orange through wet steel, lava channels visible in the chasm. Storm clouds overhead, lightning splitting the copper sky. Rain runs off visors and chassis in silver threads. Composition: wide cinematic angle, karts filling the upper two-thirds, forges and lava below, sparks trailing. Palette: electric blue storm light, molten orange forge glow, gunmetal gray kart chassis, storm white lightning, neon violet boost flare. No lettering or captions.",
+        "alt": "Three racers frozen mid-air at the Forge Jump — Mika's pendant glowing red, Rhythm's gold suit flashing in lightning, Zoe's violet boost flaring — sparks spraying from a fender clip, forges burning below.",
+        "quote": "syncopated, faster. The jump lip filled the windshield. Three karts, three lines, one gap.\n\nZoe's hand moved under the seat. The violet core flared.\n\nHer kart launched half a kart-length ahead of both rivals, the boost module punching her forward with a sound like a snare crack. Mika swerved left to avoid the boost wash. Rhythm held right, trusting the vibration that told her the landing zone was still solid. They converged.\n\nThree karts hit the air at once.\n\nMetal scraped metal — a grinding shriek as Zoe's rear quarter clipped Mika's front fender, sparks spraying into the storm-lit sky. Rhythm's kart shuddered between them, airborne, the tabla-print suit flashing gold against the lightning. For a heartbeat they hung together, three silhouettes against the burning forges below, and the music peaked — every frequency colliding into one chord.\n\nThey landed hard. Suspension bottomed out. T",
+        "source_version": 3,
+        "evidence": {
+          "alias": "creative-writing",
+          "instance": "qwen4-unbound",
+          "variant": "Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf",
+          "quantization": null,
+          "configuration": {
+            "ctx-size": "262144",
+            "n-predict": "8192",
+            "parallel": "1",
+            "temperature": "0.7",
+            "top-p": "0.95",
+            "top-k": "20",
+            "min-p": "0.0",
+            "reasoning": "off",
+            "cache-type-k": "q8_0",
+            "cache-type-v": "q8_0",
+            "sleep-idle-seconds": "900",
+            "threads": "12",
+            "threads-batch": "12",
+            "batch-size": "2048",
+            "ubatch-size": "256",
+            "device": "CUDA0",
+            "cpu-moe": true,
+            "flash-attn": "on",
+            "chat-template-file": "qwen4-human-writing.jinja"
+          },
+          "state": "loaded",
+          "model_id": "qwen4-unbound",
+          "role": "image",
+          "language": "en",
+          "skill_version": null,
+          "skills": [],
+          "rules": [],
+          "context_tokens": 262144,
+          "sampling": {
+            "temperature": 0.18,
+            "max_tokens": 950
+          },
+          "prompt_tokens": 2252,
+          "usage": {
+            "completion_tokens": 382,
+            "prompt_tokens": 2252,
+            "total_tokens": 2634,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          }
+        },
+        "prompt_source": "model",
+        "visual_profile": {
+          "id": "2c294f22c71c4d36a3ad5e417fd15336",
+          "name": "Riff Racers – Game Art · Low-Poly",
+          "version": 1,
+          "template": "riff-racers-low-poly",
+          "model": "moss",
+          "recipe": "lowpoly-retro",
+          "ratio": "16:9",
+          "palette": "kräftige Kontrastfarben, metallische Töne, glühendes Orange, kaltes Blau, Neon-Akzente je nach Strecke",
+          "license": "Apache-2.0",
+          "license_url": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT",
+          "references": [],
+          "image_conditioning": false,
+          "settings": {
+            "size": "1024x576",
+            "seed": 441773239,
+            "steps": 50,
+            "cfg_scale": 3.0,
+            "sampler": "euler"
+          }
+        }
+      }
+    }
+  ],
+  "complete": true,
+  "plan_version": 1,
+  "words": 3581,
+  "whole_review": {
+    "quality_version": 3,
+    "repetitions": [],
+    "reviews": [
+      {
+        "assessment": "The manuscript delivers a complete, emotionally coherent arc across three chapters with strong atmosphere, consistent character voices, and a climax that matches the plan. All three turning points land, all payoffs fire, and the ending is bittersweet without being hollow. However, several concrete contradictions and structural compressions weaken continuity and thematic precision. The most significant issue is the timeline conflict around Mika's past failure, which undermines the emotional weight of her Forge Bridge payoff. The semi-final grid size contradiction in Chapter 2 is a factual blocker that affects race logic. Repetition of the Forge Bridge crossing and the pendant motif risks diluting their impact. Zoe's hidden boost is deployed but never foreshadowed with sufficient weight, making the payoff feel unearned. Coach Ironside's unresolved past remains a dangling thread. The ending is earned in broad strokes but needs tighter causal linkage between Mika's adaptive courage and her specific choices at the jump.",
+        "findings": [
+          {
+            "chapter": "3",
+            "quote": "Mika's shame was 'two seasons ago'",
+            "related_quote": "Mika Blaze rose as her challenger but fell short. [bible backstory: 'last season']",
+            "issue": "Timeline contradiction. The bible establishes Mika's failure as last season, but Chapter 3 states it was two seasons ago. This shifts the emotional stakes: if it was two seasons ago, the wound is stale and the Forge Bridge payoff loses urgency. If it was last season, the rivalry with Rhythm is fresh and the shame is raw. The inconsistency also affects Rhythm's knowledge of Mika's past — character_knowledge says 'Mika knows Rhythm's fear' but doesn't confirm Rhythm knows about Mika's walkaway, which should be clarified if the timeline is recent.",
+            "correction": "Align Chapter 3 to 'last season' to match the bible. If the two-seasons-ago version is preferred, update the bible backstory and adjust the emotional register of Mika's Forge Bridge crossing to reflect a longer-healed but still-scarring wound.",
+            "category": "continuity",
+            "severity": "note",
+            "claimed_severity": "blocking",
+            "status": "unconfirmed",
+            "method": "model_claim",
+            "confirmation_eligible": false
+          },
+          {
+            "chapter": "2",
+            "quote": "Three karts launched off the line",
+            "related_quote": "Rhythm finished fourth in the semi-final, barely advancing. [Chapter 2 facts]",
+            "issue": "Grid size contradiction. The semi-final cannot have only three karts if Rhythm finishes fourth. Either the semi-final includes more drivers (requiring at least four, likely more) or Rhythm's finishing position is wrong. This affects race logic, positioning drama, and the plausibility of Rhythm's climb from fifth to third.",
+            "correction": "Either expand the semi-final to include additional unnamed drivers (minimum four, ideally six to eight for a realistic field) or change Rhythm's finish to third and adjust the advancement criteria. The former is preferable to preserve the planned beat of Rhythm barely advancing.",
+            "category": "continuity",
+            "severity": "note",
+            "claimed_severity": "blocking",
+            "status": "unconfirmed",
+            "method": "model_claim",
+            "confirmation_eligible": false
+          },
+          {
+            "chapter": "3",
+            "quote": "Mika crosses Forge Bridge twice during the final race — once early at full speed and again on the final lap",
+            "related_quote": "Mika uses Forge Bridge under pressure, echoing her past failure. [bible payoffs]",
+            "issue": "Repetition dilutes the payoff. The bible specifies a single Forge Bridge crossing as the echo of Mika's past failure. Crossing it twice converts a deliberate thematic beat into a repeated motif without clear escalation. The early crossing has no stated emotional or strategic purpose; it reads as filler. The final-lap crossing is the earned moment, and the first crossing weakens it by normalizing the bridge.",
+            "correction": "Remove the early Forge Bridge crossing or replace it with a different track feature (e.g., Ember Chute or a trap section). Reserve Forge Bridge exclusively for the final-lap payoff. If the early crossing is kept, give it a distinct function — e.g., Mika tests the bridge's integrity after Zoe's coin-drop revelation, establishing her awareness before the final crossing.",
+            "category": "repetition",
+            "severity": "note",
+            "claimed_severity": "editorial",
+            "status": "unconfirmed",
+            "method": "model_claim",
+            "confirmation_eligible": false
+          },
+          {
+            "chapter": "3",
+            "quote": "Zoe deploys her hidden boost module at the jump lip, launching half a kart-length ahead of both rivals before the triple collision.",
+            "related_quote": "Zoe's kart has a hidden boost she hasn't used yet. [bible unrevealed_secrets]; Zoe deploys hidden boost at the final jump [bible payoffs]",
+            "issue": "Insufficient foreshadowing. The hidden boost is listed as an unrevealed secret and a planned payoff, but no chapter plants visual, mechanical, or behavioral hints that the boost exists or that Zoe is saving it. Without prior seeding, the deployment feels like a deus ex machina rather than a planned tactical choice. Zoe's 'hidden study of track maps' subplot is developed, but the boost itself has no narrative footprint before Chapter 3.",
+            "correction": "Add at least one foreshadowing beat in Chapter 1 or 2: e.g., Zoe touches a panel on her kart's rear housing during qualifying, or Coach Ironside glances at Zoe's kart with a knowing look, or Vex comments on Zoe's 'unspent reserve.' This makes the Chapter 3 deployment feel inevitable rather than improvised.",
+            "category": "plot",
+            "severity": "note",
+            "claimed_severity": "editorial",
+            "status": "unconfirmed",
+            "method": "model_claim",
+            "confirmation_eligible": false
+          },
+          {
+            "chapter": "3",
+            "quote": "Ironside touches his cracked helmet (visor split diagonally, faded team logo, dust in fracture lines) before the race and it stays on the wall unmoved after.",
+            "related_quote": "Coach Ironside's unresolved past with Thunderforge [bible subplots]; Coach Ironside lost his brother on Forge Bridge [bible unrevealed_secrets]",
+            "issue": "Dangling subplot. The cracked helmet is a strong visual symbol, and the bible confirms Ironside lost his brother on Forge Bridge, but no chapter connects the helmet to the brother, the bridge, or Ironside's emotional state. The helmet appears and stays without narrative consequence. The open question 'What broke Coach Ironside here before?' is never addressed or even gestured at beyond the object itself.",
+            "correction": "Add a brief interior moment or dialogue beat where Ironside acknowledges the helmet's significance — e.g., a single line of dialogue to Mika or Rhythm, or a flash of memory when he touches the bridge railing during the final race. Even two sentences would convert the helmet from prop to payoff. Alternatively, if the mystery is intentional, plant a stronger hint that the reader will register the connection.",
+            "category": "plot",
+            "severity": "note",
+            "claimed_severity": "editorial",
+            "status": "unconfirmed",
+            "method": "model_claim",
+            "confirmation_eligible": false
+          },
+          {
+            "chapter": "3",
+            "quote": "Mika felt it in her pendant. The red enamel was warm against her collarbone, the scorched edge pressing into her skin.",
+            "related_quote": "Mika's guitar-pick pendant is red enamel with a scorched edge, worn around her neck, and felt warm against her collarbone during the third lightning strike. [Chapter 1 facts]",
+            "issue": "Motif repetition without escalation. The pendant-warmth-on-lightning beat appears in Chapter 1 and again in Chapter 3. If the pendant is a recurring symbol of Mika's connection to her past or to the track's energy, each appearance should deepen its meaning. As written, the Chapter 3 instance mirrors Chapter 1 without adding new information or emotional weight, risking reader fatigue.",
+            "correction": "Differentiate the Chapter 3 pendant moment: e.g., the pendant cracks or chips during the triple collision, or Mika realizes the scorched edge matches a mark on Forge Bridge, or she removes it before the final lap as a symbolic release of control. Each appearance should advance the symbol, not restate it.",
+            "category": "repetition",
+            "severity": "note",
+            "claimed_severity": "editorial",
+            "status": "unconfirmed",
+            "method": "model_claim",
+            "confirmation_eligible": false
+          },
+          {
+            "chapter": "1",
+            "quote": "Rhythm's tabla-print suit has gold trim and bead-braided hair ties",
+            "related_quote": "Rhythm's suit is called 'tableau-print' instead of the canonical 'tabla-print.' [Chapter 1 conclusion]",
+            "issue": "Naming inconsistency carried forward. Chapter 1 used 'tableau-print' (a typo or error), and Chapter 2 corrected to 'tabla-print.' If Chapter 1 is not revised, readers encounter two different suit descriptions for the same garment across chapters, which breaks visual continuity and suggests carelessness in a detail that matters to Rhythm's characterization.",
+            "correction": "Revise Chapter 1 to 'tabla-print' to match the bible and Chapter 2. This is a one-word fix that preserves consistency.",
+            "category": "continuity",
+            "severity": "note",
+            "claimed_severity": "editorial",
+            "status": "unconfirmed",
+            "method": "model_claim",
+            "confirmation_eligible": false
+          },
+          {
+            "chapter": "2",
+            "quote": "Zoe was spotted sketching crack-maps near Ember Chute by lantern light; Rhythm observed this earlier.",
+            "related_quote": "Zoe mapped every crack and curve by night. [bible revealed_secrets]",
+            "issue": "Knowledge attribution is vague. The bible states Zoe mapped the track by night, and Chapter 1 confirms Rhythm observed her sketching. But no chapter establishes what Zoe does with the maps or how they inform her driving. The subplot is planted but not harvested. Zoe's 'technically aggressive' style should visibly reflect her map study — e.g., she takes a line no one else would predict, or she avoids a crack that others hit.",
+            "correction": "Add a beat in Chapter 2 or 3 where Zoe's map knowledge directly influences a racing decision — e.g., she shifts her line to avoid a crack she mapped, or she uses a mapped shortcut variant that surprises her rivals. This closes the subplot loop and makes her 'fearless innovation' feel earned rather than generic.",
+            "category": "plot",
+            "severity": "note",
+            "claimed_severity": "editorial",
+            "status": "unconfirmed",
+            "method": "model_claim",
+            "confirmation_eligible": false
+          }
+        ],
+        "evidence": {
+          "alias": "research",
+          "instance": "qwen4-unbound",
+          "variant": "Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf",
+          "quantization": null,
+          "configuration": {
+            "ctx-size": "262144",
+            "n-predict": "8192",
+            "parallel": "1",
+            "temperature": "0.7",
+            "top-p": "0.95",
+            "top-k": "20",
+            "min-p": "0.0",
+            "reasoning": "off",
+            "cache-type-k": "q8_0",
+            "cache-type-v": "q8_0",
+            "sleep-idle-seconds": "900",
+            "threads": "12",
+            "threads-batch": "12",
+            "batch-size": "2048",
+            "ubatch-size": "256",
+            "device": "CUDA0",
+            "cpu-moe": true,
+            "flash-attn": "on",
+            "chat-template-file": "qwen4-human-writing.jinja"
+          },
+          "state": "unloaded",
+          "model_id": "qwen4-unbound",
+          "role": "whole-audit",
+          "language": "en",
+          "skill_version": null,
+          "skills": [
+            {
+              "name": "story-writing",
+              "version": "1.0.0",
+              "rules": [
+                {
+                  "reference": "SKILL.md",
+                  "sha256": "e8b7d43a05f322255894328ee9708af352bbf224c87c086332687a8e6a28143a"
+                },
+                {
+                  "reference": "references/story-quality.md",
+                  "sha256": "f7dee1b27945140051a57d64c7013e71a3213317be80588970e7ed79c3b88a5a"
+                },
+                {
+                  "reference": "references/continuity.md",
+                  "sha256": "fc897f018750e2fd7b4d85c0c9bdebf033e3c3dbaf3ca6f97661ce42bd69c27e"
+                },
+                {
+                  "reference": "references/character-development.md",
+                  "sha256": "162af3093fe26b086232839c7e76b84c97f6357641469c46fb9c64fde6073cff"
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "reference": "SKILL.md",
+              "sha256": "e8b7d43a05f322255894328ee9708af352bbf224c87c086332687a8e6a28143a"
+            },
+            {
+              "reference": "references/story-quality.md",
+              "sha256": "f7dee1b27945140051a57d64c7013e71a3213317be80588970e7ed79c3b88a5a"
+            },
+            {
+              "reference": "references/continuity.md",
+              "sha256": "fc897f018750e2fd7b4d85c0c9bdebf033e3c3dbaf3ca6f97661ce42bd69c27e"
+            },
+            {
+              "reference": "references/character-development.md",
+              "sha256": "162af3093fe26b086232839c7e76b84c97f6357641469c46fb9c64fde6073cff"
+            }
+          ],
+          "context_tokens": 262144,
+          "sampling": {
+            "temperature": 0.18,
+            "max_tokens": 3000
+          },
+          "prompt_tokens": 3747,
+          "usage": {
+            "completion_tokens": 2204,
+            "prompt_tokens": 3747,
+            "total_tokens": 5951,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          }
+        },
+        "verification_proof": null,
+        "first": 1,
+        "last": 3
+      }
+    ],
+    "verified_assets": 4,
+    "words": 3581
+  },
+  "production_id": "b504671243204b5ba5cb0222d919c69f",
+  "downloads": {
+    "md": "/api/production/jobs/b504671243204b5ba5cb0222d919c69f/files/manuscript.md",
+    "mdx": "/api/production/jobs/b504671243204b5ba5cb0222d919c69f/files/manuscript.mdx",
+    "zip": "/api/production/jobs/b504671243204b5ba5cb0222d919c69f/files/manuscript.zip"
+  }
+}

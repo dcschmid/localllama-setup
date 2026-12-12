@@ -10,7 +10,7 @@ export type ModelInfo = {
   router: { known: boolean; state: string | null; context_ok: boolean; configuration: Record<string, string | boolean> | null };
   long_context: { verdict: string; summary?: string } | null;
 };
-export type Registry = { models: ModelInfo[]; context: Record<string, number | boolean>; sampling: Record<string, number>; router_reachable: boolean; comparison_running: boolean; default: string | null };
+export type Registry = { models: ModelInfo[]; context: Record<string, number | boolean>; sampling: Record<string, number>; router_reachable: boolean; comparison_running: boolean; default: string | null; retired?: Array<{ id: string; name: string; short: string }> };
 export type Metrics = {
   prompt_tokens?: number | null; completion_tokens?: number | null; prompt_processing_ms?: number | null; prompt_tokens_per_second?: number | null;
   tokens_per_second?: number | null; total_seconds?: number; words?: number; load?: { load_seconds?: number; unloaded?: string[]; gpu_freed_mib?: number | null };

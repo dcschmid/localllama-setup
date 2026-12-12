@@ -13,7 +13,7 @@ For one model profile this script:
 Compaction/summarization is never used on this path; the raw prompt goes out
 untouched. Exit code 0 = PASS for this model.
 
-Usage: gemma4-256k-check.py --base http://127.0.0.1:8080 --model PROFILE
+Usage: llama-256k-check.py --base http://127.0.0.1:8080 --model PROFILE
                             [--out results.json] [--tokens 245000]
                             [--max-tokens 8192] [--quick]
 """
@@ -23,6 +23,7 @@ import json
 import re
 import statistics
 import time
+from pathlib import Path
 import urllib.request
 
 BASE_DEFAULT = "http://127.0.0.1:8080"
@@ -35,7 +36,7 @@ FILLER_SENTENCE = (
 )
 
 
-def http_json(url, payload=None, timeout=3600):
+def http_json(url, payload=None, timeout=21600):
     data = json.dumps(payload).encode() if payload is not None else None
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -67,7 +68,14 @@ def chat(base, model, messages, max_tokens, expect_len_hint=None):
     }
 
 
-def build_corpus(target_tokens, probe_seed_words):
+def chars_per_token(base, model, natural=False):
+    """Measured with the model's own tokenizer, so the corpus really reaches the target."""
+    sample = "\n\n".join(natural_paragraphs()[:300]) if natural else (FILLER_SENTENCE + "\n") * 200
+    tokens = http_json(f"{base}/tokenize", {"model": model, "content": sample})["tokens"]
+    return len(sample) / len(tokens)
+
+
+def build_corpus(target_tokens, probe_seed_words, ratio):
     """Filler corpus with unique secrets at token-proportional offsets.
 
     The server-side tokenizer decides the real count; positions are placed as
@@ -76,9 +84,7 @@ def build_corpus(target_tokens, probe_seed_words):
     """
     secrets = {f"KEY-{p//1000:03d}": probe_seed_words[f"KEY-{p//1000:03d}"] for p in PROBE_POSITIONS}
     marks = [(p, f"KEY-{p//1000:03d}", secrets[f"KEY-{p//1000:03d}"]) for p in PROBE_POSITIONS]
-    # measured: this filler tokenizes to ~5.44 chars/token on the Gemma
-    # tokenizer (2,295,470 chars -> 229,547 tokens on research-code)
-    approx_chars = int(target_tokens * 5.44)
+    approx_chars = int(target_tokens * ratio)
     n_blocks = max(len(marks) + 1, approx_chars // (len(FILLER_SENTENCE) + 1))
     slots = {int(p * n_blocks // TARGET_CTX): (k, s) for p, k, s in marks}
     blocks = []
@@ -96,7 +102,45 @@ def build_corpus(target_tokens, probe_seed_words):
     return "\n".join(blocks), secrets
 
 
-def build_ladder(scale_tokens, probe_seed_words):
+def natural_paragraphs():
+    """Distinct paragraphs of local Markdown documents in a fixed order: varied text, no repeated filler."""
+    import hashlib
+    import random
+    seen, paragraphs = set(), []
+    roots = [Path.home() / "dev/github"]
+    for root in roots:
+        for path in sorted(root.rglob("*.md")):
+            if any(part in ("node_modules", ".git") for part in path.parts) or path.stat().st_size < 3000:
+                continue
+            for block in path.read_text(encoding="utf-8", errors="replace").split("\n\n"):
+                key = hashlib.sha256(block.strip().encode()).hexdigest()
+                if len(block.strip()) > 200 and key not in seen:
+                    seen.add(key)
+                    paragraphs.append(block.strip())
+    random.Random(20261211).shuffle(paragraphs)
+    return paragraphs
+
+
+def build_natural(target_tokens, probe_seed_words, ratio):
+    """Like build_corpus, but the text between the keys is natural and never repeats."""
+    secrets = {f"KEY-{p//1000:03d}": probe_seed_words[f"KEY-{p//1000:03d}"] for p in PROBE_POSITIONS}
+    want_chars = int(target_tokens * ratio)
+    blocks, size = [], 0
+    for paragraph in natural_paragraphs():
+        blocks.append(paragraph)
+        size += len(paragraph) + 2
+        if size >= want_chars:
+            break
+    if size < want_chars * 0.95:
+        raise SystemExit(f"only {size} characters of natural text, need {want_chars}")
+    for position in PROBE_POSITIONS:
+        key = f"KEY-{position//1000:03d}"
+        index = int(position * len(blocks) // TARGET_CTX)
+        blocks[index] += f"\n\nARCHIVE {key}: the vault code is {secrets[key]}."
+    return "\n\n".join(blocks), secrets
+
+
+def build_ladder(scale_tokens, probe_seed_words, ratio):
     """Same in-spacing as build_corpus, probes scaled with the corpus size.
 
     Used by --ladder to find the largest corpus size with full fact recall;
@@ -106,7 +150,7 @@ def build_ladder(scale_tokens, probe_seed_words):
     positions = (4_000, 40_000, 80_000, int(scale_tokens * 0.92))
     secrets = {f"KEY-{p//1000:03d}": probe_seed_words[f"KEY-{p//1000:03d}"] for p in positions}
     marks = [(p, f"KEY-{p//1000:03d}", secrets[f"KEY-{p//1000:03d}"]) for p in positions]
-    approx_chars = int(scale_tokens * 5.44)
+    approx_chars = int(scale_tokens * ratio)
     n_blocks = max(len(marks) + 1, approx_chars // (len(FILLER_SENTENCE) + 1))
     slots = {int(p * n_blocks // TARGET_CTX): (k, s) for p, k, s in marks}
     blocks = []
@@ -142,11 +186,12 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--tokens", type=int, default=245_000, help="approx target input tokens incl. overhead")
     ap.add_argument("--max-tokens", type=int, default=8_192)
+    ap.add_argument("--natural", action="store_true", help="natural, non-repeating Markdown text instead of the repeated filler sentence")
     ap.add_argument("--quick", action="store_true", help="small-corpus smoke variant (NOT a 256K proof)")
     ap.add_argument("--ladder", type=int, default=0, help="find the fact-density limit: test ladder scales, stop at first miss")
     args = ap.parse_args()
 
-    result = {"model": args.model, "target_ctx": TARGET_CTX, "quick": args.quick, "checks": []}
+    result = {"model": args.model, "target_ctx": TARGET_CTX, "quick": args.quick, "natural_text": args.natural, "checks": []}
 
     # 1) slot/context assertion; the router requires ?model= on /slots
     slots = http_json(f"{args.base}/slots?model={args.model}")
@@ -161,12 +206,15 @@ def main():
         print(json.dumps(result, indent=1))
         raise SystemExit(1)
 
+    ratio = chars_per_token(args.base, args.model, args.natural)
+    result["chars_per_token"] = round(ratio, 3)
+
     if args.ladder:
         ladder_rows = []
         for scale in (131_072, 163_840, 196_608, 229_376):
             seed = {f"KEY-{p//1000:03d}": f"alpha{p}-delta{p*7%9973:04d}"
                     for p in (4_000, 40_000, 80_000, int(scale * 0.92))}
-            corpus, secrets = build_ladder(scale, seed)
+            corpus, secrets = build_ladder(scale, seed, ratio)
             question = ("Given only the archive above, report each vault code exactly. "
                         "Answer as lines 'KEY-XXX: <code>'. Codes: "
                         + ", ".join(sorted(secrets)) + ". Nothing else.")
@@ -195,7 +243,7 @@ def main():
     if args.quick:
         corpus, secrets = quick_corpus()
     else:
-        corpus, secrets = build_corpus(args.tokens, seed)
+        corpus, secrets = (build_natural if args.natural else build_corpus)(args.tokens, seed, ratio)
     question = (
         "Given only the archive above, report each vault code exactly. "
         "Answer as lines 'KEY-XXX: <code>'. Codes: "

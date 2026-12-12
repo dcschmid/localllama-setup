@@ -1,5 +1,7 @@
 # Native llama.cpp Installation
 
+> **Historisch (Stand vor 2026-12-11).** Dieses Dokument beschreibt den früheren Stack (llama.cpp b12628 bzw. älter, Gemma-4-Modelle und Kandidaten). Aktiv ist seit dem Upgrade nur **Qwen4 Unbound** mit llama.cpp b13085, siehe [QWEN4-UNBOUND.md](QWEN4-UNBOUND.md). Die hier genannten Optionen `--coding-candidates`, `--writing-candidates`, `--download-cuda` und `--cuda-lib-dir` gibt es in `setup.sh` nicht mehr; die Modelldateien bleiben auf der SSD.
+
 As of November 19, 2026. [Quickstart](QUICKSTART.md) · [Model comparison and measurements](MODEL_BENCHMARKS.md)
 
 ## System and Installation

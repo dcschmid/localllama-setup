@@ -9,6 +9,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CONFIG = HERE.parent
+BASE = "qwen4-base.jinja"          # chat template of the pinned Qwen4 GGUF
+TARGET = ".cache/llama.cpp/writing/qwen4-human-writing.jinja"
 
 
 def skill_root():
@@ -54,33 +56,38 @@ def render(skill):
 
     prelude = "{%- set hw_docs = " + json.dumps(docs, ensure_ascii=False) + " -%}\n"
     routing = (HERE / "routing.jinja").read_text(encoding="utf-8")
-    native = (HERE / "gemma4-base.jinja").read_text(encoding="utf-8")
+    native = (HERE / BASE).read_text(encoding="utf-8")
+    effort = "{{- '<|im_start|>system\\n' + 'Reasoning effort is set to ' + effort + '.' -}}\n"
     native = replace_once(
-        native,
-        "{%- if (enable_thinking is defined and enable_thinking) or tools or messages[0]['role'] in ['system', 'developer'] -%}",
-        "{%- if hw_context or (enable_thinking is defined and enable_thinking) or tools or messages[0]['role'] in ['system', 'developer'] -%}",
-    )
-    system = "    {%- if messages[0]['role'] in ['system', 'developer'] -%}"
-    native = replace_once(native, system, "    {{- hw_context | trim + '\\n\\n' -}}\n" + system)
+        native, effort,
+        effort + "{%- if hw_context | trim -%}\n    {{- '\\n\\n' + hw_context | trim -}}\n{%- endif -%}\n")
     return prelude + routing + native
 
 
+def write(target, compiled):
+    target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if target.exists() and target.read_text(encoding="utf-8") == compiled:
+        return
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as staged:
+        try:
+            staged.write(compiled)
+            staged.close()
+            os.replace(staged.name, target)
+        finally:
+            Path(staged.name).unlink(missing_ok=True)
+
+
 def main():
-    target = Path.home() / ".cache/llama.cpp/writing/gemma4-human-writing.jinja"
+    target = Path.home() / TARGET
     try:
-        compiled = render(skill_root())
-        target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        if target.exists() and target.read_text(encoding="utf-8") == compiled:
-            return
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as staged:
-            try:
-                staged.write(compiled)
-                staged.close()
-                os.replace(staged.name, target)
-            finally:
-                Path(staged.name).unlink(missing_ok=True)
+        write(target, render(skill_root()))
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        raise SystemExit(f"Human Writing template: {exc}") from exc
+        # The only model preset points at this file: without the skill it must still serve the plain chat template.
+        try:
+            write(target, (HERE / BASE).read_text(encoding="utf-8"))
+        except OSError as inner:
+            raise SystemExit(f"Human Writing template: {inner}") from inner
+        raise SystemExit(f"Human Writing template: {exc} (plain Qwen4 template installed)") from exc
 
 
 if __name__ == "__main__":

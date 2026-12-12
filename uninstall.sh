@@ -13,7 +13,7 @@ Modelle, Download-Caches, Browserdaten und Medienexporte bleiben standardmäßig
 --dry-run        Geplante Schritte anzeigen.
 --pi-only        Nur den verwalteten Pi-Launcher entfernen und den vorherigen wiederherstellen.
 --remove-models  Zusätzlich die Modellpfade aus packages/models.tsv entfernen.
---remove-candidates Nur die Coding-Kandidaten aus packages/models-coding-candidates.tsv
+--remove-candidates Nur die Coding-Kandidaten aus packages/models-retired-coding.tsv
                    entfernen (Produktionsmodelle bleiben erhalten).
 HELP
 }
@@ -49,7 +49,9 @@ bin=$home/.local/bin
 libexec=$home/.local/libexec
 state=$home/.local/state/localllma-setup
 models=$home/models/gguf
-release=b12628
+# shellcheck disable=SC1091
+source "$src/packages/llama.cpp.lock"
+release=$LLAMA_TAG
 websearch='websearch-mcp-dfdbc9bda9119fbf67610f288eae43821180f621'
 
 dirs=("$opt" "${cfg%/*}" "$units_dir" "$applications" "$bin" "$libexec" "$state")
@@ -106,7 +108,7 @@ done
 for name in llama-github-mcp llama-research pi-sandbox; do
     save+=("$libexec/$name")
 done
-for name in libcudart.so.12 libcublas.so.12 libcublasLt.so.12; do
+for name in libcudart.so.13 libcublas.so.13 libcublasLt.so.13; do
     if [[ ! -L $opt/$release && -f $opt/$release/$name && ! -L $opt/$release/$name ]]; then
         save+=("$opt/$release/$name")
     fi
@@ -163,7 +165,7 @@ if $remove_candidates; then
             fi
         fi
         if [[ -L $path.partial || -f $path.partial ]]; then weights+=("$path.partial"); fi
-    done < "$src/packages/models-coding-candidates.tsv"
+    done < "$src/packages/models-retired-coding.tsv"
 fi
 
 if (( ${#units[@]} )); then

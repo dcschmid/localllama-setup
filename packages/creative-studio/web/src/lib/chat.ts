@@ -1,8 +1,8 @@
 import { api, chat, esc, type Alias, type Session } from './core';
 
 const ALIASES: Array<{ id: Alias; label: string; hint: string }> = [
-  { id: 'research', label: 'Research · Gemma 26B', hint: 'Recherche, Fakten, Chat' },
-  { id: 'creative-writing', label: 'Creative Writing · Gemma 12B', hint: 'Story, Dialog, Devlog' },
+  { id: 'research', label: 'Research · Qwen4 Unbound', hint: 'Recherche, Fakten, Chat' },
+  { id: 'creative-writing', label: 'Creative Writing · Qwen4 Unbound', hint: 'Story, Dialog, Devlog' },
 ];
 
 export async function renderChat(main: HTMLElement, sidebar: HTMLElement, inspector: HTMLElement) {
