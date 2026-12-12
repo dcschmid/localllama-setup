@@ -50,6 +50,17 @@ try {
   await dialog.getByRole('button', { name: 'Bildserie freigeben' }).click();
   await expect(page.getByText('Produktion abgeschlossen', { exact: true })).toBeVisible({ timeout: 20_000 });
   const chapter = page.locator('[data-production-chapter="1"]');
+  // The compact quality report: nine named checks, each with a visible status word, never a color alone.
+  const quality = page.locator('.quality-report');
+  await expect(quality).toBeVisible();
+  await expect(quality.locator('[data-quality-check]')).toHaveCount(9);
+  await expect(quality.getByRole('heading', { name: 'Qualitätsbericht' })).toBeVisible();
+  for (const [name, label] of [['chapters', 'Kapitel vollständig'], ['continuity', 'Narrative Continuity'], ['ending', 'Ending Quality'],
+    ['illustrations', 'Illustration Validation'], ['export', 'Export Validation']]) {
+    await expect(quality.locator(`[data-quality-check="${name}"]`)).toContainText(label);
+    await expect(quality.locator(`[data-quality-check="${name}"] .status-pill strong`)).toHaveText(/^(PASS|WARNING|FAIL|NOT CHECKED)$/);
+  }
+  await expect(quality.locator('[data-quality-check="chapters"] .status-pill strong')).toHaveText('PASS');
   await expect(chapter.getByText('When Mara opened the drawer', { exact: false })).toBeVisible();
   await expect(chapter.getByText(/Fixture claim/)).toBeHidden();
   await chapter.getByText('Prüfdetails', { exact: true }).click();

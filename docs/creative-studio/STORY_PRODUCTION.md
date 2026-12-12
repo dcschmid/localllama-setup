@@ -47,3 +47,5 @@ Die [Produktionsansicht](PRODUCTION_MONITOR.md) zeigt Zustand, Heartbeat, Fortsc
 Der [P0-Bericht](STORY_PRODUCTION_P0.md) dokumentiert die Untersuchung von Riff Racers, den lokalen Abnahmelauf und die Nachweise.
 
 Besprochene Planänderungen werden als neue, validierte Planversion mit `pending_approval` in den Vorschlagsdaten gespeichert. Die Daten enthalten die Ausgangsversion, Kapitel- und Bibeländerungen sowie Auswirkungen auf vorhandene Kapitel. Der Plan-Dialog zeigt die neue Version zur Freigabe. Der Chat kann sie mit einer Zustimmung und Startanweisung freigeben und die vollständige Produktion beginnen. Offene Auswirkungen und belegte Restkonflikte werden weiterhin im Plan-Dialog bestätigt.
+
+Die Qualitätsprüfungen für Kontinuität, Rennergebnisse und Meisterschaft, Ende, Schreibmuster und Exportpaket beschreibt [STORY_QUALITY_GATES.md](STORY_QUALITY_GATES.md). Das Produktionsfenster zeigt ihren Bericht kompakt unter „Qualitätsbericht“.

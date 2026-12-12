@@ -1,0 +1,302 @@
+{
+ "title": "QA e2e quality gates",
+ "genre": "Arcade Racing / Sports Drama",
+ "perspective": "Third person, close on Mika Blaze",
+ "tone": "Energetic, grounded, emotionally direct",
+ "setting": "Metal World 1, primarily Thunderforge and Iron Chorus circuits",
+ "main_characters": "Mika Blaze (protagonist, Hard Rock), Rhythm Kaur (rival, Bollywood Pop), Zoe Volt (ally, Drum & Bass)",
+ "supporting_characters": "Coach Dex (mentor), Announcer Vex (narrative voice)",
+ "character_goals": "Mika earns her first championship point; Rhythm proves she belongs at the front; Zoe secures a podium finish",
+ "character_conflicts": "Mika vs Rhythm over racing line and respect; Mika vs her own impatience; team tension between strategy and instinct",
+ "backstory": "Mika joined the circuit last season after leaving a band; Rhythm grew up racing against older siblings and learned precision early",
+ "central_conflict": "Three drivers, one championship round, two shortcuts, and a storm that refuses to wait",
+ "dramatic_arc": "Mika starts reckless, learns to read the track under pressure, and earns a hard-fought second place",
+ "turning_points": "Qualifying crash forces Mika to adapt; Rhythm's engine failure opens the door; final lap duel decides the podium",
+ "climax": "Last-lap overtake on Thunderforge's main straight under lightning",
+ "resolution": "Mika takes second, Rhythm fourth, Zoe third; mutual respect established",
+ "ending": "Earned — Mika earns her point through skill growth, not luck",
+ "audience": "Young adults and teens who enjoy racing stories, music culture, and competitive underdogs",
+ "subtitle": "A three-chapter story of rivalry, rain, and the sound of engines finding their rhythm",
+ "afterword": "",
+ "language": "en",
+ "bible": {
+  "characters": "Mika Blaze, Rhythm Kaur, Zoe Volt, Coach Dex, Announcer Vex",
+  "world": "Metal World 1 — Thunderforge and Iron Chorus circuits",
+  "locations": "Thunderforge main straight, Iron Chorus pit lane, garage paddock",
+  "chronology": "Single championship round over one weekend: qualifying, race day. Race day is a single continuous event on Thunderforge (45 minutes). Iron Chorus serves as the pre-race venue for practice and grid formation; the race itself runs entirely on Thunderforge.",
+  "main_plot": "Mika fights through a storm-lashed race to claim second place and her first championship point",
+  "subplots": "Rhythm's engine reliability doubt; Zoe's risk-vs-reward calculation",
+  "open_questions": "Whether Rhythm and Mika will share respect beyond this round",
+  "revealed_secrets": "Mika's band past; Rhythm's hidden engine tweak",
+  "unrevealed_secrets": "Coach Dex's old racing injury",
+  "foreshadowing": "Lightning pattern on Thunderforge; Rhythm's engine temperature gauge",
+  "payoffs": "Mika's patience pays off on final lap; Rhythm's tweak fails under stress in Chapter 2, dropping her to seventh; Mika overtakes her for second on the final lap of Chapter 3. Rhythm finishes fourth, engine dead.",
+  "character_knowledge": "Mika knows Thunderforge shortcuts; Rhythm knows engine limits; Zoe knows both tracks' jump timing. Mika learns of Rhythm's engine tweak in Chapter 2 via pit-wall display during the race."
+ },
+ "bible_records": {
+  "characters": [
+   {
+    "name": "Mika Blaze",
+    "age": ",",
+    "role": "Protagonist",
+    "personality": "Focused, disciplined, secretly impatient",
+    "motivation": "Earn first championship point and prove she belongs",
+    "relationships": "Rival of Rhythm Kaur; ally of Zoe Volt; mentored by Coach Dex",
+    "background": "Left a band to race; carries guitar-pick patches as reminder",
+    "voice": "Terse, direct, occasional dry humor under pressure",
+    "arc": "Reckless starter → patient finisher who reads the track",
+    "known": "Thunderforge shortcuts, Iron Chorus jump timing",
+    "secrets": "Used to play lead guitar in a touring band"
+   },
+   {
+    "name": "Rhythm Kaur",
+    "age": ",",
+    "role": "Rival",
+    "personality": "Confident, precise, privately doubtful about engine reliability",
+    "motivation": "Prove she belongs at the front of the grid",
+    "relationships": "Rival of Mika Blaze; respects Zoe's speed",
+    "background": "Raced against older siblings from childhood",
+    "voice": "Smooth, measured, occasional sharp remark",
+    "arc": "Controlled racer → forced to adapt when engine fails",
+    "known": "Engine temperature limits, Iron Chorus layout",
+    "secrets": "Tweaked her engine for extra power before qualifying"
+   },
+   {
+    "name": "Zoe Volt",
+    "age": ",",
+    "role": "Ally",
+    "personality": "Fast, risk-loving, technically aggressive",
+    "motivation": "Secure a podium finish through bold moves",
+    "relationships": "Friend of Mika; respects Rhythm's precision",
+    "background": "Climbed through junior ranks with aggressive driving",
+    "voice": "Quick, playful, competitive banter",
+    "arc": "Wildcard → calculated risk-taker who delivers third place",
+    "known": "Jump timing on both tracks, shortcut angles",
+    "secrets": "None"
+   },
+   {
+    "name": "Coach Dex",
+    "age": ",",
+    "role": "Mentor",
+    "personality": "Gruff, observant, protective",
+    "motivation": "See Mika succeed without burning out",
+    "relationships": "Mika's coach; knows Rhythm's family",
+    "background": "Former racer with an old injury that ended his career",
+    "voice": "Short commands, occasional wisdom",
+    "arc": "Distrustful of Mika's impulsiveness → trusts her judgment by race end",
+    "known": "Track histories, driver habits",
+    "secrets": "His racing injury was caused by a shortcut gamble"
+   },
+   {
+    "name": "Announcer Vex",
+    "age": "unknown",
+    "role": "Narrative voice",
+    "personality": "Theatrical, sharp, crowd-pleaser",
+    "motivation": "Deliver the best race commentary",
+    "relationships": "Covers all drivers",
+    "background": "Unknown",
+    "voice": "Loud, colorful, punchy phrases",
+    "arc": "Static — provides atmosphere and exposition",
+    "known": "Race results, driver stats",
+    "secrets": "None"
+   }
+  ],
+  "locations": [
+   {
+    "name": "Thunderforge",
+    "description": "Industrial mountain forge circuit during a storm; wet steel, lightning, furnaces, narrow bridges",
+    "geography": "Elevated track with steep drops and enclosed furnace sections",
+    "history": "Built into a decommissioned steel foundry",
+    "rules": "Two shortcuts, two jumps, fair traps, working pit lane"
+   },
+   {
+    "name": "Iron Chorus",
+    "description": "Cathedral-arched tunnel circuit with resonant metal walls and amber-lit pit lane",
+    "geography": "Long enclosed tunnels with echo chambers and tight corners",
+    "history": "Originally a mining shaft converted to racing venue",
+    "rules": "Two shortcuts, two jumps, fair traps, working pit lane"
+   }
+  ],
+  "chronology": [
+   {
+    "event": "Qualifying session",
+    "when": "Friday afternoon",
+    "duration": "2 hours",
+    "travel": "None — paddock to track",
+    "depends_on": "Weather forecast: storm approaching"
+   },
+   {
+    "event": "Race day",
+    "when": "Saturday morning",
+    "duration": "45 minutes",
+    "travel": "Paddock to grid",
+    "depends_on": "Qualifying results, engine checks"
+   },
+   {
+    "event": "Final lap duel",
+    "when": "Saturday, last 90 seconds",
+    "duration": "90 seconds",
+    "travel": "Main straight, Thunderforge",
+    "depends_on": "Mika's patience, Rhythm's engine failure, Zoe's positioning"
+   }
+  ],
+  "knowledge": [
+   {
+    "character": "Mika Blaze",
+    "fact": "Thunderforge shortcut angles",
+    "learns_when": "Chapter 1, pre-qualifying walk-through",
+    "how": "Coach Dex showed her the lines"
+   },
+   {
+    "character": "Rhythm Kaur",
+    "fact": "Engine temperature limit at 120°C",
+    "learns_when": "Chapter 1, garage check",
+    "how": "Dashboard gauge reading"
+   },
+   {
+    "character": "Zoe Volt",
+    "fact": "Jump timing on both tracks",
+    "learns_when": "Chapter 1, practice laps",
+    "how": "Personal timing logs"
+   },
+   {
+    "character": "Mika Blaze",
+    "fact": "Rhythm's engine tweak",
+    "learns_when": "Chapter 3, mid-race",
+    "how": "Sees Rhythm's gauge spike on pit wall display"
+   },
+   {
+    "character": "Coach Dex",
+    "fact": "Mika's patience holding",
+    "learns_when": "Chapter 3, final lap",
+    "how": "Radio silence from Mika until the right moment"
+   }
+  ],
+  "objects": [
+   {
+    "name": "Mika's guitar-pick patches",
+    "quantity": ",",
+    "markings": "Faded red stitching, band logo",
+    "initial_holder": "Mika Blaze",
+    "location": "Leather jacket left sleeve",
+    "transitions": "None — stays with Mika throughout"
+   },
+   {
+    "name": "Rhythm's engine gauge",
+    "quantity": ",",
+    "markings": "Digital readout, red zone at 120°C",
+    "initial_holder": "Rhythm Kaur",
+    "location": "Dashboard, Rhythm's kart",
+    "transitions": "Spikes to 121°C in Chapter 3, forcing engine cut"
+   },
+   {
+    "name": "Zoe's timing log",
+    "quantity": ",",
+    "markings": "Handwritten notes, neon-green pen",
+    "initial_holder": "Zoe Volt",
+    "location": "Garage bag",
+    "transitions": "Referenced in Chapter 3 for jump decision"
+   }
+  ],
+  "threads": [
+   {
+    "name": "Mika's band past",
+    "status": "Seeded",
+    "foreshadowing": "Guitar-pick patches, Coach Dex's comment about 'finding your own rhythm'",
+    "payoff": "Chapter 3 — Mika compares race rhythm to song structure"
+   },
+   {
+    "name": "Rhythm's engine tweak",
+    "status": "Seeded",
+    "foreshadowing": "Gauge spike in Chapter 1, Rhythm's private doubt",
+    "payoff": "Chapter 3 — engine fails, Rhythm drops to fourth"
+   },
+   {
+    "name": "Lightning pattern",
+    "status": "Seeded",
+    "foreshadowing": "Chapter 1 — storm builds; Chapter 2 — lightning strikes near bridge",
+    "payoff": "Chapter 3 — final lap under lightning bolt, Mika times overtake to flash"
+   },
+   {
+    "name": "Coach Dex's injury",
+    "status": "Seeded",
+    "foreshadowing": "Chapter 1 — he flinches at shortcut mention",
+    "payoff": "Unrevealed — left open for future chapters"
+   }
+  ]
+ },
+ "visual": {
+  "style": "Stylized 3D arcade look with heavy-metal industrial textures, dramatic lighting, and motion-blur speed lines",
+  "palette": "Dark steel grey, electric blue, molten orange, lightning white, deep crimson accents",
+  "characters": "Mika: spiky auburn hair, leather jacket with guitar-pick patches, fingerless gloves, determined expression. Rhythm: long dark braided hair, fitted racing suit in gold and teal, confident posture. Zoe: cropped platinum hair, neon-green racing gear, agile build, ever-grinning. Coach Dex: shaved head, scarred forearms, worn team jacket, arms crossed. Announcer Vex: sharp suit, headset, expressive gestures.",
+  "wardrobe": "Racing suits with music-genre color coding; Mika in black/crimson, Rhythm in gold/teal, Zoe in neon-green/black",
+  "locations": "Thunderforge: wet steel platforms, glowing furnace mouths, lightning-struck towers, narrow bridges. Iron Chorus: cathedral-arched tunnels, resonant metal walls, pit lane under amber lights",
+  "atmosphere": "Rain-slicked metal, spark showers, thunder echoing off canyon walls, crowd noise like a stadium anthem",
+  "model": "",
+  "preset": "none",
+  "size": "1024x576",
+  "cover_size": "1024x576"
+ },
+ "motifs": [
+  "'Find your own rhythm' — Coach Dex to Mika, Chapter 1 and Chapter 3",
+  "'The track doesn't care about your past' — Coach Dex, Chapter 2",
+  "'Steel remembers every wheel' — Announcer Vex, Chapter 3",
+  "Lightning flash as timing signal — Chapters 1, 2, 3",
+  "Guitar-pick patch as visual anchor — all chapters"
+ ],
+ "chapters": [
+  {
+   "title": "Storm on the Forge",
+   "perspective": "Third person, close on Mika Blaze",
+   "opening": "Mika stands on Thunderforge's main straight during the pre-qualifying walk-through, rain already speckling the wet steel, while Coach Dex traces the two shortcut lines in the air with a gloved finger and flinches when she mentions the narrow bridge cut.",
+   "conflict": "Mika's impatience pushes her to commit to the bridge shortcut in her first qualifying run, but the wet steel betrays her and she spins into the barrier, ending her session and dropping her to twelfth on the grid.",
+   "beats": "Coach Dex shows shortcut angles and flinches at the bridge mention. Mika, impatient to prove herself, commits to the bridge shortcut on her first qualifying run instead of the safe line. Rhythm Kaur's garage gauge flickers past 119°C before she shuts the hatch. Zoe Volt logs jump timings in her neon-green notebook. Mika's wet-steel spin at the bridge. Announcer Vex calls the crash live.",
+   "development": "Mika's reckless qualifying run ends in a spin and a twelfth-place grid slot. Rhythm qualifies third with a clean lap but hides her gauge worry. Zoe qualifies sixth. Coach Dex tells Mika the track rewards patience, not speed alone.",
+   "revelations": "Rhythm's engine gauge spikes near its 120°C limit during her hot lap, hinting at a hidden power tweak. Coach Dex's flinch at the bridge shortcut goes unexplained.",
+   "tension": "Mika must recover from a bad grid slot in a storm-lashed race while Rhythm's engine reliability remains an open question.",
+   "closing": "Mika watches the storm tighten over Thunderforge from the paddock, guitar-pick patches catching the wind, and decides she will not force another shortcut — she will read the track first.",
+   "continuity": "Coach Dex's flinch and Rhythm's gauge spike are seeded for later payoffs. Mika's twelfth-place grid start sets up her climb through the field.",
+   "illustration": "Mika's kart spinning into the wet steel barrier on Thunderforge's main straight, sparks and rain spraying, lightning flashing in the background, Announcer Vex's booth lit amber behind her.",
+   "number": 1,
+   "minimum": 1000,
+   "maximum": 1500,
+   "target": 1250
+  },
+  {
+   "title": "Echoes and Engine Fire",
+   "perspective": "Third person, close on Mika Blaze",
+   "opening": "Race day morning at Thunderforge: Mika lines up twelfth on the grid as the industrial mountain forge circuit hums with engine noise under a tightening storm, wet steel glinting under furnace light, and she counts the jumps in her head like beats in a song.",
+   "conflict": "Mika climbs from twelfth to fifth through Iron Chorus's tight tunnels using patience and jump timing instead of forced shortcuts, but Rhythm's engine begins to overheat on the main straight, forcing her to ease off and lose position.",
+   "beats": "Mika passes four drivers through Thunderforge's tight furnace section using precise lines. Zoe Volt takes sixth using a bold jump at the echo chamber. Rhythm's gauge climbs past 120°C and her engine cuts power. Announcer Vex calls the overheating live. Lightning strikes near Thunderforge's bridge as the race intensifies.",
+   "development": "Mika's disciplined climb from twelfth to fifth proves her growth. Rhythm's engine tweak fails under stress, dropping her from third to seventh. Zoe holds sixth with a calculated jump. The race continues on Thunderforge through the furnace section and both jumps.",
+   "revelations": "Rhythm's engine tweak is confirmed failing — her gauge hits 121°C and triggers a power cut. Mika sees the spike on the pit-wall display and understands Rhythm's vulnerability.",
+   "tension": "Mika is close enough to challenge for the podium but not close enough to force it; Rhythm is damaged but still ahead; the storm on Thunderforge threatens everyone.",
+   "closing": "Mika crosses the furnace exit in fifth, two karts ahead of her, lightning cracking over the bridge, and she feels the race rhythm beginning to settle — a first taste of the patience Coach Dex taught her, not yet the full test.",
+   "continuity": "Rhythm's engine failure pays off the Chapter 1 gauge seed. Mika's patience arc advances. Zoe's jump timing from her log is used. Lightning pattern escalates toward the final-lap payoff.",
+   "illustration": "Mika's kart threading through Thunderforge's furnace section at speed, molten orange light streaking off steel walls, her guitar-pick patches visible on the sleeve, Rhythm's kart smoking behind her as the gauge glows red on the pit-wall monitor.",
+   "number": 2,
+   "minimum": 1000,
+   "maximum": 1500,
+   "target": 1250
+  },
+  {
+   "title": "The Last Bar",
+   "perspective": "Third person, close on Mika Blaze",
+   "opening": "Final lap on Thunderforge: Mika sits fifth behind Zoe in fourth and Rhythm in third, rain hammering the steel, lightning strobing across the main straight, and Coach Dex's voice crackles once on the radio — then goes silent, trusting her to choose the moment.",
+   "conflict": "Mika must hold her line and patience through the furnace section and both jumps, then time her overtake on the main straight to a lightning flash, while Zoe defends third and Rhythm's damaged kart limps ahead in second.",
+   "beats": "Mika holds position through the furnace section. Zoe takes the first jump wide and clean. Rhythm's damaged kart limps ahead in second. Mika uses the second jump to close on Rhythm. Lightning flashes. Mika dives inside on the main straight and takes second. Announcer Vex calls the overtake. Coach Dex finally speaks — one word: 'There.'",
+   "development": "Mika's patience pays off: she overtakes Rhythm on the main straight under lightning to claim second place and her first championship point. Rhythm's damaged engine holds just long enough to stay ahead through the furnace section but dies on the final lap, dropping her to fourth. Zoe holds third. Mutual respect is established — Rhythm nods at Mika across the finish line.",
+   "revelations": "Mika compares the race's rhythm to song structure — verse, chorus, bridge — and realizes Coach Dex was teaching her to count bars, not just corners. Rhythm admits her tweak was a gamble that cost her the podium.",
+   "tension": "One lap, one overtake, one lightning flash — everything Mika learned about patience converges on a single decision on the main straight.",
+   "closing": "Mika stands on the podium in second place, guitar-pick patches soaked but intact, watching Rhythm and Zoe shake hands. Coach Dex watches from the garage, and for the first time he doesn't flinch at anything.",
+   "continuity": "Lightning pattern pays off. Mika's patience arc resolves. Rhythm's engine tweak pays off. Coach Dex's trust arc completes. His injury remains unrevealed for future chapters. Mika's band past is woven into her final realization.",
+   "illustration": "Mika's kart diving inside Rhythm's on Thunderforge's main straight, lightning bolt frozen mid-strike behind them, water spraying off wet steel, Zoe's kart visible in the background holding third, Announcer Vex leaning over his booth mic with mouth open.",
+   "number": 3,
+   "minimum": 1000,
+   "maximum": 1500,
+   "target": 1250
+  }
+ ],
+ "chapter_count": 3,
+ "target_words": 3750
+}

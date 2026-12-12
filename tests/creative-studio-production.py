@@ -22,6 +22,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "libexec"))
 import creative_studio_production as production
+import creative_studio_storyqa as qa
 
 PROSE = "When Mara opened the drawer, she found the key beneath a sheet of paper. She held the key to the light and gave it to Nera. The lock turned as the last bell rang. The record was still there."
 BLOCK = "The lock turned as the last bell rang."
@@ -76,6 +77,14 @@ def fake_model(lang, role, prompt, tokens, schema=None):
                          "correction": "", "category": "naturalness", "severity": "editorial"}], "editorial": [],
                      "memory": [{"kind": "object", "status": "established", "fact": "Mara found the key in the drawer.",
                                  "quote": "she found the key beneath a sheet of paper."}]})
+    if "state" in keys:
+        return data({"findings": [], "state": []})
+    if "races" in keys:
+        return data({"races": [], "field": [], "championship": {
+            "promised": "no", "promise_quote": "", "champion": "", "decision_quote": ""}})
+    if "central_conflict_closed" in keys:
+        return data({**{name: {"status": "yes", "note": "", "quote": ""} for name in qa.ENDING_ITEMS},
+                     "open_ending": "not_open", "open_evidence": ""})
     if "assessment" in keys:
         return data({"assessment": "The promised discovery closes the story.", "findings": []})
     if "verdicts" in keys:

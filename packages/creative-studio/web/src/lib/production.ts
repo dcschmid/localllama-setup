@@ -16,6 +16,10 @@ export type ProductionPlan = {
   bible: Section; bible_records?: Record<string, Section[]>; visual: Section; chapters: Array<{ title: string; number: number; minimum: number; maximum: number }>;
   language: 'de' | 'en'; chapter_count: number; target_words: number; motifs: string[];
 };
+export type QualityStatus = 'PASS' | 'WARNING' | 'FAIL' | 'NOT CHECKED';
+export type QualityIssue = { chapter?: string | number | null; quote?: string; related_quote?: string; reason: string; severity?: string; status?: string };
+export type QualityCheck = { id: string; label: string; status: QualityStatus; summary: string; issues: QualityIssue[] };
+export type QualityReport = { version: number; overall: QualityStatus; completed: boolean; checks: QualityCheck[] };
 export type ProductionJob = {
   id: string; project_id: string; status: string; kind: 'plan' | 'planning' | 'story'; step: string; number?: number; total?: number;
   downloads?: Partial<Record<'md' | 'mdx' | 'zip', string>>;
@@ -24,6 +28,7 @@ export type ProductionJob = {
   language_retry_available?: boolean; answer?: string; planning_findings?: Finding[]; compared_chapters?: number[]; plan_version?: number; proposal_stale?: boolean;
   skills?: Record<string, string>; audit_lane?: string; art_review_pending?: boolean;
   model?: { alias: string; variant?: string | null; quantization?: string | null }; retries?: { automatic: number; manual: number };
+  quality_report?: QualityReport;
   monitor?: Monitor; pause_reason?: string; draft_document_id?: string; corrections?: number; last_completed?: number; recheck_available?: boolean; cover?: Image; waiting?: string; error?: string; findings?: Finding[]; detail?: unknown; chapter_results?: Chapter[];
 };
 export type ProductionInfo = { plan: ProductionPlan | null; version: number | null; approved: boolean; historical?: boolean; reviewing?: boolean; stage?: string;
@@ -341,6 +346,29 @@ function exportStrip(job: ProductionJob, monitor: Monitor) {
       <a class="button quiet" href="${esc(links[format]!)}" download>${esc(names[format] ?? format.toUpperCase())} herunterladen</a></li>`).join('')}</ul></section>`;
 }
 
+const qualityTone: Record<QualityStatus, [string, string]> = {
+  PASS: ['ok', '✓'], WARNING: ['warn', '!'], FAIL: ['bad', '✕'], 'NOT CHECKED': ['neutral', '–'] };
+
+/** The compact quality report of a story: one line per check with its status, and the cited passages of every problem. */
+export function qualityPanel(job: ProductionJob) {
+  const report = job.quality_report;
+  if (job.kind !== 'story' || !report || !(job.chapter_results ?? []).length) return '';
+  const pill = (status: QualityStatus) => {
+    const [tone, glyph] = qualityTone[status] ?? qualityTone['NOT CHECKED'];
+    return `<span class="status-pill" data-tone="${tone}"><span class="glyph" aria-hidden="true">${glyph}</span><strong>${esc(status)}</strong></span>`;
+  };
+  const issues = (check: QualityCheck) => check.issues.length ? `<details data-job-detail="quality-${esc(check.id)}"><summary>${check.issues.length} ${check.issues.length === 1 ? 'Befund' : 'Befunde'}</summary>
+    <ul class="plain-list">${check.issues.map(issue => `<li>${issue.chapter ? `<strong>Kapitel ${esc(String(issue.chapter))}</strong> · ` : ''}${esc(issue.reason)}
+      ${issue.quote ? `<blockquote>${esc(issue.quote.slice(0, 220))}</blockquote>` : ''}
+      ${issue.related_quote ? `<p class="prod-note">Vergleichsstelle: ${esc(issue.related_quote.slice(0, 220))}</p>` : ''}</li>`).join('')}</ul></details>` : '';
+  const open = report.overall === 'FAIL' || report.overall === 'WARNING';
+  return `<section class="quality-report" data-quality-overall="${esc(report.overall)}" aria-labelledby="qr-${esc(job.id)}">
+    <details${open ? ' open' : ''}><summary><h4 id="qr-${esc(job.id)}">Qualitätsbericht</h4> ${pill(report.overall)}</summary>
+    <ul class="plain-list">${report.checks.map(check => `<li data-quality-check="${esc(check.id)}"><span class="export-name">${esc(check.label)}</span> ${pill(check.status)}
+      <span class="prod-note">${esc(check.summary)}</span>${issues(check)}</li>`).join('')}</ul>
+    ${report.overall === 'NOT CHECKED' || report.checks.some(c => c.status === 'NOT CHECKED') ? '<p class="prod-note">Nicht geprüfte Bereiche gelten nie als bestanden.</p>' : ''}</details></section>`;
+}
+
 function storyCard(job: ProductionJob, monitor: Monitor, chapters: Map<string, { body: string; version: number }>,
   media: (id: string, alt: string, actions?: boolean) => string, link: Link) {
   const items = job.chapter_results ?? [];
@@ -388,6 +416,7 @@ function storyCard(job: ProductionJob, monitor: Monitor, chapters: Map<string, {
       ${(skillMarkup(job.skills) || job.findings?.length) ? '<details data-job-detail="current-quality"><summary>Prüfdetails</summary>'
         + skillMarkup(job.skills) + (job.findings?.length ? issueMarkup(job.findings) : '') + '</details>' : ''}
       <div class="editor-actions prod-actions" role="group" aria-label="Aktionen">${controls}</div>
+      ${qualityPanel(job)}
       ${exportStrip(job, monitor)}
       <section class="prod-chapters" aria-labelledby="prod-chapters-${esc(job.id)}"><h4 id="prod-chapters-${esc(job.id)}">Kapitel</h4><ol>${rows}</ol></section>
       ${job.cover ? `<details data-job-detail="cover"><summary>Titelbild</summary>${media(job.cover.id, job.cover.alt, false)}${receiptMarkup(job.cover.visual_profile)}</details>` : ''}

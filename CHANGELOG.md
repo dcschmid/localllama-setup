@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026.12-story-quality-gates - Kontinuität, Rennergebnisse, Ende, Muster und Exportpaket in der Story-Pipeline
+
+- Neu: **Continuity Gate** nach jedem fertigen Kapitel (Figuren, Orte, Zeitfolge, frühere Ereignisse, Schäden und Reparaturen, Beziehungen, offene Stränge, Weltregeln). Befunde brauchen
+  ein exaktes Zitat und die frühere Stelle, werden unabhängig verifiziert und laufen in den bestehenden Korrekturlauf (höchstens zwei Revisionen, Original bleibt als Version erhalten).
+  Ein **Story-Zustandsregister** trägt Verletzungen, Schäden, Reparaturen, Beziehungen und das Starterfeld in die Prüfung der nächsten Kapitel.
+- Neu: **optionaler Rennergebnis-Auditor** nur für Rennstories: deterministische Wertung (Riff-Racers-Punkte 25-20-16-13-11-9-7-5-4-3-2-1, DNF/DSQ 0, Tie-Break), Rennsieger ungleich Meister,
+  versprochene aber nicht entschiedene Meisterschaft ist ein bestätigter Blocker, der Korrekturlauf schreibt einen kurzen Schlussabsatz mit dem berechneten Meister. Ohne Regeln werden keine Punkte erfunden.
+- Neu: **Ending Gate** (sieben Fragen, offenes Ende nur wenn beabsichtigt) und **Muster-Audit** über alle Kapitel (Hinweise, keine automatische Umschreibung, Leitmotive ausgenommen).
+- Neu: **Paketprüfung** der Exporte (Bilddateien vorhanden, PNG vollständig, relative Pfade im Paket, richtige Kapitelzuordnung); ein fehlendes oder defektes Bild wird einmal gezielt neu erzeugt, die Geschichte nicht neu geschrieben.
+- Neu: **Qualitätsbericht** mit neun Prüfungen (PASS / WARNING / FAIL / NOT CHECKED) im Produktionsfenster. Ein nicht gelaufener Bereich ist nie PASS.
+- Neu: Referenz `tests/fixtures-story/test2.mdx` (unverändert, Prüfsumme), `tests/creative-studio-storyqa.py` (58 Tests), `tests/creative-studio-storyqa-real.py`, `tests/creative-studio-mdx-view.mjs` (Firefox-Prüfung des MDX).
+- Behoben (echter Lauf auf `test2.mdx`): Das Muster-Audit wurde bei drei Kapiteln abgeschnitten (`story_output_truncated`), die Antwort ist jetzt begrenzt. Zwei bestätigte Blocker waren keine Widersprüche
+  (eine Dialogwiederholung und eine Lücke, die das Modell selbst „not a contradiction“ nannte); Filter und Prompt unterscheiden jetzt Widerspruch von Lücke und Stil.
+- Behoben (echter Dreikapitellauf): Der Patch-Validator lehnte jede Zahlenkorrektur ab („2.4 → 2.1 seconds“, „Three → Four karts“); jetzt darf ein bestätigter Kontinuitätsbefund Zahlen ändern, die er selbst nennt.
+  „Her first championship point“ gilt nicht mehr als versprochene Meisterschaftsentscheidung.
+- Echte Läufe mit Qwen4 Unbound (isolierte Instanz): Gates auf `test2.mdx` (Meisterschaft unentschieden, berechnet Rhythm Kaur 65 / Zoe Volt 45 / Mika 41), Einkapitellauf von Planung bis Export
+  vollständig mit Qualitätsbericht und Firefox-Viewer, Dreikapitellauf nach Autorenkorrekturen in Kapitel 3 bewusst beendet. Belege: `docs/results/story-quality/`.
+- Unverändert: Pipeline-Reihenfolge, Checkpoints, Wiederaufnahme, Modell (Qwen4 Unbound), `QUALITY_VERSION`. Details: `docs/creative-studio/STORY_QUALITY_GATES.md`.
+
 ## 2026.12-qwen4-unbound-v1.3 - llama.cpp b13171, Qwen4 Unbound v1.3
 
 - Aktualisiert: llama.cpp **b13171** (Commit `88405c1af`, 2026-12-11) statt b13085, nativ gebaut, `current` zeigt darauf; b13085 und b12628 bleiben für den Rollback liegen.

@@ -5196,7 +5196,8 @@ def cmd_install() -> None:
                        "creative_studio_correction.py", "creative_studio_article.py", "creative_studio_visual.py",
                        "creative_studio_knowledge.py", "creative_studio_exports.py", "creative_studio_activity.py", "creative_studio_monitor.py",
                        "creative_studio_content.py", "creative_studio_quality.py", "creative_studio_tasks.py", "creative_studio_revisions.py", "creative_studio_regenerate.py",
-                       "creative_studio_imageedit.py", "creative_studio_imagelocal.py", "creative_studio_models.py"):
+                       "creative_studio_imageedit.py", "creative_studio_imagelocal.py", "creative_studio_models.py",
+                       "creative_studio_storyqa.py"):
             shutil.copyfile(src / "libexec" / module, backend / module)
         print(f"installed (repeatable): data {DATA}, state {STATE}")
 
@@ -5272,6 +5273,7 @@ def cmd_uninstall(purge=False):
                  Path.home() / ".local/libexec/creative_studio_visual.py",
                  Path.home() / ".local/libexec/creative_studio_content.py",
                  Path.home() / ".local/libexec/creative_studio_quality.py",
+                 Path.home() / ".local/libexec/creative_studio_storyqa.py",
                  Path.home() / ".config/systemd/user" / UNIT,
                  Path.home() / ".local/share/applications/creative-studio.desktop"):
         path.unlink(missing_ok=True)

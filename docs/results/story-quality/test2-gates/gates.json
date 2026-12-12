@@ -1,0 +1,1288 @@
+{
+  "racing_story": true,
+  "chapters": {
+    "1": {
+      "findings": [
+        {
+          "chapter": "1",
+          "quote": "\"Heat stress. I know.\" Zoe wiped rain from her forehead. \"It's Thunderforge. Everything here runs hot. My box is rated for it.\"",
+          "related_quote": "\"Heat stress. I know.\" Zoe wiped rain from her forehead. \"It's Thunderforge. Everything here runs hot. My box is rated for it.\"",
+          "issue": "Zoe's post-race pit-lane dialogue is a near-verbatim repetition of her pre-race dialogue. She uses the same phrase (\"Heat stress. I know.\"), the same reasoning (\"Everything here runs hot\"), and the same closing line (\"Send me out when I'm ready\") in both scenes. The second instance also has her responding to a different engineer (\"Zoe's engineer\" rather than Davan), which makes the repetition feel like a drafting error rather than a deliberate echo.",
+          "correction": "Rewrite the post-race exchange so Zoe's response differs in wording and tone — for example, she could be more dismissive or more irritated the second time, or the engineer could raise a different concern (cumulative wear, not just heat).",
+          "category": "plot",
+          "severity": "editorial",
+          "claimed_severity": "editorial",
+          "status": "unconfirmed",
+          "method": "model_claim",
+          "confirmation_eligible": false,
+          "start": 1651,
+          "end": 1778,
+          "line": 19,
+          "aspect": "plot",
+          "gate": true
+        },
+        {
+          "chapter": "1",
+          "quote": "She'd scouted it alone yesterday. Now she climbed into her kart in the dark, started the engine, and drove it.",
+          "related_quote": "Mika had run it alone last night, in the dark, when the forges were banked and the track empty.",
+          "issue": "The Cathedral Shortcut scouting is dated inconsistently. Earlier in the chapter, Mika's internal narration says she ran the shortcut \"last night\" (the night before Race 1). In the night scene after Race 1, the narration says she \"scouted it yesterday\" — but \"yesterday\" from the post-race night would be the morning of Race 1, not the night before. The two time references (\"last night\" for the first run, \"yesterday\" for the scouting) cannot both refer to the same pre-race evening without one of them being wrong.",
+          "correction": "Change \"She'd scouted it yesterday\" to \"She'd scouted it the night before\" or align both references to the same night.",
+          "category": "continuity",
+          "severity": "editorial",
+          "claimed_severity": "editorial",
+          "status": "unconfirmed",
+          "method": "model_claim",
+          "confirmation_eligible": false,
+          "start": 5696,
+          "end": 5806,
+          "line": 63,
+          "aspect": "continuity",
+          "gate": true
+        },
+        {
+          "chapter": "1",
+          "quote": "Rhythm passed her on lap six. Clean, silent, surgical.",
+          "related_quote": "Rhythm slotted behind, purple and gold, bead antenna swinging, precise as a metronome.",
+          "issue": "Rhythm's starting position is implied to be behind Mika (she \"slotted behind\" at the start), yet she passes Mika on lap six. The text does not state whether Mika was ahead of Rhythm at the start or whether Rhythm was already ahead. The phrase \"slotted behind\" suggests Rhythm started behind Mika, which is consistent with the lap-six pass, but the opening lap description places Zoe first and Mika tracking her \"in the mirror,\" with Rhythm \"slotted behind\" — ambiguous about whether \"behind\" means behind Zoe or behind Mika. If Rhythm started behind Mika, the pass is fine; if she started behind Zoe but ahead of Mika, the lap-six pass is a re-pass that is never acknowledged.",
+          "correction": "Clarify Rhythm's starting position relative to Mika in the opening-lap paragraph — e.g., \"Rhythm slotted behind Mika\" or \"Rhythm started third, behind both of them.\"",
+          "category": "continuity",
+          "severity": "editorial",
+          "claimed_severity": "editorial",
+          "status": "unconfirmed",
+          "method": "model_claim",
+          "confirmation_eligible": false,
+          "start": 4028,
+          "end": 4082,
+          "line": 47,
+          "aspect": "continuity",
+          "gate": true
+        },
+        {
+          "chapter": "1",
+          "quote": "The checkered flag dropped. Zoe crossed first. Mika third. Rhythm second, finishing without a sound from her kart's drivetrain — clean, whole, and still carrying something Mika couldn't read in her eyes.",
+          "related_quote": "Zoe wins Round 1 by two seconds, shocking the field. Mika finishes third, frustrated. Rhythm checks her kart twice in the pit lane, muttering to herself.",
+          "issue": "The chapter plan states Rhythm checks her kart twice in the pit lane. In the chapter, Rhythm checks her kart twice before the race (crouching, checking wheel nuts, then crouching again) and once after the race (popping the rear cowling, checking the ratio collar). The post-race check is a single inspection, not a double check. The plan's \"twice\" is fulfilled by the pre-race double check, so this is not a contradiction — but the post-race single check is a separate event that the plan does not mention. This is a gap, not a contradiction, and is noted here only for completeness.",
+          "correction": "No correction needed; the plan's \"twice\" is satisfied by the pre-race scene.",
+          "category": "plot",
+          "severity": "editorial",
+          "claimed_severity": "note",
+          "status": "unconfirmed",
+          "method": "model_claim",
+          "confirmation_eligible": false,
+          "start": 4493,
+          "end": 4696,
+          "line": 51,
+          "aspect": "plot",
+          "gate": true
+        }
+      ],
+      "state": [
+        {
+          "chapter": 1,
+          "kind": "injury",
+          "status": "open",
+          "fact": "Zoe's gearbox is running hot with visible smoke from the rear housing; thermal stress confirmed by her engineer and by Mika's engineer Davan. No repair shown.",
+          "quote": "Thin smoke — barely visible against the steam off the forges — curled from Zoe's gearbox. Gone in a breath. She'd seen it twice already."
+        },
+        {
+          "chapter": 1,
+          "kind": "damage",
+          "status": "open",
+          "fact": "Zoe's gearbox heat stress is cumulative and unresolved after Round 1; she dismisses the warning and races on.",
+          "quote": "\"Heat stress. I know.\" Zoe wiped rain from her forehead. \"It's Thunderforge. Everything here runs hot. My box is rated for it.\""
+        },
+        {
+          "chapter": 1,
+          "kind": "relationship",
+          "status": "open",
+          "fact": "Rhythm blames herself for last season's mechanical failure (gear gave out on lap eighteen, lost by three-tenths). She carries this into Round 2 as a reason to double-check everything.",
+          "quote": "Last season I lost by three-tenths. Not because of skill. Because of a gear that gave out on lap eighteen."
+        },
+        {
+          "chapter": 1,
+          "kind": "relationship",
+          "status": "open",
+          "fact": "Mika knows about Zoe's gearbox issue but says nothing to Zoe or to Rhythm. She keeps the information to herself and to Davan.",
+          "quote": "Davan looked at Mika. She said nothing."
+        },
+        {
+          "chapter": 1,
+          "kind": "open_thread",
+          "status": "open",
+          "fact": "Mika has rehearsed the Cathedral Shortcut twice (night before Race 1, and night after Race 1) but has not raced it and has not told anyone. She decides to keep it hidden until the moment demands it.",
+          "quote": "Mika touched the guitar-pick emblem on her hood and decided: not yet. Not until the moment demanded it."
+        },
+        {
+          "chapter": 1,
+          "kind": "open_thread",
+          "status": "open",
+          "fact": "Rhythm's post-race kart check reveals she is inspecting the gear housing and ratio collar — she is still uncertain about her drivetrain despite a clean race.",
+          "quote": "Rhythm climbed out, walked straight to her kart, and popped the rear cowling. She ran two fingers along the gear housing, checked the ratio collar, closed it again."
+        },
+        {
+          "chapter": 1,
+          "kind": "world_rule",
+          "status": "established",
+          "fact": "Thunderforge is wet, cold, and hot simultaneously — rain on steel platforms, glowing forge pits, lightning. The track conditions are treacherous and the ambient heat from the forges affects machinery.",
+          "quote": "Thunderforge steamed in the cold air — forge pits glowing orange through the drizzle, lightning cracking above the mountain pass, wet steel platforms slick under a thin sheen of spray."
+        },
+        {
+          "chapter": 1,
+          "kind": "world_rule",
+          "status": "established",
+          "fact": "The Cathedral Shortcut is a vaulted passage through the forge's stone-and-steel superstructure, drivable in the dark, with memorized apexes.",
+          "quote": "The vaulted walls rushed past, lit only by her headlights and the orange glow from distant forges. She hit every apex she'd memorized, carried speed through the narrowest point, and came out the other side without touching a wall."
+        },
+        {
+          "chapter": 1,
+          "kind": "character",
+          "status": "established",
+          "fact": "Mika's kart is crimson with a guitar-pick emblem on the hood. She touches it as a gesture of decision and resolve.",
+          "quote": "Mika touched the guitar-pick emblem on her hood and decided: not yet."
+        },
+        {
+          "chapter": 1,
+          "kind": "character",
+          "status": "established",
+          "fact": "Rhythm's kart is purple and gold with a bead-strung antenna. She has a private ritual of patting the chassis twice after races.",
+          "quote": "Then she patted the chassis twice — a gesture so private Mika pretended not to notice."
+        },
+        {
+          "chapter": 1,
+          "kind": "character",
+          "status": "established",
+          "fact": "Zoe's kart is neon green and black with a lightning-bolt decal on the hood.",
+          "quote": "The lightning-bolt decal on her hood flashed under the strobe of a bolt overhead."
+        },
+        {
+          "chapter": 1,
+          "kind": "character",
+          "status": "established",
+          "fact": "Mika's engineer is named Davan. He is the one who flags Zoe's thermal stress and who looks at Mika with a wordless concern after the race.",
+          "quote": "Davan, Mika's own mechanic, appeared at her shoulder with a look she didn't answer."
+        },
+        {
+          "chapter": 1,
+          "kind": "open_thread",
+          "status": "open",
+          "fact": "Round 1 results: Zoe first, Rhythm second, Mika third. Zoe won by two seconds. Mika was frustrated by her own perfect-but-not-winning drive.",
+          "quote": "Zoe crossed first. Mika third. Rhythm second, finishing without a sound from her kart's drivetrain — clean, whole, and still carrying something Mika couldn't read in her eyes."
+        },
+        {
+          "chapter": 1,
+          "kind": "open_thread",
+          "status": "open",
+          "fact": "Mika's fear of improvisation is established: she drives conservatively in the race (no gamble on the inside rail, no risk on the apex) and refuses to commit to the shortcut in conversation, saying \"not yet\" twice.",
+          "quote": "Mika pressed the throttle but played it conservative — no gamble on the inside rail, no risk on the spray-slicked apex."
+        }
+      ],
+      "races": [
+        {
+          "label": "Thunderforge tournament race",
+          "chapter": 1,
+          "classification": [
+            {
+              "driver": "Zoe",
+              "position": 1,
+              "status": "finished",
+              "quote": "The checkered flag dropped. Zoe crossed first.",
+              "chapter": 1
+            },
+            {
+              "driver": "Rhythm Kaur",
+              "position": 2,
+              "status": "finished",
+              "quote": "Rhythm second, finishing without a sound from her kart's drivetrain — clean, whole, and still carrying something Mika couldn't read in her eyes.",
+              "chapter": 1
+            },
+            {
+              "driver": "Mika",
+              "position": 3,
+              "status": "finished",
+              "quote": "Mika third.",
+              "chapter": 1
+            }
+          ]
+        }
+      ],
+      "championship": {
+        "promised": false,
+        "promise_quote": "",
+        "champion": "",
+        "decision_quote": ""
+      },
+      "field": [
+        {
+          "statement": "Thirty engines on the grid",
+          "quote": "Mika sat in her crimson kart with gloved hands locked at ten and two, visor down, listening to the idle rattle of thirty engines over the wet steel."
+        }
+      ]
+    },
+    "2": {
+      "findings": [
+        {
+          "chapter": "2",
+          "quote": "Zoe's kart screamed past the finish line 0.8 seconds behind, the rear housing now trailing a visible thread of smoke that hung in the rain-cooled air.",
+          "related_quote": "Rhythm commits to the Choir Leap and Bell Tower Cut — both risky shortcuts — trusting her precision under pressure, and wins by 0.8 seconds.",
+          "issue": "The chapter states Zoe finishes 0.8 seconds behind Rhythm, but the approved plan states Rhythm wins by 0.8 seconds. The margin is attributed to the wrong driver.",
+          "correction": "Rhythm should cross the line 0.8 seconds ahead of Zoe, or the text should state the gap as Rhythm's winning margin rather than Zoe's trailing time.",
+          "category": "plot",
+          "severity": "note",
+          "claimed_severity": "blocking",
+          "status": "refuted",
+          "method": "independent_audit",
+          "confirmation_eligible": true,
+          "start": 5992,
+          "end": 6142,
+          "line": 65,
+          "aspect": "plot",
+          "gate": true,
+          "verification": "The chapter text says \"Zoe's kart screamed past the finish line 0.8 seconds behind\" and the plan says \"Rhythm wins by 0.8 seconds.\" These are the same fact stated from two perspectives: Rhythm wins by 0.8 seconds, and Zoe finishes 0.8 seconds behind. The margin is not attributed to the wrong driver; it is attributed to the same gap. No contradiction exists."
+        },
+        {
+          "chapter": "2",
+          "quote": "Rhythm took the lead on the restart.",
+          "related_quote": "Round 1 results: Zoe first, Rhythm second, Mika third. Zoe won by two seconds.",
+          "issue": "Rhythm takes the lead on the restart after Mika's engine failure on lap 6, but no prior event in the chapter shows her overtaking Zoe for the lead. Zoe led from at least lap 5 (\"By lap five, Zoe had opened a two-second gap\") and is still ahead when they hit the Choir Leap together (\"They hit the Choir Leap together\"). The transition from Zoe leading to Rhythm leading is unshown.",
+          "correction": "Either show Rhythm overtaking Zoe before the restart, or change the line to indicate Rhythm takes second place on the restart and later passes Zoe.",
+          "category": "plot",
+          "severity": "note",
+          "claimed_severity": "blocking",
+          "status": "unconfirmed",
+          "method": "independent_audit",
+          "confirmation_eligible": true,
+          "start": 4312,
+          "end": 4348,
+          "line": 45,
+          "aspect": "plot",
+          "gate": true,
+          "verification": "The chapter establishes that Zoe led from at least lap 5 (\"By lap five, Zoe had opened a two-second gap\") and was still ahead when they hit the Choir Leap together. After Mika's engine failure on lap 6, the text says \"Rhythm took the lead on the restart\" without showing an overtake of Zoe. However, the narrative also states \"For three laps she led clean, building margin. Then Zoe appeared\" — implying Zoe closed the gap after the restart. The sequence is: Mika's engine dies on lap 6, race restarts, Rhythm takes the lead (presumably from second, since Zoe was ahead), then Zoe closes and battles back. The text does not explicitly show Rhythm passing Zoe before the restart, but the restart after a yellow flag in kart racing typically involves a re-grid or standing restart where positions can shift. The phrase \"took the lead on the restart\" is ambiguous — it could mean she took the overall lead if Zoe pitted or was penalized, or it could be a narrative shorthand. Given that Zoe is still racing and closes the gap later, the most natural reading is that Rhythm took the lead from second place on the restart (Zoe may have lost position in the restart or been penalized), but this is not shown. The transition is indeed unshown, but it is not necessarily a contradiction — it is a gap in the narrative. The plan says \"Rhythm takes the lead\" after Mika's engine fails, which is consistent with the text. The issue is that the overtake of Zoe is not depicted, but the plan does not require it to be. This is an ambiguity in the narrative, not a confirmed defect."
+        },
+        {
+          "chapter": "2",
+          "quote": "The Bell Tower Cut was tight — a narrow passage through the cathedral's iron support structure, barely wide enough for a kart, with a blind apex and a drop-off on the inside. Most drivers took the long way around. Mika had raced it once in practice and said nothing about it afterward.",
+          "related_quote": "Iron Chorus (cathedral-industrial hybrid, narrow, rhythmic elevation changes; shortcuts: Choir Leap and Bell Tower Cut; two jumps, fair traps, reliable pit lane)",
+          "issue": "The chapter states \"Two shortcuts remaining\" at the point Rhythm enters the Bell Tower Cut, but the Choir Leap was already taken earlier in the same lap sequence. Only one shortcut (Bell Tower Cut) remains at that point, not two.",
+          "correction": "Change \"Two shortcuts remaining\" to \"One shortcut remaining\" or adjust the count to match the actual number of unused shortcuts at that point in the race.",
+          "category": "plot",
+          "severity": "blocking",
+          "claimed_severity": "blocking",
+          "status": "confirmed",
+          "method": "independent_audit",
+          "confirmation_eligible": true,
+          "start": 5429,
+          "end": 5714,
+          "line": 59,
+          "aspect": "plot",
+          "gate": true,
+          "verification": "The chapter states \"Two shortcuts remaining\" at the point Rhythm enters the Bell Tower Cut. Earlier in the same race, the text says \"They hit the Choir Leap together\" — confirming the Choir Leap was already taken. Iron Chorus has exactly two shortcuts: Choir Leap and Bell Tower Cut. After taking the Choir Leap, only one shortcut (Bell Tower Cut) remains. The text says \"Two shortcuts remaining\" when only one is left. This is an objective counting error in the narrative."
+        }
+      ],
+      "state": [
+        {
+          "chapter": 2,
+          "kind": "damage",
+          "status": "open",
+          "fact": "Mika's engine failed on lap 6 at Iron Chorus. The engine block was removed and is smoking. No repair is shown in this chapter.",
+          "quote": "Two mechanics eased a smoking engine block from its housing and set it on a steel cart."
+        },
+        {
+          "chapter": 2,
+          "kind": "damage",
+          "status": "open",
+          "fact": "Zoe's gearbox heat stress persists and worsens through Round 2. Visible smoke trails from the rear housing during the race and after. No repair shown.",
+          "quote": "the rear housing now trailing a visible thread of smoke that hung in the rain-cooled air"
+        },
+        {
+          "chapter": 2,
+          "kind": "relationship",
+          "status": "resolved",
+          "fact": "Rhythm's mechanical-failure fear is resolved: she won Round 2 with a clean drivetrain, proving her skill was never the problem.",
+          "quote": "The shifter was clean. The drivetrain was clean. Nothing had failed. Nothing had stripped. It had been her — only her — all along."
+        },
+        {
+          "chapter": 2,
+          "kind": "open_thread",
+          "status": "open",
+          "fact": "Mika watches the finish from the pit garage, fists clenched, saying nothing. Her engine failure is now public knowledge to the field.",
+          "quote": "In the pit garage, Mika watched the finish on a monitor, fists clenched at her sides, knuckles white against the steel workbench. She said nothing."
+        },
+        {
+          "chapter": 2,
+          "kind": "open_thread",
+          "status": "open",
+          "fact": "Zoe's engineer grabs her arm after the race, focusing on the smoking rear housing. Zoe walks away without looking back. The gearbox weakness is now visible to officials.",
+          "quote": "Zoe's engineer grabbed her arm as she climbed out — fingers tight on the neon-green chassis, eyes fixed on the rear housing where smoke still curled thin against the catwalk lights."
+        },
+        {
+          "chapter": 2,
+          "kind": "open_thread",
+          "status": "open",
+          "fact": "Rain is returning at Iron Chorus and intensifying. The chapter closes with rain drumming on the podium, foreshadowing Round 3 conditions.",
+          "quote": "Rain fell harder now, drumming on the iron catwalks above the podium."
+        },
+        {
+          "chapter": 2,
+          "kind": "character",
+          "status": "established",
+          "fact": "Rhythm's race engineer is named Priya. She carries a tablet and tracks Rhythm's pre-race checks.",
+          "quote": "\"Three checks,\" said Priya, her race engineer, leaning against the garage door with a tablet tucked under one arm."
+        },
+        {
+          "chapter": 2,
+          "kind": "world_rule",
+          "status": "established",
+          "fact": "Iron Chorus has resonant floors that amplify sound and engine notes, iron catwalks overhead, and stained-glass windows. The building itself produces a low sustained hum.",
+          "quote": "The resonant floor amplified every engine note into something physical — a pressure against her chest, a rhythm she could feel in her teeth."
+        },
+        {
+          "chapter": 2,
+          "kind": "open_thread",
+          "status": "open",
+          "fact": "Round 2 results: Rhythm first, Zoe second (0.8 seconds behind), Mika retired on lap 6 with engine failure.",
+          "quote": "Rhythm crossed alone."
+        },
+        {
+          "chapter": 2,
+          "kind": "character",
+          "status": "established",
+          "fact": "Rhythm's post-race ritual of not checking her kart is broken — she deliberately does not check, marking her growth.",
+          "quote": "She did not check her kart."
+        },
+        {
+          "chapter": 2,
+          "kind": "open_thread",
+          "status": "open",
+          "fact": "Mika has not yet taken the Cathedral Shortcut in any race. She raced the Bell Tower Cut once in practice at Iron Chorus but said nothing about it.",
+          "quote": "Mika had raced it once in practice and said nothing about it afterward."
+        },
+        {
+          "chapter": 2,
+          "kind": "relationship",
+          "status": "established",
+          "fact": "Zoe and Rhythm exchange a tense pre-race exchange. Zoe shows no smile and warns Rhythm not to fold before lap ten.",
+          "quote": "\"Nervous?\" Zoe said. No smile."
+        },
+        {
+          "chapter": 2,
+          "kind": "world_rule",
+          "status": "established",
+          "fact": "Iron Chorus shortcuts are the Choir Leap and the Bell Tower Cut. The Bell Tower Cut is a narrow passage through the cathedral's iron support structure with a blind apex and a drop-off on the inside.",
+          "quote": "The Bell Tower Cut was tight — a narrow passage through the cathedral's iron support structure, barely wide enough for a kart, with a blind apex and a drop-off on the inside."
+        },
+        {
+          "chapter": 2,
+          "kind": "open_thread",
+          "status": "open",
+          "fact": "Rhythm says \"The track has a heartbeat\" before the race, continuing her established pre-race ritual.",
+          "quote": "\"The track has a heartbeat,\" she said quietly."
+        }
+      ],
+      "races": [
+        {
+          "label": "Iron Chorus race",
+          "chapter": 2,
+          "classification": [
+            {
+              "driver": "Rhythm Kaur",
+              "position": 1,
+              "status": "finished",
+              "quote": "Rhythm crossed alone.",
+              "chapter": 2
+            },
+            {
+              "driver": "Zoe Volt",
+              "position": 2,
+              "status": "finished",
+              "quote": "Zoe's kart screamed past the finish line 0.8 seconds behind, the rear housing now trailing a visible thread of smoke that hung in the rain-cooled air.",
+              "chapter": 2
+            },
+            {
+              "driver": "Mika",
+              "position": 0,
+              "status": "dnf",
+              "quote": "Mika's crimson kart simply lost power on the chute before the Choir Leap. The engine died mid-throttle, the kart coasting to a stop on the racing line while smoke curled from beneath the hood.",
+              "chapter": 2
+            }
+          ]
+        }
+      ],
+      "championship": {
+        "promised": true,
+        "promise_quote": "Last season this same gesture had been useless. Lap eighteen, a gear stripped clean, and three-tenths of a second between her and the championship.",
+        "champion": "",
+        "decision_quote": ""
+      },
+      "field": [
+        {
+          "statement": "Unnamed pack of drivers on the grid",
+          "quote": "On the grid, drivers lined up."
+        },
+        {
+          "statement": "Pack behind Rhythm and Zoe at the start",
+          "quote": "She settled into the racing line immediately, third wheel behind Zoe's neon blur and ahead of the pack."
+        },
+        {
+          "statement": "Field streaming past Mika's stopped kart",
+          "quote": "Mika stood beside her kart on the track, helmet off, face blank, watching the field stream past."
+        }
+      ]
+    },
+    "3": {
+      "findings": [],
+      "state": [
+        {
+          "chapter": 3,
+          "kind": "character",
+          "status": "established",
+          "fact": "Mika's kart is crimson with a guitar-pick emblem on the hood; she sits in it beneath floodlights at the start of Round 3.",
+          "quote": "Mika sat in her crimson kart beneath the floodlights, water beading across her visor, the guitar-pick emblem on her hood slick and dark."
+        },
+        {
+          "chapter": 3,
+          "kind": "character",
+          "status": "established",
+          "fact": "Zoe's kart is neon green and black with a lightning-bolt decal on the hood.",
+          "quote": "Zoe's neon-green machine crouched low, the lightning-bolt decal on her hood catching a flash of lightning."
+        },
+        {
+          "chapter": 3,
+          "kind": "character",
+          "status": "established",
+          "fact": "Rhythm's kart is purple and gold with a bead-strung antenna; she taps the antenna against the frame twice as her pre-race ritual.",
+          "quote": "The bead-strung antenna swayed once, twice, as Rhythm lifted her hand and tapped it against the frame — twice, deliberate, her ritual."
+        },
+        {
+          "chapter": 3,
+          "kind": "character",
+          "status": "established",
+          "fact": "Rhythm's pre-race ritual phrase is \"The track has a heartbeat,\" spoken before every race.",
+          "quote": "\"The track has a heartbeat.\""
+        },
+        {
+          "chapter": 3,
+          "kind": "character",
+          "status": "established",
+          "fact": "Mika's engineer is Davan; he communicates with her via earpiece during the race and flags Zoe's gearbox temps.",
+          "quote": "In her earpiece, Davan's voice cut through the static. \"Gearbox temps on Volt's kart are climbing. She's hiding it again.\""
+        },
+        {
+          "chapter": 3,
+          "kind": "damage",
+          "status": "resolved",
+          "fact": "Zoe's gearbox fails on lap 9 of Round 3: a metallic crack, then thick white smoke from the rear housing; she slides into the pit lane and retires. The kart is dead.",
+          "quote": "The pop came first — a sharp metallic crack, like a string snapping inside a drum shell. Then smoke. Thick, white, billowing from the rear housing, immediate and unmistakable against the gray rain. Zoe's kart shuddered, lost drive, and she wrestled the steering hard left, tires locking on wet steel as she slid sideways across the racing line toward the pit lane entrance."
+        },
+        {
+          "chapter": 3,
+          "kind": "open_thread",
+          "status": "resolved",
+          "fact": "Mika wins the championship decider by half a kart length. She crosses the finish line first.",
+          "quote": "Half a kart length. More. The checkered flag snapped in the rain. Mika crossed first."
+        },
+        {
+          "chapter": 3,
+          "kind": "open_thread",
+          "status": "resolved",
+          "fact": "Round 3 results: Mika first, Rhythm second, Zoe retired on lap 9 with gearbox failure.",
+          "quote": "Mika crossed first."
+        },
+        {
+          "chapter": 3,
+          "kind": "relationship",
+          "status": "resolved",
+          "fact": "All three drivers exchange a slow, deliberate nod after the race — rivalry acknowledged and carried forward.",
+          "quote": "A nod — slow, deliberate, from all three. The rivalry had been earned. It would carry forward, heavier now, sharper."
+        },
+        {
+          "chapter": 3,
+          "kind": "world_rule",
+          "status": "established",
+          "fact": "Thunderforge in Round 3 is wet, rainy, with lightning, forge steam, and steel platforms; conditions are treacherous.",
+          "quote": "The rain hit the steel platforms like a thousand hammer strikes, each drop ringing against metal grating until Thunderforge sounded like a drum solo played at speed."
+        },
+        {
+          "chapter": 3,
+          "kind": "world_rule",
+          "status": "established",
+          "fact": "The Cathedral Shortcut is a vaulted stone-and-steel passage between two forge pillars, half-hidden by steam and rain, with a vaulted ceiling, water pooling at the inner apex, and an exit angle feeding directly onto the straightaway.",
+          "quote": "There — between two forge pillars, half-hidden by steam and rain, the dark mouth of the Cathedral Shortcut. She'd driven it alone. Knew its vaulted ceiling height, the water pooling at the inner apex, the exit angle that fed directly onto the straightaway."
+        },
+        {
+          "chapter": 3,
+          "kind": "open_thread",
+          "status": "established",
+          "fact": "Mika and Rhythm exchanged positions twice in three laps during the mid-race duel (laps 10–14), each pass answered within a corner.",
+          "quote": "They exchanged positions twice in three laps, each pass answered within a corner."
+        },
+        {
+          "chapter": 3,
+          "kind": "open_thread",
+          "status": "established",
+          "fact": "Zoe used the Forge Drop shortcut on lap 8, gained two seconds, and emerged alongside Rhythm; she ran three-wide through the cathedral approach and pulled ahead by a nose before her gearbox failed on lap 9.",
+          "quote": "Lap eight. Zoe dove into the Forge Drop shortcut, gained two seconds, emerged alongside Rhythm entering the cathedral approach."
+        }
+      ],
+      "races": [
+        {
+          "label": "Thunderforge",
+          "chapter": 3,
+          "classification": [
+            {
+              "driver": "Mika",
+              "position": 1,
+              "status": "finished",
+              "quote": "The checkered flag snapped in the rain. Mika crossed first.",
+              "chapter": 3
+            },
+            {
+              "driver": "Rhythm Kaur",
+              "position": 2,
+              "status": "finished",
+              "quote": "She slowed, pulled into parc fermé, and watched as Rhythm's kart rolled to a stop beside hers.",
+              "chapter": 3
+            },
+            {
+              "driver": "Zoe",
+              "position": 0,
+              "status": "dnf",
+              "quote": "Zoe's kart shuddered, lost drive, and she wrestled the steering hard left, tires locking on wet steel as she slid sideways across the racing line toward the pit lane entrance. She braked late, dragged the smoking machine across the painted threshold, and stopped.",
+              "chapter": 3
+            }
+          ]
+        }
+      ],
+      "championship": {
+        "promised": true,
+        "promise_quote": "Thunderforge swallowed them whole. The championship had begun.",
+        "champion": "",
+        "decision_quote": ""
+      },
+      "field": [
+        {
+          "statement": "Three karts start the race.",
+          "quote": "Three karts crouched under the floodlights, engines idling into a rhythm that matched the hammer-rain on steel."
+        }
+      ],
+      "racing": {
+        "promised": true,
+        "declared": "",
+        "rules": "riff-racers",
+        "winners": {
+          "Thunderforge tournament race": "Zoe",
+          "Iron Chorus race": "Rhythm Kaur",
+          "Thunderforge": "Mika"
+        },
+        "champion": "Rhythm Kaur",
+        "standings": [
+          {
+            "driver": "Rhythm Kaur",
+            "min": 65,
+            "max": 65,
+            "wins": 1,
+            "results": [
+              2,
+              1,
+              2
+            ]
+          },
+          {
+            "driver": "Zoe Volt",
+            "min": 45,
+            "max": 45,
+            "wins": 1,
+            "results": [
+              1,
+              2,
+              "dnf"
+            ]
+          },
+          {
+            "driver": "Mika",
+            "min": 41,
+            "max": 41,
+            "wins": 1,
+            "results": [
+              3,
+              "dnf",
+              1
+            ]
+          }
+        ],
+        "complete": true,
+        "decision": "decided",
+        "state": "unresolved"
+      },
+      "racing_findings": [
+        {
+          "chapter": "3",
+          "category": "plot",
+          "aspect": "plot",
+          "gate": true,
+          "severity": "blocking",
+          "status": "confirmed",
+          "method": "championship_logic",
+          "quote": "Thunderforge echoed with one last crack of lightning over the steel, and the rain washed sparks from the ground like applause.",
+          "related_quote": "Last season this same gesture had been useless. Lap eighteen, a gear stripped clean, and three-tenths of a second between her and the championship.",
+          "issue": "The story announces a championship but never states who won it. Individual race winners: Thunderforge tournament race: Zoe, Iron Chorus race: Rhythm Kaur, Thunderforge: Mika. Under the riff-racers points rules the stated results give Rhythm Kaur 65 points; Zoe Volt 45 points; Mika 41 points; the champion is Rhythm Kaur.",
+          "correction": "Add a short closing passage that states the championship outcome: Rhythm Kaur is champion under the stated results. Keep it in the story's voice and do not change any race result.",
+          "confirmation_eligible": false,
+          "start": 7663,
+          "end": 7789,
+          "line": 57,
+          "resolution": {
+            "champion": "Rhythm Kaur",
+            "standings": "Rhythm Kaur 65 points; Zoe Volt 45 points; Mika 41 points"
+          }
+        }
+      ]
+    }
+  },
+  "ending": {
+    "status": "PASS",
+    "summary": "The story is complete.",
+    "issues": [],
+    "intended_open": false,
+    "proof": {
+      "alias": "research",
+      "instance": "qwen4-unbound",
+      "variant": "Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf",
+      "quantization": null,
+      "configuration": {
+        "ctx-size": "262144",
+        "n-predict": "8192",
+        "parallel": "1",
+        "temperature": "0.7",
+        "top-p": "0.95",
+        "top-k": "20",
+        "min-p": "0.0",
+        "reasoning": "off",
+        "cache-type-k": "q8_0",
+        "cache-type-v": "q8_0",
+        "sleep-idle-seconds": "900",
+        "threads": "12",
+        "threads-batch": "12",
+        "batch-size": "2048",
+        "ubatch-size": "256",
+        "device": "CUDA0",
+        "cpu-moe": true,
+        "flash-attn": "on",
+        "chat-template-file": "qwen4-human-writing.jinja"
+      },
+      "state": "loaded",
+      "model_id": "qwen4-unbound",
+      "role": "whole-audit",
+      "language": "en",
+      "skill_version": null,
+      "skills": [
+        {
+          "name": "story-writing",
+          "version": "1.0.0",
+          "rules": [
+            {
+              "reference": "SKILL.md",
+              "sha256": "e8b7d43a05f322255894328ee9708af352bbf224c87c086332687a8e6a28143a"
+            },
+            {
+              "reference": "references/story-quality.md",
+              "sha256": "f7dee1b27945140051a57d64c7013e71a3213317be80588970e7ed79c3b88a5a"
+            },
+            {
+              "reference": "references/continuity.md",
+              "sha256": "fc897f018750e2fd7b4d85c0c9bdebf033e3c3dbaf3ca6f97661ce42bd69c27e"
+            },
+            {
+              "reference": "references/character-development.md",
+              "sha256": "162af3093fe26b086232839c7e76b84c97f6357641469c46fb9c64fde6073cff"
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "reference": "SKILL.md",
+          "sha256": "e8b7d43a05f322255894328ee9708af352bbf224c87c086332687a8e6a28143a"
+        },
+        {
+          "reference": "references/story-quality.md",
+          "sha256": "f7dee1b27945140051a57d64c7013e71a3213317be80588970e7ed79c3b88a5a"
+        },
+        {
+          "reference": "references/continuity.md",
+          "sha256": "fc897f018750e2fd7b4d85c0c9bdebf033e3c3dbaf3ca6f97661ce42bd69c27e"
+        },
+        {
+          "reference": "references/character-development.md",
+          "sha256": "162af3093fe26b086232839c7e76b84c97f6357641469c46fb9c64fde6073cff"
+        }
+      ],
+      "context_tokens": 262144,
+      "sampling": {
+        "temperature": 0.18,
+        "max_tokens": 3200
+      },
+      "prompt_tokens": 4394,
+      "usage": {
+        "completion_tokens": 794,
+        "prompt_tokens": 4394,
+        "total_tokens": 5188,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  },
+  "patterns": {
+    "issues": [
+      {
+        "check": "human_writing",
+        "chapter": "3",
+        "quote": "the night after Round 1, clean and fast, a line she'd rehearsed in silence and never shown anyone",
+        "related_quote": "She'd scouted it alone yesterday. Now she climbed into her kart in the dark, started the engine, and drove it.",
+        "reason": "recap: Chapter 3 re-narrates the Cathedral Shortcut scouting and solo drive that Chapter 1 already showed in full, adding no new information.",
+        "suggestion": "Reference the shortcut's existence in a clause rather than re-telling the night; let the reader recall the scene.",
+        "severity": "editorial",
+        "status": "unconfirmed",
+        "method": "pattern_audit"
+      },
+      {
+        "check": "human_writing",
+        "chapter": "3",
+        "quote": "She'd seen it in practice. She'd seen it again during Round 2 when the officials stared",
+        "related_quote": "Thin smoke — barely visible against the steam off the forges — curled from Zoe's gearbox. Gone in a breath. She'd seen it twice already.",
+        "reason": "recap: Mika's prior sightings of Zoe's smoke are summarized again in Chapter 3 after Chapter 1 already established the pattern on the page.",
+        "suggestion": "Trust the reader's memory of Chapter 1; a single glance at the smoke is enough to re-establish the thread.",
+        "severity": "editorial",
+        "status": "unconfirmed",
+        "method": "pattern_audit"
+      },
+      {
+        "check": "human_writing",
+        "chapter": "2",
+        "quote": "Last season this same gesture had been useless. Lap eighteen, a gear stripped clean, and three-tenths of a second",
+        "related_quote": "Last season I lost by three-tenths. Not because of skill. Because of a gear that gave out on lap eighteen.",
+        "reason": "recap: Rhythm's lap-eighteen failure and three-tenths margin are stated as dialogue in Chapter 1 and then re-explained as narration in Chapter 2.",
+        "suggestion": "Cut the Chapter 2 recap or reduce it to a physical sensation without restating the numbers.",
+        "severity": "editorial",
+        "status": "unconfirmed",
+        "method": "pattern_audit"
+      },
+      {
+        "check": "human_writing",
+        "chapter": "3",
+        "quote": "listening through the cathedral walls while her engine died on lap six and Rhythm's clean drivetrain carried her to a victory",
+        "related_quote": "The engine died mid-throttle, the kart coasting to a stop on the racing line while smoke curled from beneath the hood.",
+        "reason": "recap: Mika's memory of Round 2's lap-six failure and Rhythm's win repeats events the reader just watched unfold in Chapter 2.",
+        "suggestion": "Compress to a single emotional beat — Mika's frustration — without re-narrating the race mechanics.",
+        "severity": "editorial",
+        "status": "unconfirmed",
+        "method": "pattern_audit"
+      },
+      {
+        "check": "human_writing",
+        "chapter": "3",
+        "quote": "She'd driven it alone. Knew its vaulted ceiling height, the water pooling at the inner apex, the exit angle",
+        "related_quote": "She hit every apex she'd memorized, carried speed through the narrowest point, and came out the other side without touching a wall.",
+        "reason": "recap: The Cathedral Shortcut's features are listed a third time in Chapter 3 after being shown in Chapter 1 and re-summarized earlier in Chapter 3.",
+        "suggestion": "Once the shortcut is revealed as a secret, describe it only during the actual drive; skip the inventory.",
+        "severity": "editorial",
+        "status": "unconfirmed",
+        "method": "pattern_audit"
+      },
+      {
+        "check": "human_writing",
+        "chapter": "3",
+        "quote": "The rivalry had been earned. It would carry forward, heavier now, sharper.",
+        "related_quote": "Mika touched the guitar-pick emblem on her hood and decided: not yet. Not until the moment demanded it.",
+        "reason": "closing: Chapter 3's closing tells the reader what the rivalry means and where it goes, echoing Chapter 1's habit of ending on a stated decision rather than trusting the scene.",
+        "suggestion": "End on the last concrete image — the nod, the rain, the sparks — and let the rivalry's weight stay implicit.",
+        "severity": "editorial",
+        "status": "unconfirmed",
+        "method": "pattern_audit"
+      },
+      {
+        "check": "human_writing",
+        "chapter": "3",
+        "quote": "the rain washed sparks from the ground like applause",
+        "related_quote": "Sparks flew from the undercarriage where metal kissed wet steel, a bright arc against the grey morning.",
+        "reason": "closing: The closing simile recycles the spark-on-wet-steel image from Chapter 1's opening race, making the final beat feel like a bookend rather than a new moment.",
+        "suggestion": "Find a closing image specific to this race's outcome — the gap, the nod, the silence — instead of reusing the series' signature visual.",
+        "severity": "editorial",
+        "status": "unconfirmed",
+        "method": "pattern_audit"
+      },
+      {
+        "check": "human_writing",
+        "chapter": "3",
+        "quote": "No one else had seen her do it. No one knew it existed for racing purposes.",
+        "related_quote": "",
+        "reason": "recap: The secrecy of the Cathedral Shortcut is asserted twice in Chapter 3 and was already established in Chapter 1's 'Not yet' beat.",
+        "suggestion": "State the secret once at the moment of use; the earlier chapters have already planted it firmly.",
+        "severity": "editorial",
+        "status": "unconfirmed",
+        "method": "pattern_audit"
+      }
+    ],
+    "candidates": 7,
+    "proof": {
+      "alias": "research",
+      "instance": "qwen4-unbound",
+      "variant": "Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf",
+      "quantization": null,
+      "configuration": {
+        "ctx-size": "262144",
+        "n-predict": "8192",
+        "parallel": "1",
+        "temperature": "0.7",
+        "top-p": "0.95",
+        "top-k": "20",
+        "min-p": "0.0",
+        "reasoning": "off",
+        "cache-type-k": "q8_0",
+        "cache-type-v": "q8_0",
+        "sleep-idle-seconds": "900",
+        "threads": "12",
+        "threads-batch": "12",
+        "batch-size": "2048",
+        "ubatch-size": "256",
+        "device": "CUDA0",
+        "cpu-moe": true,
+        "flash-attn": "on",
+        "chat-template-file": "qwen4-human-writing.jinja"
+      },
+      "state": "loaded",
+      "model_id": "qwen4-unbound",
+      "role": "human-audit",
+      "language": "en",
+      "skill_version": "1.4.0",
+      "skills": [
+        {
+          "name": "human-writing",
+          "version": "1.4.0",
+          "rules": [
+            {
+              "reference": "SKILL.md",
+              "sha256": "a839384235d4f51a93474be9f9db9a0bfd6d43440241997c9cdb999011423ad2"
+            },
+            {
+              "reference": "references/style-en.md",
+              "sha256": "b18c6bd4394ebaa3c14ef1148a686c334c6ee3c2b31f00def1ba6076642760a9"
+            },
+            {
+              "reference": "references/patterns-core.md",
+              "sha256": "15e4296594b9e69e6fd05a760bb78ba4321312d989cff835e87e785d34e4fb86"
+            },
+            {
+              "reference": "references/fidelity-rules.md",
+              "sha256": "5585a6755120f1bb1f58162c58481dedd5736e92fc1002299a5de4e45481dbda"
+            },
+            {
+              "reference": "references/editorial-profiles-en.md",
+              "sha256": "7881319976760814c7bdab5356c01145f5761e89332e975fa1ba2f4426ae1169"
+            },
+            {
+              "reference": "references/quality-gates.md",
+              "sha256": "b2c4e569c39ef100a37c2a24ad94dc91a94a75d363a74baa0316a4c3ab8ac226"
+            },
+            {
+              "reference": "references/long-form-fiction.md",
+              "sha256": "4a9ae057c7cd3661b5b46b6588a36114808772c6ba48de558ea9b43ac537c56e"
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "reference": "SKILL.md",
+          "sha256": "a839384235d4f51a93474be9f9db9a0bfd6d43440241997c9cdb999011423ad2"
+        },
+        {
+          "reference": "references/style-en.md",
+          "sha256": "b18c6bd4394ebaa3c14ef1148a686c334c6ee3c2b31f00def1ba6076642760a9"
+        },
+        {
+          "reference": "references/patterns-core.md",
+          "sha256": "15e4296594b9e69e6fd05a760bb78ba4321312d989cff835e87e785d34e4fb86"
+        },
+        {
+          "reference": "references/fidelity-rules.md",
+          "sha256": "5585a6755120f1bb1f58162c58481dedd5736e92fc1002299a5de4e45481dbda"
+        },
+        {
+          "reference": "references/editorial-profiles-en.md",
+          "sha256": "7881319976760814c7bdab5356c01145f5761e89332e975fa1ba2f4426ae1169"
+        },
+        {
+          "reference": "references/quality-gates.md",
+          "sha256": "b2c4e569c39ef100a37c2a24ad94dc91a94a75d363a74baa0316a4c3ab8ac226"
+        },
+        {
+          "reference": "references/long-form-fiction.md",
+          "sha256": "4a9ae057c7cd3661b5b46b6588a36114808772c6ba48de558ea9b43ac537c56e"
+        }
+      ],
+      "context_tokens": 262144,
+      "sampling": {
+        "temperature": 0.18,
+        "max_tokens": 4500
+      },
+      "prompt_tokens": 11010,
+      "usage": {
+        "completion_tokens": 1282,
+        "prompt_tokens": 11010,
+        "total_tokens": 12292,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  },
+  "gate_errors": {},
+  "seconds": 498,
+  "quality_report": {
+    "version": 1,
+    "overall": "FAIL",
+    "checks": [
+      {
+        "id": "chapters",
+        "label": "Kapitel vollständig",
+        "status": "PASS",
+        "summary": "3 of 3 chapters finished and approved.",
+        "issues": []
+      },
+      {
+        "id": "continuity",
+        "label": "Narrative Continuity",
+        "status": "WARNING",
+        "summary": "2 unconfirmed or minor observation(s).",
+        "issues": [
+          {
+            "check": "",
+            "chapter": "1",
+            "quote": "She'd scouted it alone yesterday. Now she climbed into her kart in the dark, started the engine, and drove it.",
+            "related_quote": "Mika had run it alone last night, in the dark, when the forges were banked and the track empty.",
+            "reason": "The Cathedral Shortcut scouting is dated inconsistently. Earlier in the chapter, Mika's internal narration says she ran the shortcut \"last night\" (the night before Race 1). In the night scene after Race 1, the narration says she \"scouted it yesterday\" — but \"yesterday\" from the post-race night would be the morning of Race 1, not the night before. The two time references (\"last night\" for the first run, \"yesterday\" for the scouting) cannot both refer to the same pre-race evening without one of them being wrong.",
+            "severity": "editorial",
+            "status": "unconfirmed",
+            "method": "model_claim"
+          },
+          {
+            "check": "",
+            "chapter": "1",
+            "quote": "Rhythm passed her on lap six. Clean, silent, surgical.",
+            "related_quote": "Rhythm slotted behind, purple and gold, bead antenna swinging, precise as a metronome.",
+            "reason": "Rhythm's starting position is implied to be behind Mika (she \"slotted behind\" at the start), yet she passes Mika on lap six. The text does not state whether Mika was ahead of Rhythm at the start or whether Rhythm was already ahead. The phrase \"slotted behind\" suggests Rhythm started behind Mika, which is consistent with the lap-six pass, but the opening lap description places Zoe first and Mika tracking her \"in the mirror,\" with Rhythm \"slotted behind\" — ambiguous about whether \"behind\" means behind Zoe or behind Mika. If Rhythm started behind Mika, the pass is fine; if she started behind Zoe but ahead of Mika, the lap-six pass is a re-pass that is never acknowledged.",
+            "severity": "editorial",
+            "status": "unconfirmed",
+            "method": "model_claim"
+          }
+        ]
+      },
+      {
+        "id": "characters",
+        "label": "Character Consistency",
+        "status": "PASS",
+        "summary": "No contradiction found.",
+        "issues": []
+      },
+      {
+        "id": "plot",
+        "label": "Plot Logic",
+        "status": "FAIL",
+        "summary": "2 confirmed contradiction(s).",
+        "issues": [
+          {
+            "check": "",
+            "chapter": "2",
+            "quote": "The Bell Tower Cut was tight — a narrow passage through the cathedral's iron support structure, barely wide enough for a kart, with a blind apex and a drop-off on the inside. Most drivers took the long way around. Mika had raced it once in practice and said nothing about it afterward.",
+            "related_quote": "Iron Chorus (cathedral-industrial hybrid, narrow, rhythmic elevation changes; shortcuts: Choir Leap and Bell Tower Cut; two jumps, fair traps, reliable pit lane)",
+            "reason": "The chapter states \"Two shortcuts remaining\" at the point Rhythm enters the Bell Tower Cut, but the Choir Leap was already taken earlier in the same lap sequence. Only one shortcut (Bell Tower Cut) remains at that point, not two.",
+            "severity": "blocking",
+            "status": "confirmed",
+            "method": "independent_audit"
+          },
+          {
+            "check": "",
+            "chapter": "3",
+            "quote": "Thunderforge echoed with one last crack of lightning over the steel, and the rain washed sparks from the ground like applause.",
+            "related_quote": "Last season this same gesture had been useless. Lap eighteen, a gear stripped clean, and three-tenths of a second between her and the championship.",
+            "reason": "The story announces a championship but never states who won it. Individual race winners: Thunderforge tournament race: Zoe, Iron Chorus race: Rhythm Kaur, Thunderforge: Mika. Under the riff-racers points rules the stated results give Rhythm Kaur 65 points; Zoe Volt 45 points; Mika 41 points; the champion is Rhythm Kaur.",
+            "severity": "blocking",
+            "status": "confirmed",
+            "method": "championship_logic"
+          }
+        ]
+      },
+      {
+        "id": "world",
+        "label": "World Rules",
+        "status": "PASS",
+        "summary": "No contradiction found.",
+        "issues": []
+      },
+      {
+        "id": "ending",
+        "label": "Ending Quality",
+        "status": "PASS",
+        "summary": "The story is complete.",
+        "issues": [],
+        "intended_open": false,
+        "proof": {
+          "alias": "research",
+          "instance": "qwen4-unbound",
+          "variant": "Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf",
+          "quantization": null,
+          "configuration": {
+            "ctx-size": "262144",
+            "n-predict": "8192",
+            "parallel": "1",
+            "temperature": "0.7",
+            "top-p": "0.95",
+            "top-k": "20",
+            "min-p": "0.0",
+            "reasoning": "off",
+            "cache-type-k": "q8_0",
+            "cache-type-v": "q8_0",
+            "sleep-idle-seconds": "900",
+            "threads": "12",
+            "threads-batch": "12",
+            "batch-size": "2048",
+            "ubatch-size": "256",
+            "device": "CUDA0",
+            "cpu-moe": true,
+            "flash-attn": "on",
+            "chat-template-file": "qwen4-human-writing.jinja"
+          },
+          "state": "loaded",
+          "model_id": "qwen4-unbound",
+          "role": "whole-audit",
+          "language": "en",
+          "skill_version": null,
+          "skills": [
+            {
+              "name": "story-writing",
+              "version": "1.0.0",
+              "rules": [
+                {
+                  "reference": "SKILL.md",
+                  "sha256": "e8b7d43a05f322255894328ee9708af352bbf224c87c086332687a8e6a28143a"
+                },
+                {
+                  "reference": "references/story-quality.md",
+                  "sha256": "f7dee1b27945140051a57d64c7013e71a3213317be80588970e7ed79c3b88a5a"
+                },
+                {
+                  "reference": "references/continuity.md",
+                  "sha256": "fc897f018750e2fd7b4d85c0c9bdebf033e3c3dbaf3ca6f97661ce42bd69c27e"
+                },
+                {
+                  "reference": "references/character-development.md",
+                  "sha256": "162af3093fe26b086232839c7e76b84c97f6357641469c46fb9c64fde6073cff"
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "reference": "SKILL.md",
+              "sha256": "e8b7d43a05f322255894328ee9708af352bbf224c87c086332687a8e6a28143a"
+            },
+            {
+              "reference": "references/story-quality.md",
+              "sha256": "f7dee1b27945140051a57d64c7013e71a3213317be80588970e7ed79c3b88a5a"
+            },
+            {
+              "reference": "references/continuity.md",
+              "sha256": "fc897f018750e2fd7b4d85c0c9bdebf033e3c3dbaf3ca6f97661ce42bd69c27e"
+            },
+            {
+              "reference": "references/character-development.md",
+              "sha256": "162af3093fe26b086232839c7e76b84c97f6357641469c46fb9c64fde6073cff"
+            }
+          ],
+          "context_tokens": 262144,
+          "sampling": {
+            "temperature": 0.18,
+            "max_tokens": 3200
+          },
+          "prompt_tokens": 4394,
+          "usage": {
+            "completion_tokens": 794,
+            "prompt_tokens": 4394,
+            "total_tokens": 5188,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          }
+        }
+      },
+      {
+        "id": "human_writing",
+        "label": "Human-Writing-Audit",
+        "status": "NOT CHECKED",
+        "summary": "The cross-chapter pattern audit did not run.",
+        "issues": [
+          {
+            "check": "human_writing",
+            "chapter": "3",
+            "quote": "the night after Round 1, clean and fast, a line she'd rehearsed in silence and never shown anyone",
+            "related_quote": "She'd scouted it alone yesterday. Now she climbed into her kart in the dark, started the engine, and drove it.",
+            "reason": "recap: Chapter 3 re-narrates the Cathedral Shortcut scouting and solo drive that Chapter 1 already showed in full, adding no new information.",
+            "suggestion": "Reference the shortcut's existence in a clause rather than re-telling the night; let the reader recall the scene.",
+            "severity": "editorial",
+            "status": "unconfirmed",
+            "method": "pattern_audit"
+          },
+          {
+            "check": "human_writing",
+            "chapter": "3",
+            "quote": "She'd seen it in practice. She'd seen it again during Round 2 when the officials stared",
+            "related_quote": "Thin smoke — barely visible against the steam off the forges — curled from Zoe's gearbox. Gone in a breath. She'd seen it twice already.",
+            "reason": "recap: Mika's prior sightings of Zoe's smoke are summarized again in Chapter 3 after Chapter 1 already established the pattern on the page.",
+            "suggestion": "Trust the reader's memory of Chapter 1; a single glance at the smoke is enough to re-establish the thread.",
+            "severity": "editorial",
+            "status": "unconfirmed",
+            "method": "pattern_audit"
+          },
+          {
+            "check": "human_writing",
+            "chapter": "2",
+            "quote": "Last season this same gesture had been useless. Lap eighteen, a gear stripped clean, and three-tenths of a second",
+            "related_quote": "Last season I lost by three-tenths. Not because of skill. Because of a gear that gave out on lap eighteen.",
+            "reason": "recap: Rhythm's lap-eighteen failure and three-tenths margin are stated as dialogue in Chapter 1 and then re-explained as narration in Chapter 2.",
+            "suggestion": "Cut the Chapter 2 recap or reduce it to a physical sensation without restating the numbers.",
+            "severity": "editorial",
+            "status": "unconfirmed",
+            "method": "pattern_audit"
+          },
+          {
+            "check": "human_writing",
+            "chapter": "3",
+            "quote": "listening through the cathedral walls while her engine died on lap six and Rhythm's clean drivetrain carried her to a victory",
+            "related_quote": "The engine died mid-throttle, the kart coasting to a stop on the racing line while smoke curled from beneath the hood.",
+            "reason": "recap: Mika's memory of Round 2's lap-six failure and Rhythm's win repeats events the reader just watched unfold in Chapter 2.",
+            "suggestion": "Compress to a single emotional beat — Mika's frustration — without re-narrating the race mechanics.",
+            "severity": "editorial",
+            "status": "unconfirmed",
+            "method": "pattern_audit"
+          },
+          {
+            "check": "human_writing",
+            "chapter": "3",
+            "quote": "She'd driven it alone. Knew its vaulted ceiling height, the water pooling at the inner apex, the exit angle",
+            "related_quote": "She hit every apex she'd memorized, carried speed through the narrowest point, and came out the other side without touching a wall.",
+            "reason": "recap: The Cathedral Shortcut's features are listed a third time in Chapter 3 after being shown in Chapter 1 and re-summarized earlier in Chapter 3.",
+            "suggestion": "Once the shortcut is revealed as a secret, describe it only during the actual drive; skip the inventory.",
+            "severity": "editorial",
+            "status": "unconfirmed",
+            "method": "pattern_audit"
+          },
+          {
+            "check": "human_writing",
+            "chapter": "3",
+            "quote": "The rivalry had been earned. It would carry forward, heavier now, sharper.",
+            "related_quote": "Mika touched the guitar-pick emblem on her hood and decided: not yet. Not until the moment demanded it.",
+            "reason": "closing: Chapter 3's closing tells the reader what the rivalry means and where it goes, echoing Chapter 1's habit of ending on a stated decision rather than trusting the scene.",
+            "suggestion": "End on the last concrete image — the nod, the rain, the sparks — and let the rivalry's weight stay implicit.",
+            "severity": "editorial",
+            "status": "unconfirmed",
+            "method": "pattern_audit"
+          },
+          {
+            "check": "human_writing",
+            "chapter": "3",
+            "quote": "the rain washed sparks from the ground like applause",
+            "related_quote": "Sparks flew from the undercarriage where metal kissed wet steel, a bright arc against the grey morning.",
+            "reason": "closing: The closing simile recycles the spark-on-wet-steel image from Chapter 1's opening race, making the final beat feel like a bookend rather than a new moment.",
+            "suggestion": "Find a closing image specific to this race's outcome — the gap, the nod, the silence — instead of reusing the series' signature visual.",
+            "severity": "editorial",
+            "status": "unconfirmed",
+            "method": "pattern_audit"
+          },
+          {
+            "check": "human_writing",
+            "chapter": "3",
+            "quote": "No one else had seen her do it. No one knew it existed for racing purposes.",
+            "related_quote": "",
+            "reason": "recap: The secrecy of the Cathedral Shortcut is asserted twice in Chapter 3 and was already established in Chapter 1's 'Not yet' beat.",
+            "suggestion": "State the secret once at the moment of use; the earlier chapters have already planted it firmly.",
+            "severity": "editorial",
+            "status": "unconfirmed",
+            "method": "pattern_audit"
+          }
+        ]
+      },
+      {
+        "id": "illustrations",
+        "label": "Illustration Validation",
+        "status": "NOT CHECKED",
+        "summary": "The illustrations were not validated.",
+        "issues": []
+      },
+      {
+        "id": "export",
+        "label": "Export Validation",
+        "status": "NOT CHECKED",
+        "summary": "The export package was not validated.",
+        "issues": []
+      },
+      {
+        "id": "championship",
+        "label": "Racing Results",
+        "status": "FAIL",
+        "summary": "The story announces a championship but never states who won it. Individual race winners: Thunderforge tournament race: Zoe, Iron Chorus race: Rhythm Kaur, Thunderforge: Mika. Under the riff-racers points rules the stated results give Rhythm Kaur 65 points; Zoe Volt 45 points; Mika 41 points; the champion is Rhythm Kaur.",
+        "issues": []
+      }
+    ],
+    "completed": false,
+    "racing": {
+      "promised": true,
+      "declared": "",
+      "rules": "riff-racers",
+      "winners": {
+        "Thunderforge tournament race": "Zoe",
+        "Iron Chorus race": "Rhythm Kaur",
+        "Thunderforge": "Mika"
+      },
+      "champion": "Rhythm Kaur",
+      "standings": [
+        {
+          "driver": "Rhythm Kaur",
+          "min": 65,
+          "max": 65,
+          "wins": 1,
+          "results": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "driver": "Zoe Volt",
+          "min": 45,
+          "max": 45,
+          "wins": 1,
+          "results": [
+            1,
+            2,
+            "dnf"
+          ]
+        },
+        {
+          "driver": "Mika",
+          "min": 41,
+          "max": 41,
+          "wins": 1,
+          "results": [
+            3,
+            "dnf",
+            1
+          ]
+        }
+      ],
+      "complete": true,
+      "decision": "decided",
+      "state": "unresolved"
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+ "edits": [
+  [
+   "thrown her off three days ago.",
+   "thrown her off yesterday."
+  ],
+  [
+   "taking the echo chamber's tight tunnel at speed.",
+   "taking the furnace section's tight tunnel at speed."
+  ],
+  [
+   "She held fifth's gap behind her,",
+   "She held the gap behind her,"
+  ],
+  [
+   "Fifth. Fourth. Third. She passed two more drivers with controlled precision,",
+   "Fifth. She passed one more driver with controlled precision,"
+  ],
+  [
+   "in fifth place, two karts ahead of her, guitar-pick patches",
+   "in fifth place, guitar-pick patches"
+  ],
+  [
+   "Three karts swept past her in the next two seconds.",
+   "Four karts swept past her in the next two seconds."
+  ],
+  [
+   "Zoe was sixth, already braking late for the echo chamber's jump ramp. The tunnel's metal walls echoed the sound of her engine, amplified by the cathedral-arched ceiling.",
+   "Zoe was sixth, close behind, already braking late for the jump ramp. The furnace section's metal walls echoed the sound of her engine."
+  ],
+  [
+   "Airtime: 2.4 seconds. Landing: clean. Fifth, unchanged.",
+   "Airtime: 2.1 seconds. Landing: clean. Fifth, unchanged."
+  ]
+ ],
+ "note": "Author correction following the confirmed continuity findings: positions, jump airtime, qualifying day, location of the tunnel.",
+ "document": "d068ac2461d545c485d67214548e99e8",
+ "from_version": 2,
+ "second_round": {
+  "edits": [
+   [
+    "Rhythm's kart was still ahead, seventh now, but recovering.",
+    "Rhythm's kart was behind her, seventh now, but recovering."
+   ],
+   [
+    "timed the landing for the dry left zone, hit the ramp. Airtime: 2.1 seconds.",
+    "aimed away from the right-side kerb, hit the ramp. Airtime: 2.1 seconds."
+   ]
+  ],
+  "note": "Author correction following the confirmed continuity findings: Rhythm's position and the landing zone of jump two."
+ },
+ "third_round": {
+  "edits": [
+   [
+    "Fourth place now — the driver ahead had missed the jump, landed short, lost position.",
+    "The driver ahead had missed the jump, landed short and lost speed, but Mika stayed fifth."
+   ],
+   [
+    "Fourth. Mika's first championship point within reach.",
+    "Fifth. Mika's first championship point within reach."
+   ],
+   [
+    "Two karts ahead of her — third and second, close enough to challenge, far enough that forcing it would cost time or control.",
+    "Two karts ahead of her were close enough to challenge, far enough that forcing it would cost time or control."
+   ],
+   [
+    "She held fourth, reading the track,",
+    "She held fifth, reading the track,"
+   ],
+   [
+    "Fifth, fourth — she'd climbed. Now fourth, she waited. Two karts ahead.",
+    "Twelfth to fifth — she'd climbed. Now fifth, she waited. Two karts within reach."
+   ],
+   [
+    "\"Four positions in four corners! The track doesn't care about your past, and neither does she!\"",
+    "\"Four positions in four corners!\""
+   ],
+   [
+    "Mika almost laughed. Dex had said that yesterday,",
+    "Mika almost laughed. The track doesn't care about your past — Dex had said that yesterday,"
+   ],
+   [
+    "Zoe was sixth, close behind, already braking late for the jump ramp.",
+    "Zoe was sixth, close behind, already braking late for the ramp inside the echo chamber, the narrow tunnel under Thunderforge's furnace section."
+   ]
+  ],
+  "note": "Author correction following the confirmed continuity findings: Mika finishes the chapter fifth, the motif line belongs to Dex, the echo chamber is a Thunderforge tunnel."
+ },
+ "fourth_round": {
+  "edits": [
+   [
+    "already braking late for the ramp inside the echo chamber, the narrow tunnel under Thunderforge's furnace section.",
+    "already braking late for the jump ramp."
+   ],
+   [
+    "and the air smelled of hot iron and rain about to fall.",
+    "and the air smelled of hot iron and rain about to fall. Overnight the crew had hammered out the dent from her barrier hit in qualifying; the left panel sat flush again and the steering answered true."
+   ]
+  ],
+  "note": "Author correction following the confirmed continuity findings: the echo chamber belongs to Iron Chorus; the qualifying damage to Mika's kart is repaired before the race."
+ },
+ "fifth_round": {
+  "replaced": "Zoe's voice cut through Mika's radio, quick and bright. \"Jump one coming up. Two-point-four seconds airtime, left side dry. I'm taking it.\"\n\nMika checked her mirrors. Zoe was sixth, close behind, already braking late for the jump ramp. The furnace section's metal walls echoed the sound of her engine. Zoe hit the ramp at full speed, airborne for exactly 2.4 seconds, landed clean on the dry left side. No wobble. No lost time. She'd logged it, trusted the number, executed.\n\nSixth held. Zoe was through.\n\n",
+  "with": "Zoe's voice cut through Mika's radio, quick and bright. \"Jump two is wet on the right. Stay left, Blaze.\"\n\nMika checked her mirrors. Zoe was sixth, close behind, and she trusted the number.\n\n",
+  "note": "Author correction following the confirmed continuity finding: Zoe's jump sequence is cut to a radio call, so positions stay consistent."
+ },
+ "sixth_round": {
+  "replaced": "Mika approached the jump second. She feathered the throttle, aimed away from the right-side kerb, hit the ramp. Airtime: 2.1 seconds. Landing: clean. Fifth, unchanged. Behind her, Rhythm's kart was still recovering, still slow, but not gone. Not out of range.",
+  "with": "Behind her, Rhythm's kart was still recovering, still slow, but not gone. Not out of range.",
+  "note": "Author correction following the confirmed continuity findings: jump two is narrated once."
+ },
+ "chapter3_round": {
+  "edits": [
+   [
+    "She stepped back and watched Zoe's kart arrive third,",
+    "She stepped back and watched Zoe's kart arrive fourth,"
+   ]
+  ],
+  "note": "Author correction: Zoe finishes fourth, behind Rhythm in third."
+ }
+}

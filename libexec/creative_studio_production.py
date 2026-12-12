@@ -19,6 +19,8 @@ from creative_studio_chat import SIMULATED_OUTPUT, story_language
 from creative_studio_correction import digest, improvements, patch_text, patch_text_partial
 import creative_studio_visual as visuals
 import creative_studio_story as story
+import creative_studio_storyqa as qa
+import creative_studio_storyqa as qa
 from creative_studio_plan import PlanError
 
 MIGRATION = """
@@ -53,6 +55,20 @@ CHAPTER = ("title", "perspective", "opening", "conflict", "beats", "development"
 SCENE = ("purpose", "transition", "change", "facts", "action")
 MEMORY_TYPES = ("character", "knowledge", "timeline", "location", "object", "wardrobe", "plot", "foreshadowing", "payoff")
 MEMORY_STATUS = ("established", "proposal", "question", "interpretation")
+STATE_KINDS = ("character", "location", "route", "timeline", "event", "injury", "damage", "repair", "relationship",
+               "conflict", "open_thread", "world_rule", "field")
+STATE_STATUS = ("open", "resolved", "established")
+STATE_KINDS = ("character", "location", "route", "timeline", "event", "injury", "damage", "repair", "relationship",
+               "conflict", "open_thread", "world_rule", "field")
+STATE_STATUS = ("open", "resolved", "established")
+ENDING_QUESTIONS = {
+    "central_conflict_closed": "Is the central conflict of the plan actually concluded in the text?",
+    "character_arcs": "Are the important character arcs comprehensible from start to end?",
+    "consequences": "Do the major decisions of the story have consequences that show?",
+    "earlier_events": "Are the important earlier events taken up again where they matter?",
+    "finale_prepared": "Is the finale prepared by the chapters before it?",
+    "no_open_contradictions": "Is the manuscript free of unresolved contradictions in facts, results or state?",
+    "story_ends": "Is the story really finished, or does only the last chapter stop?"}
 ACTIVE = ("queued", "running", "paused", "failed")
 CLOSED = ("completed", "cancelled")
 MAX_CHAPTERS = 150
@@ -414,6 +430,7 @@ def public_job(row, *, artifacts=None, snapshot=None, bodies=None, now=None, lim
             report.update(error="production_export_missing", phase="export_generation", art_review_pending=False)
             manifest["exports"] = {}
         report["manifest"] = {**manifest, "status": status}
+        report["quality_report"] = quality_report(payload, result, status == "completed")
         if status == "completed":
             report["downloads"] = {fmt: f"/api/production/jobs/{row['id']}/files/manuscript.{fmt}" for fmt in ("md", "mdx", "zip")}
     flags = {"language_retry": bool(report.get("language_retry_available")), "recheck": bool(report.get("recheck_available"))}
@@ -422,6 +439,28 @@ def public_job(row, *, artifacts=None, snapshot=None, bodies=None, now=None, lim
     return {**report, "id": row["id"], "status": status, "kind": payload["kind"],
             "total": len(payload["plan"]["chapters"]) if "plan" in payload else payload.get("count"),
             "project_id": payload["project_id"], "monitor": view}
+
+
+def quality_report(payload, result, completed=None):
+    """The structured quality report of a story job, built from what has actually run so far."""
+    receipts = result.get("chapter_results", [])
+    reviews = [c.get("review") or {} for c in receipts]
+    gates = [None if not (g := review.get("gate")) or g.get("unchecked") else g for review in reviews]
+    whole = result.get("whole_review") or {}
+    usable = lambda part: part if part and not part.get("unchecked") else None
+    ending = usable(whole.get("ending"))
+    patterns = usable(whole.get("patterns"))
+    languages = None
+    if reviews and all(review_has_required_skills(review) for review in reviews):
+        open_defects = [d for review in reviews for d in language_defects(review)]
+        languages = {"blocking": False, "open": len(open_defects),
+                     "issues": [qa.finding_issue(d, "human_writing") for d in open_defects]}
+    racing = next((g["racing"] for g in reversed([r.get("gate") or {} for r in reviews]) if g.get("racing")), None)
+    done = bool(result.get("exports")) if completed is None else completed
+    images, package = qa.package_rows(result.get("package_check"), completed=done,
+                                      error=result.get("error") if result.get("failure_phase") == "final_validation" else None)
+    return qa.build_report(chapters=receipts, planned=len(payload["plan"]["chapters"]), gates=gates, endings=ending,
+                           patterns=patterns, languages=languages, racing=racing, images=images, package=package, completed=done)
 
 
 def job_bodies(conn, row):
@@ -954,7 +993,8 @@ EXPANSION_REJECTIONS = {
     "empty": "it contained no scene", "placeholder": "it contained a placeholder or simulated output",
     "aside": "it contained commentary about the production instead of story text",
     "repetition": "it repeated wording that already stands in the chapter",
-    "range": "it moved the chapter outside the allowed word range"}
+    "range": "it moved the chapter outside the allowed word range",
+    "champion_missing": "it did not name the champion the stated results give"}
 
 
 def expansion_rejection(addition, anchor, anchors, text):
@@ -1386,13 +1426,15 @@ class ProductionWorker:
         older = sorted(finished[:-2], key=relevance, reverse=True)[:5]
         ledger = []
         for chapter_result in [*older, *finished[-2:]]:
+            gate = (chapter_result.get("review") or {}).get("gate") or {}
             ledger.append({"number": chapter_result["number"], "summary": chapter_result["summary"],
                            "observations": [{k: m[k] for k in ("status", "kind", "fact")}
-                                            for m in chapter_result.get("memory", [])]})
+                                            for m in chapter_result.get("memory", [])],
+                           "state": [{k: e[k] for k in ("kind", "status", "fact")} for e in gate.get("state", [])[:14]]})
         return ("APPROVED PLAN AND ESTABLISHED FACTS\n" + dump({**{key: plan[key] for key in (*PLAN, "bible", "motifs")}, "audience": plan.get("audience", "")})
                 + "\nKEY BIBLE RECORDS\n" + story.snippet(dump(plan.get("bible_records", {})), 6800)
                 + "\nCURRENT CHAPTER PLAN\n" + dump(chapter) + "\nPRIOR CHAPTER OBSERVATIONS\n"
-                + story.snippet(dump(ledger), 10_000))
+                + story.snippet(dump(ledger), 12_000))
 
     def scene(self, row, plan, chapter, doc, current, result, canon):
         language = plan["language"]
@@ -1573,13 +1615,142 @@ class ProductionWorker:
         verification = self.verify_findings(language, findings, {key: text}, "", role="human-audit")
         return {"findings": findings, "proof": proof, "verification_proof": verification}
 
+    def guarded(self, holder, key, produce):
+        """Run one optional quality gate. An unusable model answer is retried once; after that the area stays NOT CHECKED."""
+        errors = holder.setdefault("gate_errors", {})
+        try:
+            holder[key] = produce()
+        except PlanError as exc:
+            if str(exc) not in ("story_model_format", "story_output_truncated"):
+                raise
+            errors[key] = errors.get(key, 0) + 1
+            if errors[key] >= 2:
+                holder[key] = {"unchecked": str(exc)}
+
+    def continuity_gate(self, plan, chapter, body, canon, racing):
+        """Compare one finished chapter with the plan, the bible, earlier chapters and the story state ledger."""
+        language, key = plan["language"], str(chapter["number"])
+        fiction = self.fiction()[0]
+        response, proof = self.ask(language, "audit", qa.prompt_continuity(racing) + "\n\n" + canon + "\n\nCHAPTER\n" + body,
+            {"findings": array(story.schema({**fields(QUALITY_FIELDS), "aspect": enum(qa.ASPECTS),
+                                             "severity": enum(fiction.SEVERITIES)}), 6),
+             "state": array(story.schema({"kind": enum(STATE_KINDS), "status": enum(STATE_STATUS), **fields(("fact", "quote"))}), 14)}, 3800)
+        claims = [{**item, "chapter": key, "category": qa.ASPECT_CATEGORY[item["aspect"]]}
+                  for item in response["findings"] if isinstance(item, dict) and item.get("aspect") in qa.ASPECTS]
+        findings = fiction.qualify_findings(claims, {key: body}, canon)
+        for finding, claim in zip(findings, claims, strict=True):
+            finding.update(aspect=claim["aspect"], gate=True)
+        verification = self.verify_findings(language, findings, {key: body}, canon, complete_chapter=True)
+        for finding in findings:
+            if finding["status"] == "confirmed" and qa.hedged(finding.get("issue"), finding.get("verification")):
+                finding.update(status="unconfirmed", severity="editorial", method="hedge_filter")
+        state = [{"chapter": chapter["number"], **{k: e[k] for k in ("kind", "status", "fact", "quote")}}
+                 for e in response["state"] if isinstance(e, dict) and e.get("fact", "").strip() and fiction.evidence(body, e.get("quote"))]
+        gate = {"findings": findings, "state": state, "proof": proof, "verification_proof": verification,
+                "races": [], "championship": {"promised": False, "promise_quote": "", "champion": "", "decision_quote": ""}}
+        if racing:
+            races, race_proof = self.ask(language, "audit", qa.prompt_races() + "\n\nCHAPTER\n" + body,
+                {"races": array(story.schema({"label": STR, "classification": array(story.schema({
+                    "driver": STR, "position": {"type": "integer", "minimum": 0, "maximum": 200},
+                    "status": enum(("finished", "dnf", "dsq", "unknown")), "quote": STR}), 60)}), 6),
+                 "field": array(story.schema(fields(("statement", "quote"))), 6),
+                 "championship": story.schema({"promised": enum(("yes", "no")), **fields(("promise_quote", "champion", "decision_quote"))})}, 3800)
+            kept = []
+            for race in races["races"]:
+                entries = [{**e, "chapter": chapter["number"]} for e in race.get("classification", [])
+                           if isinstance(e, dict) and fiction.evidence(body, e.get("quote"))]
+                if entries:
+                    kept.append({"label": str(race.get("label") or ""), "chapter": chapter["number"], "classification": entries})
+            claim = races["championship"]
+            promise = claim.get("promise_quote") if claim.get("promised") == "yes" and fiction.evidence(body, claim.get("promise_quote")) else ""
+            promise = "" if qa.points_only(promise) else promise
+            promise = promise or qa.promise_quote(body) or ""
+            decided = claim.get("champion", "").strip() if fiction.evidence(body, claim.get("decision_quote")) else ""
+            gate.update(races=kept, race_proof=race_proof, field=[f for f in races["field"] if isinstance(f, dict)
+                        and fiction.evidence(body, f.get("quote"))],
+                        championship={"promised": bool(promise), "promise_quote": promise, "champion": decided,
+                                      "decision_quote": claim.get("decision_quote", "") if decided else ""})
+        return gate
+
+    def racing_findings(self, plan, chapter, body, gate, earlier, folder):
+        """Judge the championship of a racing story once its last chapter is written. Returns (verdict, findings)."""
+        gates = [(r.get("review") or {}).get("gate") or {} for r in earlier] + [gate]
+        races = [race for g in gates for race in g.get("races", [])]
+        promised = [g["championship"]["promise_quote"] for g in gates if g.get("championship", {}).get("promised")]
+        declared = next((g["championship"]["champion"] for g in reversed(gates) if g.get("championship", {}).get("champion")), "")
+        rules = qa.rules_for(folder, dump({key: plan[key] for key in PLAN}), dump(plan.get("bible", {})))
+        result = qa.verdict(rules, races, declared, bool(promised))
+        if result["state"] in ("not_applicable", "consistent"):
+            return result, []
+        issue, correction = qa.championship_issue(result)
+        sentences = qa.sentences(body)
+        quote = sentences[-1] if sentences else body[-160:]
+        span = self.fiction()[0].evidence(body, quote)
+        hard = result["state"] in ("unresolved", "contradiction")
+        item = {"chapter": str(chapter["number"]), "category": "plot", "aspect": "plot", "gate": True,
+                "severity": "blocking" if hard else "editorial", "status": "confirmed" if hard else "unconfirmed",
+                "method": "championship_logic", "quote": quote, "related_quote": promised[0] if promised else "",
+                "issue": issue or "The named champion cannot be verified from the stated results or the scoring rules.",
+                "correction": correction or "State the final standings or the decisive results so the champion can be verified.",
+                "confirmation_eligible": False, **(span or {})}
+        if result["state"] == "unresolved" and result["champion"]:
+            # The stated results settle the championship: a closing passage may state it. Nothing else is invented.
+            item["resolution"] = {"champion": result["champion"], "standings": qa.describe_standings(result)}
+        return result, [item]
+
+    def ending_gate(self, plan, docs, receipts):
+        """Whole-story checklist: is the story really finished, or does only its last chapter stop?"""
+        language, fiction = plan["language"], self.fiction()[0]
+        bodies = {str(d["story_number"]): d["body"] for d in docs}
+        material = [{"chapter": c["number"], "summary": c["summary"],
+                     "facts": [m["fact"] for m in c["memory"] if m["status"] == "established"][:8],
+                     "state": [e["fact"] for e in ((c.get("review") or {}).get("gate") or {}).get("state", [])
+                               if e["status"] == "open"][:8]} for c in receipts]
+        context = dump({key: plan[key] for key in (*PLAN, "bible")})
+        properties = {name: story.schema({"status": enum(("yes", "partial", "no")), **fields(("note", "quote"))})
+                      for name in qa.ENDING_ITEMS}
+        properties.update(open_ending=enum(("intended", "unintended", "not_open")), open_evidence=STR)
+        response, proof = self.ask(language, "whole-audit", qa.prompt_ending() + "\nPLAN\n" + context
+            + "\nCHAPTER SUMMARIES, FACTS AND OPEN STATE\n" + dump(material) + "\nFINAL CHAPTER\n" + docs[-1]["body"], properties, 3200)
+
+        def present(quote):
+            return any(fiction.evidence(body, quote) for body in bodies.values())
+        answer = {name: response[name] for name in qa.ENDING_ITEMS if isinstance(response.get(name), dict)}
+        intended = qa.plan_allows_open(plan) or (response["open_ending"] == "intended" and present(response["open_evidence"]))
+        row = qa.ending_row(answer, intended_open=intended, quoted=lambda name: present(answer[name].get("quote")))
+        return {**row, "proof": proof}
+
+    def pattern_gate(self, plan, docs):
+        """Recurring writing patterns across the manuscript. Observations only: the author's voice is never rewritten."""
+        language, fiction = plan["language"], self.fiction()[0]
+        bodies = {str(d["story_number"]): d["body"] for d in docs}
+        candidates = qa.pattern_candidates(bodies, plan["motifs"])
+        response, proof = self.ask(language, "human-audit", qa.prompt_patterns()
+            + "\nMOTIFS\n" + dump(plan["motifs"]) + "\nCANDIDATES\n" + dump(candidates)
+            + "\nCHAPTER CLOSINGS\n" + dump(qa.chapter_closings(bodies)) + "\nMANUSCRIPT\n"
+            + "\n\n".join(f"[Chapter {k}]\n{v}" for k, v in bodies.items()),
+            {"findings": array(story.schema({"kind": enum(("metaphor", "construction", "emotion", "recap", "over_explained", "closing", "other")),
+                                             "chapter": STR, "leitmotif": enum(("yes", "no")),
+                                             **fields(("quote", "related_quote", "issue", "suggestion"))}), 8)}, 4500)
+        issues = []
+        for item in response["findings"]:
+            body = bodies.get(str(item.get("chapter"))) if isinstance(item, dict) else None
+            if body is None or item.get("leitmotif") != "no" or not fiction.evidence(body, item.get("quote")) \
+                    or not fiction.substantive(item.get("issue")):
+                continue
+            issues.append({"check": "human_writing", "chapter": item["chapter"], "quote": item["quote"],
+                           "related_quote": item["related_quote"] if any(item["related_quote"] in b for b in bodies.values()) else "",
+                           "reason": f"{item['kind']}: {item['issue']}", "suggestion": item["suggestion"],
+                           "severity": "editorial", "status": "unconfirmed", "method": "pattern_audit"})
+        return {"issues": issues, "candidates": len(candidates), "proof": proof}
+
     def audit(self, row, plan, chapter, doc, current, result, canon):
         windows_saved = current.get("audit_windows", [])
         review = current.get("review")
         if (current.get("version") != doc["version"] or (review and review.get("quality_version") != QUALITY_VERSION)
                 or any(w.get("quality_version") != QUALITY_VERSION for w in windows_saved)):
             owned = ("review", "audit_windows", "language_windows", "candidate", "candidate_base_hash",
-                     "passes", "patches", "candidate_audits", "proposed_corrections", "short_expansion", "short_expansion_count", "revision_batches")
+                     "passes", "patches", "candidate_audits", "proposed_corrections", "short_expansion", "short_expansion_count", "revision_batches", "gate", "gate_errors")
             history = {key: current.pop(key) for key in owned if key in current}
             if history:
                 current.setdefault("quality_history", []).append({"version": current.get("version"), **history})
@@ -1609,6 +1780,11 @@ class ProductionWorker:
                 canon + f"\nPassage {len(audits) + 1} of {len(windows)}. Earlier passage notes: " + summary,
                 chapter["number"], complete_chapter=len(windows) == 1))
             return self.commit(row, result)
+        racing = qa.racing_story(dump({key: plan[key] for key in PLAN}), body)
+        if "gate" not in current:
+            # Continuity gate: the finished chapter against plan, bible, earlier chapters and the story state ledger.
+            self.guarded(current, "gate", lambda: self.continuity_gate(plan, chapter, body, canon, racing))
+            return self.commit(row, result)
         identifier = str(chapter["number"])
         local = fiction.audit({identifier: body}, language, plan["motifs"])["findings"]
         memory, findings, editorial = [], [], []
@@ -1624,6 +1800,17 @@ class ProductionWorker:
                                 "line": body.count("\n", 0, start) + 1}
                     group.append(item)
             absolute += len(window)
+        gate = current.pop("gate")
+        current.pop("gate_errors", None)
+        summary_gate = {"unchecked": gate["unchecked"]} if gate.get("unchecked") else {
+            key: gate[key] for key in ("state", "races", "championship", "field") if key in gate}
+        if not gate.get("unchecked"):
+            findings.extend(gate["findings"])
+            if racing and chapter["number"] == len(plan["chapters"]):
+                folder = json.loads(row["payload"]).get("folder_knowledge") or ""
+                verdict, extra = self.racing_findings(plan, chapter, body, gate, result.get("chapter_results", [])[:chapter["number"] - 1], folder)
+                findings.extend(extra)
+                summary_gate["racing"] = verdict
         words = story.count_words(body)
         if not chapter["minimum"] <= words <= chapter["maximum"]:
             findings.insert(0, {"chapter": identifier, "category": "scene", "severity": "blocking", "quote": body[:120],
@@ -1637,6 +1824,7 @@ class ProductionWorker:
                   "language_proof": [w["proof"] for w in language_audits],
                   "language_verification_proof": [w["verification_proof"] for w in language_audits if w["verification_proof"]],
                   "hash": digest(body), "unverified_findings": sum(f["status"] == "unconfirmed" for f in findings),
+                  "gate": summary_gate,
                   "local_evidence": {"skill": "human-writing", "method": "fiction_audit", "executed_at": time.time(),
                                      "version": proof_skills([w["proof"] for w in language_audits]).get("human-writing")},
                   "quality_version": QUALITY_VERSION}
@@ -1754,6 +1942,39 @@ class ProductionWorker:
         patch.update(error="story_length_failed", reason=reason)
         return self.commit(row, result)
 
+    def championship_closing(self, row, plan, doc, current, result, canon, finding, passes):
+        """A championship the stated results decide but the story never announces gets one short closing passage."""
+        text, chapter = doc["body"], plan["chapters"][doc["story_number"] - 1]
+        champion, standings = finding["resolution"]["champion"], finding["resolution"]["standings"]
+        room = max(30, min(120, chapter["maximum"] - story.count_words(text)))
+        answer, proof = self.ask(plan["language"], "rewrite",
+            f"Write a closing passage of two to four sentences, at most {room} words, that states who won the championship. "
+            f"FACTS THAT MUST STAND: the champion is {champion}. Points under the stated results: {standings}. "
+            "Show it through a character or an official announcement that fits the final scene. Use the story language, "
+            "point of view and tense. Change no race result, add no new event and no new character. "
+            "Omit headings, commentary and lists.\nCHAPTER ENDING\n" + text[-1400:] + "\nCANON\n" + story.snippet(canon, 2600),
+            {"addition": STR}, 700)
+        addition, anchor = answer["addition"].strip(), text.rstrip()[-120:]
+        current["passes"] = passes + 1
+        patch = {"method": "championship_closing", "base_version": doc["version"], "base_hash": digest(text), "at": time.time(),
+                 "input_hash": digest(text), "addition_words": story.count_words(addition), "evidence": proof, "champion": champion}
+        current.setdefault("patches", []).append(patch)
+        reason = expansion_rejection(addition, anchor, [anchor], text)
+        if reason is None and champion.casefold() not in addition.casefold():
+            reason = "champion_missing"
+        if reason is None:
+            candidate = text.rstrip() + "\n\n" + addition + text[len(text.rstrip()):]
+            if story.count_words(candidate) > chapter["maximum"]:
+                reason = "range"
+        if reason is not None:
+            patch.update(error="production_patch_invalid", reason=reason)
+            return self.commit(row, result)
+        patch.update(candidate_hash=digest(candidate), edits=[{"after_anchor": anchor, "addition": addition}])
+        current.update(candidate=candidate, candidate_base_hash=digest(text), audit_windows=[], language_windows=[],
+                       proposed_corrections=1)
+        result["step"] = "auditing"
+        return self.commit(row, result)
+
     def improve(self, row, plan, doc, current, result, canon):
         review = current["review"]
         if doc["version"] != current["version"] or review.get("quality_version") != QUALITY_VERSION:
@@ -1771,6 +1992,9 @@ class ProductionWorker:
         if editable and passes < 2 and review["words"] < chapter["minimum"]:
             return self.chapter_expansion(row, doc, current, result, canon, plan, passes,
                                           chapter["minimum"], chapter["maximum"])
+        closing = next((f for f in blockers if f.get("method") == "championship_logic" and f.get("resolution")), None)
+        if closing and not local_edits and passes < 2 and editable:
+            return self.championship_closing(row, plan, doc, current, result, canon, closing, passes)
         if (local_edits or targeted) and passes < 2 and editable:
             if local_edits:
                 edits = local_edits
@@ -1790,7 +2014,7 @@ class ProductionWorker:
                         "Do not rewrite the chapter. Use the story language.\n\n"
                         + canon + "\nFINDINGS\n" + dump(targeted[:5]) + "\nEXCERPTS\n" + "\n[… ]\n".join(excerpts)
                         + rejected_edit_feedback(current, text),
-                        {"edits": array(story.schema(fields(("before", "after"))), 4)}, 2200)
+                        {"edits": array(story.schema(fields(("before", "after"))), 4)}, 3600)
                     edits = answer.get("edits")
                     if not isinstance(edits, list):
                         raise PlanError("story_model_format")
@@ -2101,6 +2325,12 @@ class ProductionWorker:
                             "evidence": proof, "verification_proof": verification,
                             "first": start + 1, "last": min(start + 6, len(docs))})
             return self.commit(row, result)
+        if "ending" not in whole:
+            self.guarded(whole, "ending", lambda: self.ending_gate(plan, docs, chapter_results))
+            return self.commit(row, result)
+        if "patterns" not in whole:
+            self.guarded(whole, "patterns", lambda: self.pattern_gate(plan, docs))
+            return self.commit(row, result)
         blockers = confirmed_blockers([f for audit in reviews for f in audit["findings"]])
         if blockers:
             result.update(error="production_manuscript_blocked", detail=blockers)
@@ -2155,6 +2385,10 @@ class ProductionWorker:
         except PlanError as exc:
             result.update(error=str(exc), failure_phase="final_validation", step="export_generation")
             return self.commit(row, result, "failed")
+        package = self.package_check(row["id"], candidate, docs)
+        result["package_check"] = package
+        if package["status"] == qa.FAIL:
+            return self.repair_package(row, result, package)
         result.update(exports=result.pop("export_candidate"), step="done")
 
         def check_versions(conn):
@@ -2162,6 +2396,45 @@ class ProductionWorker:
             if [(d["id"], d["version"], d["status"]) for d in latest] != [(d["id"], d["version"], d["status"]) for d in docs]:
                 raise PlanError("story_context_changed")
         return self.commit(row, result, "completed", effect=check_versions)
+
+    def package_check(self, job_id, receipt, docs):
+        """Validate the written package: every referenced image exists inside it, is a complete PNG and belongs to its chapter."""
+        def read(name):
+            try:
+                return self.exports.file(job_id, receipt, name).read_bytes()
+            except (PlanError, OSError):
+                return None
+        numbers = [doc["story_number"] for doc in docs]
+        # exports.validate has just compiled the MDX; Markdown has no compile step.
+        mdx = qa.validate_package(read, (read("manuscript.mdx") or b"").decode("utf-8", "replace"),
+                                  expected_chapters=numbers, compile_mdx=lambda _text: True)
+        md = qa.validate_package(read, (read("manuscript.md") or b"").decode("utf-8", "replace"),
+                                 expected_chapters=numbers, compile_mdx=lambda _text: True)
+        checks = mdx["checks"] + [{**c, "id": c["id"], "message": "manuscript.md: " + c["message"]}
+                                  for c in md["checks"] if c["status"] != qa.PASS]
+        return {"status": qa.worst(c["status"] for c in checks), "checks": checks, "images": mdx["images"]}
+
+    def repair_package(self, row, result, package):
+        """A missing or broken image is regenerated once for exactly that slot. The story is never produced again."""
+        repairs = result.setdefault("image_repairs", {})
+        slots = [c["slot"] for c in package["checks"] if c["status"] == qa.FAIL and c["id"] in qa.IMAGE_CHECKS and c.get("slot") is not None]
+        todo = [0 if slot == "cover" else slot for slot in slots if repairs.get(str(0 if slot == "cover" else slot), 0) < 1]
+        if not todo:
+            result.update(error="production_export_images", detail=[c for c in package["checks"] if c["status"] == qa.FAIL][:8],
+                          failure_phase="final_validation", step="export_generation")
+            return self.commit(row, result, "failed")
+        number = todo[0]
+        repairs[str(number)] = repairs.get(str(number), 0) + 1
+        old = result["cover"] if number == 0 else result["chapter_results"][number - 1]["image"]
+        variant = result.get("last_art_variant", 0) + 1
+        result["last_art_variant"] = variant
+        prompt = {k: old[k] for k in ("prompt", "alt", "quote", "source_version", "evidence")}
+        result.update(step="art_variant", art_variant={"number": number, "image_prompt": prompt, "image_attempt": 1000 + variant})
+        for key in ("export_candidate", "exports"):
+            result.pop(key, None)
+        for key in ("art_review", "verified_assets"):
+            result.get("whole_review", {}).pop(key, None)
+        return self.commit(row, result)
 
     def produce(self, row, payload, result):
         plan = payload["plan"]

@@ -1,0 +1,293 @@
+{
+ "quality_report": {
+  "version": 1,
+  "overall": "WARNING",
+  "checks": [
+   {
+    "id": "chapters",
+    "label": "Kapitel vollständig",
+    "status": "PASS",
+    "summary": "1 of 1 chapters finished and approved.",
+    "issues": []
+   },
+   {
+    "id": "continuity",
+    "label": "Narrative Continuity",
+    "status": "PASS",
+    "summary": "No contradiction found.",
+    "issues": []
+   },
+   {
+    "id": "characters",
+    "label": "Character Consistency",
+    "status": "PASS",
+    "summary": "No contradiction found.",
+    "issues": []
+   },
+   {
+    "id": "plot",
+    "label": "Plot Logic",
+    "status": "PASS",
+    "summary": "No contradiction found.",
+    "issues": []
+   },
+   {
+    "id": "world",
+    "label": "World Rules",
+    "status": "PASS",
+    "summary": "No contradiction found.",
+    "issues": []
+   },
+   {
+    "id": "ending",
+    "label": "Ending Quality",
+    "status": "PASS",
+    "summary": "The ending is deliberately open and its contradictions and consequences hold.",
+    "issues": [],
+    "intended_open": true,
+    "proof": {
+     "alias": "research",
+     "instance": "qwen4-unbound",
+     "variant": "Qwen4-35B-A3B-Unbound-v1.3-Q4_K_M-00001-of-00002.gguf",
+     "quantization": null,
+     "configuration": {
+      "ctx-size": "262144",
+      "n-predict": "8192",
+      "parallel": "1",
+      "temperature": "0.7",
+      "top-p": "0.95",
+      "top-k": "20",
+      "min-p": "0.0",
+      "reasoning": "off",
+      "cache-type-k": "q8_0",
+      "cache-type-v": "q8_0",
+      "sleep-idle-seconds": "900",
+      "threads": "12",
+      "threads-batch": "12",
+      "batch-size": "2048",
+      "ubatch-size": "256",
+      "device": "CUDA0",
+      "cpu-moe": true,
+      "flash-attn": "on",
+      "chat-template-file": "qwen4-human-writing.jinja"
+     },
+     "state": "loaded",
+     "model_id": "qwen4-unbound",
+     "role": "whole-audit",
+     "language": "en",
+     "skill_version": null,
+     "skills": [
+      {
+       "name": "story-writing",
+       "version": "1.0.0",
+       "rules": [
+        {
+         "reference": "SKILL.md",
+         "sha256": "e8b7d43a05f322255894328ee9708af352bbf224c87c086332687a8e6a28143a"
+        },
+        {
+         "reference": "references/story-quality.md",
+         "sha256": "f7dee1b27945140051a57d64c7013e71a3213317be80588970e7ed79c3b88a5a"
+        },
+        {
+         "reference": "references/continuity.md",
+         "sha256": "fc897f018750e2fd7b4d85c0c9bdebf033e3c3dbaf3ca6f97661ce42bd69c27e"
+        },
+        {
+         "reference": "references/character-development.md",
+         "sha256": "162af3093fe26b086232839c7e76b84c97f6357641469c46fb9c64fde6073cff"
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "reference": "SKILL.md",
+       "sha256": "e8b7d43a05f322255894328ee9708af352bbf224c87c086332687a8e6a28143a"
+      },
+      {
+       "reference": "references/story-quality.md",
+       "sha256": "f7dee1b27945140051a57d64c7013e71a3213317be80588970e7ed79c3b88a5a"
+      },
+      {
+       "reference": "references/continuity.md",
+       "sha256": "fc897f018750e2fd7b4d85c0c9bdebf033e3c3dbaf3ca6f97661ce42bd69c27e"
+      },
+      {
+       "reference": "references/character-development.md",
+       "sha256": "162af3093fe26b086232839c7e76b84c97f6357641469c46fb9c64fde6073cff"
+      }
+     ],
+     "context_tokens": 262144,
+     "sampling": {
+      "temperature": 0.18,
+      "max_tokens": 3200
+     },
+     "prompt_tokens": 2997,
+     "usage": {
+      "completion_tokens": 420,
+      "prompt_tokens": 2997,
+      "total_tokens": 3417,
+      "prompt_tokens_details": {
+       "cached_tokens": 779
+      }
+     }
+    }
+   },
+   {
+    "id": "human_writing",
+    "label": "Human-Writing-Audit",
+    "status": "WARNING",
+    "issues": [
+     {
+      "check": "human_writing",
+      "chapter": "1",
+      "quote": "Her discipline wasn't rigidity. It was a system that adjusted in real time, inputs calibrated to the track as it actually existed in this moment, not the dry version she'd rehearsed in simulations.",
+      "related_quote": "Mika absorbed each variable without changing her tempo.",
+      "reason": "recap: The narrator explains Mika's driving philosophy twice in consecutive sentences, the second restating the first in abstract terms.",
+      "suggestion": "Cut the explanatory sentence and let the preceding action carry the characterization.",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "method": "pattern_audit"
+     },
+     {
+      "check": "human_writing",
+      "chapter": "1",
+      "quote": "Mika's landing carried more speed — the cleaner arc, the better grip management.",
+      "related_quote": "Her kart arced clean over the forge mouth, molten light painting its underside orange, and landed on the main track half a length ahead",
+      "reason": "recap: The outcome of the bridge jump is stated in the landing description and then explained again in the final-straight paragraph.",
+      "suggestion": "Remove the causal recap and let the race result speak for itself.",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "method": "pattern_audit"
+     },
+     {
+      "check": "human_writing",
+      "chapter": "1",
+      "quote": "She watched both rivals with quiet interest, already measuring their lines against her own.",
+      "related_quote": "Rhythm Kaur lifted slightly through the bridge section, watching the empty space where Zoe should have been, then resumed her line without comment.",
+      "reason": "recap: Rhythm's observational habit is narrated twice with near-identical framing, the second adding no new information.",
+      "suggestion": "Keep one instance and let the other be implied by her actions alone.",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "method": "pattern_audit"
+     },
+     {
+      "check": "human_writing",
+      "chapter": "1",
+      "quote": "Mika closed to half a length before lap four but didn't force it. The wet steel punished aggressive inputs here.",
+      "related_quote": "Every wet corner demanded a calculation — grip lost a fraction earlier, braking points shifted, throttle feathered instead of committed.",
+      "reason": "recap: The wet-track constraint is explained in lap-one narration and then restated before the bridge jump.",
+      "suggestion": "State the wet-steel rule once and trust the reader to carry it forward.",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "method": "pattern_audit"
+     },
+     {
+      "check": "human_writing",
+      "chapter": "1",
+      "quote": "weeks of testing, replay analysis, thousands of mental repetitions",
+      "related_quote": "not the dry version she'd rehearsed in simulations",
+      "reason": "recap: Mika's preparation is referenced twice with overlapping language about rehearsal and testing.",
+      "suggestion": "Consolidate into a single reference to her preparation.",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "method": "pattern_audit"
+     },
+     {
+      "check": "human_writing",
+      "chapter": "1",
+      "quote": "Zoe slowed, grinned wider, already looking up at the bridge. \"Next time,\" she said quietly.",
+      "related_quote": "She glanced in her mirror at Mika's closing flame-orange kart and grinned — sharp, fast, absolutely certain.",
+      "reason": "recap: Zoe's grin is described twice in the same chapter with the same emotional register, the second adding little.",
+      "suggestion": "Vary the second reaction or replace the grin with a different physical beat.",
+      "severity": "editorial",
+      "status": "unconfirmed",
+      "method": "pattern_audit"
+     }
+    ],
+    "summary": "6 recurring pattern(s), 0 open language note(s)."
+   },
+   {
+    "id": "illustrations",
+    "label": "Illustration Validation",
+    "status": "PASS",
+    "issues": [],
+    "summary": "2 check(s) passed."
+   },
+   {
+    "id": "export",
+    "label": "Export Validation",
+    "status": "PASS",
+    "issues": [],
+    "summary": "1 check(s) passed."
+   }
+  ],
+  "completed": true,
+  "racing": null
+ },
+ "manifest": {
+  "story_id": "7aaba42a7cac43839e64bd829331d9ec",
+  "production_id": "1baaad8b1baf407fb17f135137dd3a75",
+  "status": "completed",
+  "expected_chapters": 1,
+  "completed_chapters": 1,
+  "required_images": 2,
+  "verified_images": 2,
+  "cover_id": "09a10b7ba3524b06b1e6100cd30f8004",
+  "chapters": [
+   {
+    "number": 1,
+    "document_id": "a0604e728f804a4baa171de5a5e1d789",
+    "version": 3,
+    "words": 572,
+    "minimum": 500,
+    "maximum": 800,
+    "sha256": "9a5e6835ac93d466c398759aa18505051f619ec732183b405e63ef843a5daa7a",
+    "image_id": "f0aab40c262a411ea781579579d23583",
+    "image_job_id": "3c9229a3ef84117da8c355a425381304",
+    "audit_id": "73b0d00a998b64da0457f28bb9b60191a9ca142cd12bb801831ee151a2855fee",
+    "skills": {
+     "story-writing": "1.0.0",
+     "human-writing": "1.4.0"
+    },
+    "revision_id": null
+   }
+  ],
+  "checkpoint": {
+   "number": 2,
+   "phase": "done",
+   "document_id": null,
+   "version": null,
+   "image_job_id": null,
+   "image_state": null,
+   "word_count": null
+  },
+  "exports": {
+   "images/cover.png": {
+    "bytes": 1329387,
+    "sha256": "6ea70f7166baf40eb5daa804f8e8e6a8d0313a14a2dc2f6d163da2c506295112"
+   },
+   "images/chapter-01.png": {
+    "bytes": 1353817,
+    "sha256": "fe7db4147aaf171d21e99414e812ccf8b15cd8d11e04c5882c127490242b9d1f"
+   },
+   "manuscript.md": {
+    "bytes": 4640,
+    "sha256": "0d1d984e67e8fee97d720205e21848d1ec9354a8716f16bc079513f7a56fb39a"
+   },
+   "manuscript.mdx": {
+    "bytes": 4678,
+    "sha256": "79f3f2142a6771d3934e06980cf00a87b8486ca1a1cf4173ea315ef03c7224db"
+   },
+   "manifest.json": {
+    "bytes": 3949,
+    "sha256": "cfc1d1b16b5c9a37d48eaa4886fd1afebde5b5bf317e25aec0b091a02d93c57d"
+   },
+   "manuscript.zip": {
+    "bytes": 2624136,
+    "sha256": "eee123a29041f20f18133100e4ab2b9adbbab74eac76f9a5d9bc825356fd9afb"
+   }
+  }
+ }
+}

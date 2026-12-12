@@ -1,0 +1,139 @@
+{
+ "status": "paused",
+ "step": "reviewed",
+ "number": 3,
+ "pause_reason": "blocker",
+ "quality_report": {
+  "version": 1,
+  "overall": "FAIL",
+  "checks": [
+   {
+    "id": "chapters",
+    "label": "Kapitel vollständig",
+    "status": "FAIL",
+    "summary": "2 of 3 chapters finished.",
+    "issues": []
+   },
+   {
+    "id": "continuity",
+    "label": "Narrative Continuity",
+    "status": "NOT CHECKED",
+    "summary": "Not checked.",
+    "issues": []
+   },
+   {
+    "id": "characters",
+    "label": "Character Consistency",
+    "status": "NOT CHECKED",
+    "summary": "Not checked.",
+    "issues": []
+   },
+   {
+    "id": "plot",
+    "label": "Plot Logic",
+    "status": "NOT CHECKED",
+    "summary": "Not checked.",
+    "issues": []
+   },
+   {
+    "id": "world",
+    "label": "World Rules",
+    "status": "NOT CHECKED",
+    "summary": "Not checked.",
+    "issues": []
+   },
+   {
+    "id": "ending",
+    "label": "Ending Quality",
+    "status": "NOT CHECKED",
+    "summary": "The story ending was not reviewed.",
+    "issues": []
+   },
+   {
+    "id": "human_writing",
+    "label": "Human-Writing-Audit",
+    "status": "NOT CHECKED",
+    "summary": "The cross-chapter pattern audit did not run.",
+    "issues": []
+   },
+   {
+    "id": "illustrations",
+    "label": "Illustration Validation",
+    "status": "NOT CHECKED",
+    "summary": "The illustrations were not validated.",
+    "issues": []
+   },
+   {
+    "id": "export",
+    "label": "Export Validation",
+    "status": "NOT CHECKED",
+    "summary": "The export package was not validated.",
+    "issues": []
+   }
+  ],
+  "completed": false,
+  "racing": null
+ },
+ "blockers": [
+  {
+   "chapter": "3",
+   "aspect": null,
+   "method": "independent_audit",
+   "status": "confirmed",
+   "quote": "She stepped back and watched Zoe's kart arrive fourth, Zoe climbing out with both arms raised, screaming at the rain.",
+   "related_quote": "Mika takes second, Rhythm fourth, Zoe third; mutual respect established",
+   "issue": "Zoe is described as arriving in fourth place, but the approved plan and bible establish her finishing position as third. With Mika in second and Rhythm in fourth, Zoe must occupy third. The passage places her one position too low, breaking the podium order.",
+   "correction": "Change 'fourth' to 'third' in the passage describing Zoe's arrival."
+  },
+  {
+   "chapter": "3",
+   "aspect": "continuity",
+   "method": "independent_audit",
+   "status": "confirmed",
+   "quote": "Her mirrors showed Zoe tucked close behind, close enough to draft.",
+   "related_quote": "Mika sits fifth behind Zoe in fourth and Rhythm in third",
+   "issue": "The chapter opening establishes Mika fifth, Zoe fourth, Rhythm third — Mika is behind Zoe. Yet Zoe is described as tucked close behind Mika in her mirrors. Both cannot be true: Zoe cannot be behind Mika if Mika is behind Zoe.",
+   "correction": "Change to: \"Her mirrors showed Rhythm's kart ahead, close enough to draft.\" Or restructure so that Zoe is ahead of Mika at this point."
+  },
+  {
+   "chapter": "3",
+   "aspect": "continuity",
+   "method": "independent_audit",
+   "status": "confirmed",
+   "quote": "She was within one length of Rhythm now.",
+   "related_quote": "Saw the gap to fourth: two kart lengths.",
+   "issue": "The gap to fourth (Zoe) was stated as two kart lengths. Rhythm is in third, ahead of Zoe. If Mika is two lengths behind fourth, she is at least two lengths behind third (Rhythm). Yet the chapter states she is within one length of Rhythm. Both cannot be true without an intervening overtake of Zoe, which is never shown.",
+   "correction": "Either reduce the stated gap to fourth to one kart length, or add a brief overtake of Zoe between the gap observation and the one-length statement."
+  },
+  {
+   "chapter": "3",
+   "aspect": "plot",
+   "method": "independent_audit",
+   "status": "confirmed",
+   "quote": "She walked to Mika's kart and stopped. Looked at her for a long moment. Then she nodded — once, precise, deliberate — and held out her hand.",
+   "related_quote": "Rhythm admits her tweak was a gamble that cost her the podium.",
+   "issue": "Rhythm is in fourth place, not on the podium. The plan states she admits the tweak cost her the podium, but the chapter never shows or states this admission. The dialogue \"Gamble didn't pay\" is too vague to constitute the specific admission planned.",
+   "correction": "Add a line where Rhythm explicitly references the engine tweak as the cause: \"The tweak. I pushed it too hard and it cost me the podium.\""
+  },
+  {
+   "chapter": "3",
+   "aspect": "plot",
+   "method": "independent_audit",
+   "status": "confirmed",
+   "quote": "She stepped back and watched Zoe's kart arrive fourth, Zoe climbing out with both arms raised, screaming at the rain.",
+   "related_quote": "Mika stands on the podium in second place, guitar-pick patches soaked but intact, watching Rhythm and Zoe shake hands.",
+   "issue": "The plan places the closing scene on the podium with Mika watching Rhythm and Zoe shake hands. The chapter places the closing scene in the garage with no podium and no handshake between Rhythm and Zoe. The planned podium moment is absent.",
+   "correction": "Either add a podium scene after the garage, or revise the plan to match the garage ending."
+  },
+  {
+   "chapter": "3",
+   "aspect": "plot",
+   "method": "championship_logic",
+   "status": "confirmed",
+   "quote": "Just stood there, arms crossed, watching her the way you watch someone you've stopped worrying about.",
+   "related_quote": "Fifth. Mika's first championship point within reach.",
+   "issue": "The story announces a championship but never states who won it, and the stated race results do not settle it (Rhythm Kaur 32–57 points; Zoe Volt 22–47 points; Mika (Blaze) 20–45 points). Individual race winners: none stated.",
+   "correction": "Author decision needed: state every relevant race result or the final standings, then the champion."
+  }
+ ]
+}

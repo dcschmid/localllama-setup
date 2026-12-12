@@ -124,6 +124,14 @@ def patch_text(text, edits, motifs, tools, *, local=False, targets=(), base_hash
                          and NAMES.findall(before) == NAMES.findall(after)
                          and all(re.fullmatch(r"\d+(?:[.,:]\d+)*", value)
                                  for value in tools.PROTECTED.findall(before) + tools.PROTECTED.findall(after)))
+            if not supported and not article and NAMES.findall(before) == NAMES.findall(after) and all(
+                    re.fullmatch(r"\d+(?:[.,:]\d+)*", value) for value in tools.PROTECTED.findall(before) + tools.PROTECTED.findall(after)):
+                # A confirmed continuity defect is often a wrong number ("2.4 seconds" for jump two, "three karts" for four places).
+                # The edit may change quantities when the verified finding itself names every new quantity.
+                added = Counter(q.casefold() for q in QUANTITY.findall(after)) - Counter(q.casefold() for q in QUANTITY.findall(before))
+                supported = any(t.get("status") == "confirmed" and t.get("category") == "continuity"
+                                and all(re.search(r"(?<!\w)" + re.escape(q) + r"(?!\w)", (t.get("correction", "") + " " + t.get("related_quote", "")).casefold())
+                                        for q in added) for t in related)
             if not supported:
                 raise PlanError("production_patch_invalid")
         spans.append((start, end, after))
